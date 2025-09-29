@@ -6,24 +6,103 @@
  
 #### Q1: What is the product?
 
- > Short (1 - 2 min' read)
- * Start with a single sentence, high-level description of the product.
- * Be clear - Describe the problem you are solving in simple terms.
- * Specify if you have a partner, who they are (role/title), and the organization information.
- * Be concrete. For example:
-    * What are you planning to build? Is it a website, mobile app, browser extension, command-line app, etc.?      
-    * When describing the problem/need, give concrete examples of common use cases.
-    * Assume the reader knows nothing about the partner or the problem domain and provide the necessary context. 
- * Focus on *what* your product does, and avoid discussing *how* you're going to implement it.      
-   For example: This is not the time or the place to talk about which programming language and/or framework you are planning to use.
- * **Feel free (and very much encouraged) to include useful diagrams, mock-ups and/or links**.
+Up4Grabs is a free mobile application that facilitates the local exchange of unwanted items, enabling neighbors to give away and claim goods easily, thereby reducing waste and supporting community reuse.
 
+#### The Problem We're Solving
+
+Many functional household items are prematurely discarded into landfills because individuals find it inconvenient to sell or properly dispose of them. This contributes significantly to local waste accumulation and misses opportunities for community support, as valuable items could instead benefit those in need or on limited budgets. We do not have a project partner.
+
+#### Product Features:
+
+Effortless Posting: Users can post items by simply snapping a photo. The app utilizes AI to automatically populate the item's category, condition, and a basic description, which the user can quickly confirm. Items are posted for curbside pickup.
+Customizable Discovery: Buyers can establish a watchlist for specific item types (e.g., furniture, electronics, books) and define a geographical pickup radius around their location to find available items.
+Real-time Notifications: Buyers receive instant notifications when new items matching their watchlist or within their pickup radius become available.
+Item Management: Buyers can mark an item as "taken" once it has been picked up, updating its status for other users.
+AI-Powered Item Information: The app includes a feature where buyers can interact with an AI chat assistant to gather more details about a posted item and its features, leveraging integrations with APIs like Google Lens and Google Shopping.
+
+#### Mock-up Link:
+
+You can view the user interface and interaction flows for Up4Grabs in Figma [here](https://taper-double-24789762.figma.site/). For easy reference, below are four interfaces for viewing the homepage, uploading a photo, viewing an item listing, and adding a wishlist.
+
+<img width="250" alt="Feed" src="Feed.png" />
+<img width="250" alt="Upload" src="Upload.png" />
+<img width="250" alt="AI Listing" src="AI Listing.png" />
+<img width="250" alt="Wishlists" src="Wishlists.png" />
 
 #### Q2: Who are your target users?
 
-  > Short (1 - 2 min' read max)
- * Be specific (e.g. a 'a third-year university student taking CSC301 and studying Computer Science' and not 'a student')
- * **Feel free to use personas. You can create your personas as part of this Markdown file, or add a link to an external site (for example, [Xtensio](https://xtensio.com/user-persona/)).**
+#### Persona 1: The Decluttering Homeowner
+
+- Name: Susan Patel
+- Age: 42
+- Occupation: Marketing Manager
+- Location: Suburban neighborhood
+- Goals & Motivations:
+  - Wants to free up space in her home
+  - Prefers her items go to good use rather than the landfill
+  - Values quick, easy pickup (she doesn’t want to deal with selling hassles)
+- Pain Points:
+  - Large, heavy furniture that’s inconvenient to move
+  - Frustrated by no-shows when offering items online
+- Behavior:
+  - Active on Facebook Marketplace and Buy Nothing groups, but doesn’t like dealing with strangers messaging endlessly
+  - Prefers a streamlined, “drop it on the curb” pickup model
+
+#### Persona 2: The Downsizing Business
+
+- Name: Jordan Lee
+- Age: 36
+- Occupation: Office Manager at a mid-size tech firm
+- Location: Downtown city core
+- Goals & Motivations:
+  - Needs to quickly clear out office furniture during a move
+  - Wants to avoid the cost of junk removal services
+  - Would rather donate/reuse than waste
+- Pain Points:
+  - Large volume of items, often within a tight timeline
+  - Logistics of coordinating multiple pickups
+- Behavior:
+  - Searches online for free haul-away services
+  - Uses LinkedIn/community boards to announce giveaways but finds it inefficient
+
+#### Persona 3: The Budget Incoming Student
+
+- Name: Emily Nguyen
+- Age: 19
+- Occupation: First-year university student
+- Location: Student housing near campus
+- Goals & Motivations:
+  - Needs affordable (ideally free) furniture and appliances to set up her first apartment
+  - Wants quick access to essentials (desk, chair, bedframe) without spending much
+- Pain Points:
+  - Limited budget, can’t afford new furniture
+  - Doesn’t own a car, so large-item pickup is tricky
+- Behavior:
+  - Scours Facebook groups and Kijiji for free/cheap listings
+  - Relies on friends with cars or delivery options
+
+#### Persona 4: The Moving-Out Student
+
+- Name: Marcus Johnson
+- Age: 22
+- Occupation: Final-year student, moving out of dorms
+- Location: University of Toronto
+- Goals & Motivations:
+  - Wants to quickly get rid of furniture and small appliances before leaving town.
+  - Prefers not to throw things away out of guilt/waste.
+- Pain Points:
+  - Last-minute moving deadlines.
+  - Struggles to find takers for items in good condition.
+- Behavior:
+  - Posts in student group chats and online forums.
+  - Leaves items outside dorms hoping someone picks them up.
+
+#### Shared Interests Across Target Users
+
+- Convenience - All groups want minimal friction.
+- Time sensitivity - Businesses and outgoing students have deadlines and incoming students want quick furnishing.
+- Transport logistics - Students may lack cars, businesses may have bulk items, homeowners may have heavy furniture.
+- Sustainability matters - Avoiding waste is a shared motivator.
 
 #### Q3: Why would your users choose your product? What are they using today to solve their problem/need?
 
@@ -55,16 +134,12 @@
 ## Intellectual Property Confidentiality Agreement 
 > Note this section is **not marked** but must be completed briefly if you have a partner. If you have any questions, please ask on Piazza.
 >  
-**By default, you own any work that you do as part of your coursework.** However, some partners may want you to keep the project confidential after the course is complete. As part of your first deliverable, you should discuss and agree upon an option with your partner. Examples include:
-1. You can share the software and the code freely with anyone with or without a license, regardless of domain, for any use.
-2. You can upload the code to GitHub or other similar publicly available domains.
-3. You will only share the code under an open-source license with the partner but agree to not distribute it in any way to any other entity or individual. 
-4. You will share the code under an open-source license and distribute it as you wish but only the partner can access the system deployed during the course.
-5. You will only reference the work you did in your resume, interviews, etc. You agree to not share the code or software in any capacity with anyone unless your partner has agreed to it.
+**By default, you own any work that you do as part of your coursework.** However, some partners may want you to keep the project confidential after the course is complete. As part of your first deliverable, you should discuss and agree upon an option with your partner. 
 
-**Your partner cannot ask you to sign any legal agreements or documents pertaining to non-disclosure, confidentiality, IP ownership, etc.**
+As a team without a partner, we have agreed that:
 
-Briefly describe which option you have agreed to.
+1. We can share the software and the code freely with anyone with or without a license, regardless of domain, for any use.
+2. We can upload the code to GitHub or other similar publicly available domains.
 
 ----
 
@@ -72,10 +147,15 @@ Briefly describe which option you have agreed to.
 
 #### Q6: Have you met with your team?
 
-Do a team-building activity in-person or online. This can be playing an online game, meeting for bubble tea, lunch, or any other activity you all enjoy.
-* Get to know each other on a more personal level.
-* Provide a few sentences on what you did and share a picture or other evidence of your team building activity.
-* Share at least three fun facts from members of you team (total not 3 for each member).
+Our team had two “Touch Grass” meetups on the Front Campus field. We sat on the grass in nice weather and chatted about school and life. We then played catch with a football. It was a fun way to get outside and get to know each other. We also routinely turn on our cameras in our team meetings, as pictured below.
+
+<img width="650" alt="Feed" src="Group photo.png" />
+
+#### Fun facts:
+- Zain turned down an internship offer from Google for a company that better aligned with his career goals.
+- Josephine is the co-president of Hack The Valley, one of the most popular hackathons in Canada.
+- Gursimar and TJ randomly got paired as partners in CSC309 this semester as well.
+- TJ lives in Mississauga, close to where Anisha grew up as a kid.
 
 
 #### Q7: What are the roles & responsibilities on the team?
