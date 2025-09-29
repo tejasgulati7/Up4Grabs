@@ -146,7 +146,9 @@ List/describe the artifacts you will produce to organize your team. (We strongly
   * Lack of clarity in execution or decision-making
   * Limited access to data, systems, or other dependencies
   * User stories that are too abstract or too simple
-* For each risk, provide a brief bullet point and then explain the risk in detail. 
+* For each risk, provide a brief bullet point and then explain the risk in detail.
+
+There are several risks associated with our project that could impact user growth and trust. While AI price estimation may reinforce biases or even discourage generosity by encouraging users to sell rather than give, AI image enhancement may inadvertently conceal scratches or damage, misleading claimers. Additionally, relying on external AI tools may result in unanticipated licensing restrictions, policy modifications, or unstated costs that could impede advancement. Another problem with 12 user stories is scope creep, which may cause important features of the app to be missed. Because curbside pickups effectively reveal home addresses, real claimers may discover that items are gone before they arrive, and resellers may take advantage of free listings, posting curbside pickups puts users' safety at risk.
 
 #### Q14. What are some potential mitigation strategies for the risks you identified?
 * Examples of mitigation strategies:
@@ -154,3 +156,5 @@ List/describe the artifacts you will produce to organize your team. (We strongly
   * Adding more details for an user story might make it less abstract.
   * Adding an extra user story might increase the project complexity, making it less simple.
 * It's ok if you are unable to find mitigation strategies for all the risks right now.
+
+We can lessen these risks by limiting AI image tools to background cleanup, requiring reference photos that haven't been altered, and clearly labelling prices as AI-suggested with owner confirmation. We will prioritize free-tier APIs and maintain a small credit budget in order to control AI costs. We will also have contingency plans in case regulations change. Scope risks can be reduced by prioritizing core user stories and finishing the roadmap early. Weekly claim limits or reputation systems could be used to address community issues like hoarding or reselling, while features like buyer "on the way" status and seller check-ins to confirm availability can help to mitigate safety concerns by hiding precise addresses until items are claimed.
