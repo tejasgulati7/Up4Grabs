@@ -193,15 +193,15 @@ You can view the user interface and interaction flows for Up4Grabs in [Figma](ht
 - Frontend – React Native 
 	- We want an iOS + Android app, React Native, paired with TypeScript and Nativewind, allows for cross-platform mobile development without separate codebases for each platform.
 - Backend:
-	- Authentication: Firebase Auth
-	- Database: Cloud Firestore (NoSQL)
-	- Storage: Firebase Cloud Storage for images/other media
+	- Authentication: [Firebase Auth](https://firebase.google.com/products/auth)
+	- Database: [Cloud Firestore](https://firebase.google.com/products/firestore) (NoSQL)
+	- Storage: [Firebase Cloud Storage](https://firebase.google.com/products/storage) for images/other media
 	- Server:  Firebase Cloud Functions for business logic, serverless
-	- AI: Vertex AI and Gemini offered through Firebase AI apis
-	- Map API: Google Maps SDK
-	- Push notifications: Firebase Cloud Messaging for real-time alerts
-	- Scheduler: Google Cloud Scheduler run scheduled backend logic (make listings expire after X days for example)
-	- Product Taxonomy: Shopify Standard Product Taxonomy, a general categorization system for product categories and attributes. This will help us build a product watchlist for buyers with fine-grained control over product categories and attributes.
+	- AI: Vertex AI and Gemini offered through [Firebase AI apis](https://firebase.google.com/products/firebase-ai-logic)
+	- Map API: [Google Maps SDK](https://developers.google.com/maps)
+	- Push notifications: [Firebase Cloud Messaging](https://firebase.google.com/docs/cloud-messaging) for real-time alerts
+	- Scheduler: [Google Cloud Scheduler](https://cloud.google.com/scheduler/docs) run scheduled backend logic (make listings expire after X days for example)
+	- Product Taxonomy: [Shopify Standard Product Taxonomy](https://shopify.github.io/product-taxonomy/releases/unstable/), a general categorization system for product categories and attributes. This will help us build a product watchlist for buyers with fine-grained control over product categories and attributes.
 - How will we deploy the application?
 	- Backend: The backend will be deployed on Firebase using Firestore, Authentication, Storage, Cloud Functions, and FCM, managed through CI/CD with GitHub Actions.
 	- Frontend: The React Native app will be tested locally, using the npx simulator for IOS/Android emulation, and frequently tested by building the app and testing it on-device through USB.
