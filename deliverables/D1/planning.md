@@ -122,6 +122,66 @@ You can view the user interface and interaction flows for Up4Grabs in [Figma](ht
  * User stories must contain acceptance criteria. Examples of user stories with different formats can be found here: https://www.justinmind.com/blog/user-story-examples/. **It is important that you provide a link to an artifact containing your user stories**.
  * If you have a partner, these must be reviewed and accepted by them. You need to include the evidence of partner approval (e.g., screenshot from email) or at least communication to the partner (e.g., email you sent)
 
+### Priority 1
+1. As an owner, I want to quickly post an item I’m giving away by snapping a photo and adding details in order to make it available for others to claim.
+- User can take a new photo or upload from gallery.
+- Required fields: title, category, condition, pickup instructions, location.
+- On successful post, user sees a confirmation message with option to view listing or post another item.
+- Posted item is visible in the community feed within 1 minute.
+
+2. As a claimer, I want to claim an available item in order to arrange pickup with the owner.
+- Items have a “Claim” button.
+- Once claimed, the item is marked as unavailable for others.
+- Owner and claimer are notified via in-app message/notification.
+
+3. As a claimer, I want to see a list of items recently posted near me in order to easily find what’s available in my neighborhood.
+- Home page shows a “Near Me” section and a “Recently Posted” section with option to expand to full list.
+- Items display photo, title, time since posted, and distance.
+- Items update automatically when new posts are created nearby.
+
+### Priority 2
+4. As a claimer, I want to filter and search items in the feed in order to quickly find what I’m looking for.
+- Search bar allows keyword-based searches.
+- Filters available: category, condition, distance.
+- Results update within 2 seconds of applying filter.
+5. As a claimer, I want to filter items by category (e.g., furniture, electronics, clothing) in order to quickly find items that interest me.
+- Category buttons (All, Furniture, Electronics, Clothing, - Books, Kitchen, Plants) are visible at the top of the home screen.
+- Selecting a category refreshes the displayed list within 2 seconds.
+- Filter state persists until cleared or changed.
+6. As a claimer, I want to heart an item from the home feed in order to save it to my wishlist for later.
+- Heart button appears on each item card.
+- Hearted items are immediately added to the Wishlist tab.
+- Un-hearting removes item from wishlist.
+7. As a claimer, I want to see all items I have saved in order to keep track of things I may want to claim.
+- Empty wishlist displays a default message and a “Start Exploring” button that redirects to Home.
+- Populated wishlist shows all hearted items with photo, title, and condition.
+- Wishlist syncs automatically with heart/un-heart actions.
+
+### Priority 3
+8. As a claimer, I want to add certain items (e.g., “desk,” “microwave”) to a watchlist in order to be notified when they are posted nearby.
+- Users can add keywords to their watchlist.
+- When a matching item is posted within a 5km radius, the user receives a push notification.
+- Users can turn notifications on/off per keyword.
+9. As an owner/claimer, I want to view my profile, including stats and activity history, in order to keep track of my contributions to the community.
+- Profile shows photo, name, rating, reviews, location, number of items shared/claimed, and membership duration.
+- Quick actions: “Post Item” and “View Activity History.”
+- Recent listings and achievements are displayed in scrollable format.
+- Settings button accessible from profile.
+10. As an owner, I want the app to automatically recognize the item from my photo and suggest details (e.g., category, condition) in order to save time when posting.
+- When a photo is uploaded, AI suggests item type and condition.
+- User can edit or override AI suggestions.
+- AI accuracy is at least 70% on common household items.
+
+### Priority 4
+11. As a claimer/owner, I want to view all my conversations with other users and search for specific chats in order to stay organized when coordinating item pickups.
+- Messages page lists all chats with profile photo, name, item of interest, last message preview, and time since last message.
+- Search bar filters chats by name or item.
+- Clicking a chat opens full history.
+12. As an owner/claimer I want to message the claimer/owner of an item in order to arrange pickup or ask questions.
+- Chat screen shows item of interest at top.
+- Users can send text, photos, location, or mark item as claimed.
+- Users can also initiate a call directly from chat.
+
 #### Q5: Have you decided on how you will build it? Share what you know now or tell us the options you are considering.
 
 > Short (1-2 min' read max)
@@ -192,6 +252,14 @@ List/describe the artifacts you will produce to organize your team. (We strongly
    * How do tasks get assigned to team members?
    * How do you determine the status of work from inception to completion?
 
+- We will use GitHub Projects as our main project management tool. Each task will be logged as an issue with a clear description, assignee, issue type (e.g., feature, bug, task) and deadline (end of sprint). Issues will be grouped and prioritized using milestones, allowing us to track progress from inception to completion.
+https://github.com/orgs/csc301-2025-f/projects/4 
+- Prioritization will be done during our weekly Monday team meetings, where we decide which issues need to be completed for the following week. Larger tasks will be broken down into smaller, actionable issues.
+- Task assignment will be done collaboratively. Members will volunteer for issues aligned with their strengths or interests, or the team lead will assign tasks when needed to balance workload.
+- Status tracking will happen directly in GitHub: issues move through “Backlog → Ready → In progress → In review → Done,” providing transparency for the whole team.
+- We will also use Discord as our communication hub, with channels for scheduling, announcements, and quick coordination.
+- Meetings with the TA on Tuesdays and our internal Monday meetings will ensure consistent accountability.
+
 #### Q10: What are the rules regarding how your team works?
 
 **Communications:**
@@ -201,6 +269,8 @@ List/describe the artifacts you will produce to organize your team. (We strongly
 **Collaboration:**
  * How are people held accountable for attending meetings, completing action items? what is your process?
  * How will you address the issue if one person doesn't contribute or is not responsive?
+
+We primarily use our team’s Discord server to keep track of important dates, events, and discussions. Multiple channels are set up to separate conversations by topic, which helps us stay organized asynchronously. Any questions or blockers are first raised in Discord. If clarification is needed, we are open to jumping on a quick call. We meet at least once a week on Mondays (sometimes in-person) in addition to our Tuesday TA meeting to ensure progress updates and alignment. We currently do not have a partner project. However, if we did, we would treat ourselves as their product developers. This would mean joining their preferred communication platform (e.g., Slack), creating a dedicated team channel with their main contact, and holding weekly check-in meetings to review progress, while also allowing for async messaging. Accountability will be managed through clear task assignments with deadlines, tracked via a shared task board (i.e., GitHub Projects). Progress is reviewed during our weekly meetings. Team members are expected to attend all meetings (unless excused in advance) and complete agreed action items. If a member is unresponsive or not contributing, the team will first address the issue internally through direct conversation. If the issue persists, it will be escalated to the TA.
 
 ## Organisation Details
 
