@@ -22,12 +22,12 @@ AI-Powered Item Information: The app includes a feature where buyers can interac
 
 #### Mock-up Link:
 
-You can view the user interface and interaction flows for Up4Grabs in Figma [here](https://taper-double-24789762.figma.site/). For easy reference, below are four interfaces for viewing the homepage, uploading a photo, viewing an item listing, and adding a wishlist.
+You can view the user interface and interaction flows for Up4Grabs in [Figma](https://taper-double-24789762.figma.site/). For easy reference, below are four interfaces for viewing the homepage, uploading a photo, viewing an item listing, and adding a wishlist.
 
-<img width="250" alt="Feed" src="Feed.png" />
-<img width="250" alt="Upload" src="Upload.png" />
-<img width="250" alt="AI Listing" src="AI Listing.png" />
-<img width="250" alt="Wishlists" src="Wishlists.png" />
+<img width="210" alt="Feed" src="https://github.com/user-attachments/assets/3a6c7454-2f27-4290-93f1-59adfb19f21e" />
+<img width="210" alt="Upload" src="https://github.com/user-attachments/assets/eb422989-a623-4feb-9748-b4a23f41cc27" />
+<img width="210" alt="AI Listing" src="https://github.com/user-attachments/assets/9701aeb0-129e-4638-b1e2-3ecbedf0577c" />
+<img width="210" alt="Wishlists" src="https://github.com/user-attachments/assets/96c21cf5-cdb6-4b28-b418-7bc287457142" />
 
 #### Q2: Who are your target users?
 
@@ -147,9 +147,9 @@ As a team without a partner, we have agreed that:
 
 #### Q6: Have you met with your team?
 
-Our team had two “Touch Grass” meetups on the Front Campus field. We sat on the grass in nice weather and chatted about school and life. We then played catch with a football. It was a fun way to get outside and get to know each other. We also routinely turn on our cameras in our team meetings, as pictured below.
+Our team had two “Touch Grass” meetups on the Front Campus field. We sat on the grass in nice weather and chatted about school and life. We then played catch with a football. It was a fun way to get outside and get to know each other. We also routinely turn on our cameras in our team meetings, which helps with online connection.
 
-<img width="650" alt="Feed" src="Group photo.png" />
+<img width="550" alt="GroupPhoto" src="https://github.com/user-attachments/assets/aa94aa71-e578-440a-8f43-69a228e3ce70"/>
 
 #### Fun facts:
 - Zain turned down an internship offer from Google for a company that better aligned with his career goals.
