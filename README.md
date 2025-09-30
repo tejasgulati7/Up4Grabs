@@ -14,7 +14,7 @@ To see more, view our mockup [here](https://taper-double-24789762.figma.site/).
 * Item Management: Buyers can mark an item as "taken" once it has been picked up, updating its status for other users.
 * AI-Powered Item Information: The app includes a feature where buyers can interact with an AI chat assistant to gather more details about a posted item and its features, leveraging integrations with APIs like Google Lens and Google Shopping.
 
-## Instructions - TBD
+## Instructions
  1. Users will install the mobile application from the app store. 
  2. They will create a general account that allows them access to our platform as both a buyer and a seller.
  3. To post, simply take a photo through the application or upload one in the post section. Our AI will help add details from the photo, however users can manually add some now as well.
