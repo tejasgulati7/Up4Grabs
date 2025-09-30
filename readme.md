@@ -26,22 +26,11 @@ To see more, view our mockup [here](https://taper-double-24789762.figma.site/).
  * You can see this [example](https://github.com/alichtman/shallow-backup#readme) to get started.
  
  ## Deployment and Github Workflow
-In terms of Git, we will maintain the convention of creating appropriately named branches in the following format, <name-file/fix/module/purpose>​. We will disable any main branch pushes and will only allow for changes to be made to branches unless through pull requests to main. In terms of pull requests, we will create pull requests from our personal branches to the main branch. Depending on the content of the pull request we will assign atleast one reviewer to review the pull request before merging. Merges for the pull reqeuest will be made by the individual intiating the pull request. The pull request will contain an informative title that specifies the fix or feature implemented with a detailed description regarding updates and changes made to the files overall. In terms of deployment, we will clone the repository and write code in our local IDEs. To run, we will use `npm install` and `npm run andorid/ios`. We are also thinking of adding CI/CD to run tests before merges and to create test builds for each release tag. Specific details to be added once coding and deployment begins. We chose this workflow to ensure a clean repository with clear guidelines and descriptions to ensure that we all understand incoming pull requests and all updates made to the respository.
+In terms of Git, we will maintain the convention of creating appropriately named branches in the following format, `<name-file/fix/module/purpose>`​. We will disable any main branch pushes and will only allow for changes to be made to branches unless through pull requests to main. In terms of pull requests, we will create pull requests from our personal branches to the main branch. Depending on the content of the pull request we will assign atleast one reviewer to review the pull request before merging. Merges for the pull reqeuest will be made by the individual intiating the pull request. The pull request will contain an informative title that specifies the fix or feature implemented with a detailed description regarding updates and changes made to the files overall. In terms of deployment, we will clone the repository and write code in our local IDEs. To run, we will use `npm install` and `npm run android/ios`. We are also thinking of adding CI/CD to run tests before merges and to create test builds for each release tag. Specific details to be added once coding and deployment begins. We chose this workflow to ensure a clean repository with clear guidelines and descriptions to ensure that we all understand incoming pull requests and all updates made to the respository.
 
-Describe your Git/GitHub workflow. Essentially, we want to understand how your team members share codebase, avoid conflicts and deploys the application.
-​
- * Be concise, yet precise. For example, "we use pull-requests" is not a precise statement since it leaves too many open questions - Pull-requests from where to where? Who reviews the pull-requests? Who is responsible for merging them? etc.
- * If applicable, specify any naming conventions or standards you decide to adopt.
- * Describe your overall deployment process from writing code to viewing a live application
- * What deployment tool(s) are you using? And how?
- * Don't forget to **briefly justify why** you chose this workflow or particular aspects of it!
 
  ## Coding Standards and Guidelines
 To maintain a clean codebase, we require the use of appropriate file, variable (in camel case), and function names that provide brief information on the purpose of the item. Each file will contain a relevant header including details such as the name, date, author, and brief description of its functions/purpose. We will also maintain a well documented codebase through brief comments explaining purpose and variables as needed.
 ​
  ## Licenses 
-​
- Keep this section as brief as possible. You may read this [Github article](https://help.github.com/en/github/creating-cloning-and-archiving-repositories/licensing-a-repository) for a start.
-​
- * What type of license will you apply to your codebase? And why?
- * What affect does it have on the development and use of your codebase?
+​This codebase is licensed under the MIT License. We will be using this licensing as it allows for others to use, publish, and distribute our code if they wish to do so. This licensing allows our code to be used for the purposes of good in the future and allows others to grow through the use of our work. In terms of development, this licensing has no significant effect however through our style guidlines we will maintain a clean codebase to allow ease of use for any individuals who wish to do so. 
