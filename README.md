@@ -20,10 +20,33 @@ To see more, view our mockup [here](https://taper-double-24789762.figma.site/).
  * Provide clear steps for using each feature described in the previous section.
  * This section is critical to testing your application and must be done carefully and thoughtfully.
  
- ## Development requirements - TBD
- * What are the technical requirements for a developer to set up on their machine or server (e.g. OS, libraries, etc.)?
- * Briefly describe instructions for setting up and running the application. You should address this part like how one would expect a README doc of real-world deployed application would be.
- * You can see this [example](https://github.com/alichtman/shallow-backup#readme) to get started.
+ ## Development requirements
+
+### Prerequisites
+- Operating System: macOS, Windows, or Linux
+- Node.js v18+ and npm (or Yarn)
+- Git (for version control)
+
+### Setup
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/CSC301/<team-repo>.git
+   cd <team-repo>
+   ```
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+3. Start the bundler:
+   ```bash
+   npm start
+   ```
+4. Run the app:
+   ```bash
+   npm run ios
+   npm run android
+   ```
+
  
  ## Deployment and Github Workflow
 In terms of Git, we will maintain the convention of creating appropriately named branches in the following format, `<name-file/fix/module/purpose>`​. We will disable any main branch pushes and will only allow for changes to be made to branches unless through pull requests to main. In terms of pull requests, we will create pull requests from our personal branches to the main branch. Depending on the content of the pull request we will assign atleast one reviewer to review the pull request before merging. Merges for the pull reqeuest will be made by the individual intiating the pull request. The pull request will contain an informative title that specifies the fix or feature implemented with a detailed description regarding updates and changes made to the files overall. In terms of deployment, we will clone the repository and write code in our local IDEs. To run, we will use `npm install` and `npm run android/ios`. We are also thinking of adding CI/CD to run tests before merges and to create test builds for each release tag. Specific details to be added once coding and deployment begins. We chose this workflow to ensure a clean repository with clear guidelines and descriptions to ensure that we all understand incoming pull requests and all updates made to the respository.
