@@ -148,20 +148,31 @@ List/describe the artifacts you will produce to organize your team. (We strongly
   * User stories that are too abstract or too simple
 * For each risk, provide a brief bullet point and then explain the risk in detail.
 
-- **Risk 1: AI price estimation bias and reduced generosity**
-  Using AI to estimate item prices may unintentionally reinforce biases, such as undervaluing items from certain categories or communities. It could also discourage generosity by nudging users to sell rather than give items away, undermining the core purpose of the platform.
+1. Misleading product images from AI enhancement  
+   a) When enhancing product images using AI, the AI can smooth away scratches or change parts of how the product actually looks, severely misleading buyers and potentially wasting their time commuting to the address.
 
-- **Risk 2: AI image enhancement misrepresentation**
-  Automated image enhancement could conceal scratches, dents, or other forms of damage. This may mislead claimers, resulting in distrust if the physical item does not match the enhanced image.
+2. AI powered detection from an image and autofilling fields may be inaccurate.  
+   a) Product fields like category, attributes, condition and estimated price may be inaccurately estimated by AI and cause incorrect buyer watchlist notifications being sent out, with the buyer getting a notification for a product that does not meet the criteria in their watchlist.
 
-- **Risk 3: Dependence on external AI tools**
-  Relying on third-party AI services introduces risks such as unexpected licensing restrictions, policy modifications, or hidden costs. These factors could slow down development or introduce financial and legal challenges. Though we have done preliminary research on free tier AI tools suhc as Google's Nano Banana, there are issues that can arise with pricing and token limiting as we develop.
+3. Diverse user backgrounds and user stories  
+   a) Our app caters to a diverse set of users from different backgrounds, demographics and financial situations with a strong focus on user security, which involves a large number of features to add. The diverse background of users makes it hard to make the app intuitive and accessible for everyone.
 
-- **Risk 4: Ambitious scope for 12 user stories**
-  Having 12 user stories may broaden the project scope to the point where critical features are deprioritized or overlooked. This risks delivering an incomplete or unfocused product.
+4. Resellers may abuse the application to profit  
+   a) Resellers may setup bot accounts on our app, claiming many free items and reselling them for a profit. This goes against the intended purpose of the app, which is to provide items to those in need and encouraging community reuse.
 
-- **Risk 5: Safety risks of curbside pickups**
-  Posting items for curbside pickup effectively reveals home addresses. This creates multiple risks: genuine claimers may arrive to find items already gone, resellers might exploit the system for profit, and most concerningly, users’ personal safety could be compromised by exposing their location.
+5. Data mining and possible security concerns from address sharing.  
+   a) Posting an item, and putting it curbside would reveal the seller's address. Data mining and stalking would be possible by creating a bot to scrape user’s locations.
+
+6. Anyone could pick up a curbside item  
+   a) A curbside item may be picked up by someone who does not have the app, while potential claimers are on their way to the location. This may lead to communication issues and discontent among users.
+
+7. Failure to recognise culturally specific or handmade items  
+   a) The AI model may struggle to identify culturally specific items or items common in low-income households, creating a poor experience for diverse user groups.
+
+8. Sellers may use the app to dispose faulty items  
+   a) Users can post broken or dangerous items like a faulty heater to an unsuspecting claimer. Since these are free items you would pick from the curbside, there is minimal in-person interaction between OP and buyer, so it is harder for the claimer to verify the item works.
+
+
 
 #### Q14. What are some potential mitigation strategies for the risks you identified?
 * Examples of mitigation strategies:
@@ -170,4 +181,11 @@ List/describe the artifacts you will produce to organize your team. (We strongly
   * Adding an extra user story might increase the project complexity, making it less simple.
 * It's ok if you are unable to find mitigation strategies for all the risks right now.
 
-We can lessen these risks by limiting AI image tools to background cleanup, requiring reference photos that haven't been altered, and clearly labelling prices as AI-suggested with owner confirmation. We will prioritize free-tier APIs and maintain a small credit budget in order to control AI costs. We will also have contingency plans in case regulations change. Scope risks can be reduced by prioritizing core user stories and finishing the roadmap early. Weekly claim limits or reputation systems could be used to address community issues like hoarding or reselling, while features like buyer "on the way" status and seller check-ins to confirm availability can help to mitigate safety concerns by hiding precise addresses until items are claimed.
+1. Limit AI edits to specific features (e.g., background replacement), encourage owners to note flaws in a "Condition notes" field, and add a community reporting system to flag repeated misrepresentation.
+2. Ask the owner to verify the category, attributes and estimated price before the posting is made. We could also try to reduce this inaccuracy by using multiple methods to estimate the attributes, like starting with the Google Lens API to try to identify exact make and model of well known products, and collecting the necessary information about the product from the Google Shopping API, only defaulting to a multimodal LLM if no exact match is found. This may help improve accuracy of estimation, but we would have to test it out to find out.
+3. Write descriptive tickets with clear acceptance criteria to keep work in scope and on track. Split features into core and nice-to-have, and complete tickets in order of priority. Check in early and often with the team to ensure priorities remain aligned, and adjust scope as needed.
+4. Add a cap on the number of items anyone can claim for a given week. This, combined with email verification and bot captchas in the signup process will mitigate the number of bot claims on our app.
+5. Ensure only approximate locations are shown in postings, providing the full address when the claimer has registered as someone who will come pick up the item.
+6. Have buyers indicate when they are on the way to pick up the item. The seller can get push notifications every X hours to indicate if the item is still there or not.
+7. Allow users to provide arbitrary categories and provide the category suggestions as suggestions and not forced. Provide a "Wrong?" button on each potentially biased feature and encourage the AI model to admit uncertainty when it doesn't know the category.
+8. Include a community reporting/review feature so that users with repeated faulty/usable items are flagged and discouraged/banned.
