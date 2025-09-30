@@ -1,4 +1,4 @@
-# YOUR PRODUCT/TEAM NAME
+# Up4Grabs / Ctrl Alt Elite, Team 6
 > _Note:_ This document will evolve throughout your project. You commit regularly to this file while working on the project (especially edits/additions/deletions to the _Highlights_ section). 
  > **This document will serve as a master plan between your team, your partner and your TA.**
 
@@ -148,7 +148,20 @@ List/describe the artifacts you will produce to organize your team. (We strongly
   * User stories that are too abstract or too simple
 * For each risk, provide a brief bullet point and then explain the risk in detail.
 
-There are several risks associated with our project that could impact user growth and trust. While AI price estimation may reinforce biases or even discourage generosity by encouraging users to sell rather than give, AI image enhancement may inadvertently conceal scratches or damage, misleading claimers. Additionally, relying on external AI tools may result in unanticipated licensing restrictions, policy modifications, or unstated costs that could impede advancement. Another problem with 12 user stories is scope creep, which may cause important features of the app to be missed. Because curbside pickups effectively reveal home addresses, real claimers may discover that items are gone before they arrive, and resellers may take advantage of free listings, posting curbside pickups puts users' safety at risk.
+- **Risk 1: AI price estimation bias and reduced generosity**
+  Using AI to estimate item prices may unintentionally reinforce biases, such as undervaluing items from certain categories or communities. It could also discourage generosity by nudging users to sell rather than give items away, undermining the core purpose of the platform.
+
+- **Risk 2: AI image enhancement misrepresentation**
+  Automated image enhancement could conceal scratches, dents, or other forms of damage. This may mislead claimers, resulting in distrust if the physical item does not match the enhanced image.
+
+- **Risk 3: Dependence on external AI tools**
+  Relying on third-party AI services introduces risks such as unexpected licensing restrictions, policy modifications, or hidden costs. These factors could slow down development or introduce financial and legal challenges. Though we have done preliminary research on free tier AI tools suhc as Google's Nano Banana, there are issues that can arise with pricing and token limiting as we develop.
+
+- **Risk 4: Ambitious scope for 12 user stories**
+  Having 12 user stories may broaden the project scope to the point where critical features are deprioritized or overlooked. This risks delivering an incomplete or unfocused product.
+
+- **Risk 5: Safety risks of curbside pickups**
+  Posting items for curbside pickup effectively reveals home addresses. This creates multiple risks: genuine claimers may arrive to find items already gone, resellers might exploit the system for profit, and most concerningly, users’ personal safety could be compromised by exposing their location.
 
 #### Q14. What are some potential mitigation strategies for the risks you identified?
 * Examples of mitigation strategies:
