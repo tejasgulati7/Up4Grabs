@@ -52,7 +52,7 @@
  * Will you be using third party applications or APIs? If so, what are they?
 
 - Frontend – React Native 
-	- We want an iOS + Android app, React Native allows for cross-platform mobile development without separate codebases for each platform.
+	- We want an iOS + Android app, React Native, paired with TypeScript and Nativewind, allows for cross-platform mobile development without separate codebases for each platform.
 - Backend:
 	- Authentication: Firebase Auth
 	- Database: Cloud Firestore (NoSQL)
