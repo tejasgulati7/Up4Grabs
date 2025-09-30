@@ -35,6 +35,17 @@
     * Provide users with more accurate and/or informative data (what kind of data? Why is it useful to them?)
     * Does this application exist in another form? If so, how does your differ and provide value to the users?
     * How does this align with your partner's organization's values/mission/mandate?
+  
+Although there are platforms where you can sell and give away old furniture and items, typically these platforms do not cater towards individuals looking solely for free items. Up4Grabs is unique in the sense that all items on the platform are free which comes alongside the ease of use in creating posts through our AI and the real time alert system for items on your watchlist in your area. The average buyer on Up4Grabs is looking for quick access to free items geographically close to them, which through the use of Up4Grabs notification system is possible. The average seller on Up4Grabs is looking to quickly give away items (similar to leaving free items on your curb side but faster), which is possible through our image scanning and AI component. Furthermore, similar platforms include Kijiji and eBay, however these websites have listings for various items for sale that are mostly not free. Typically these platforms get crowded with items that are being sold for money and many free items are not promoted as much due to the influx in paid items. Moreover, these websites do not provide as much value in comparison to Up4Grabs as they do not contain our image processing AI features and specific geographical watchlists. 
+
+The following is a highlight on some of the key benefits:
+
+* Up4Grabs saves time for both sellers and buyers alike.
+    * With the use of our watchlists and geographical radius filters, buyers will be automatically notified when a free item that they        want is in their area. This saves the buyer time in scrolling for hours looking for cheap and quality items across multiple websites. It also saves them time in travelling to their wanted items as they will know their items are in a relatively close distance based on their geographical filter. 
+    * With the use of our AI system, sellers won’t have to waste hours creating the perfect post to market their unwanted items online. Our AI will be able to populate relevant details from an image of the product, saving crucial time for the seller. 
+* Up4Grabs provides informative data to buyers on the platform. 
+    * Buyers are exposed to new information instantaneously through the notifications system for items they want in their area. Without Up4Grabs, typically sellers might put these items out on their curbside hoping someone might come to pick it up or they might post it on other reselling apps which do not have as efficient of an alerting system as our product.
+
 
 #### Q4: What are the user stories that make up the Minumum Viable Product (MVP)?
 
@@ -99,7 +110,11 @@ Describe meetings (and other events) you are planning to have.
  * Other events could be coding sessions, code reviews, quick weekly sync meeting online, etc.
  * You should have 2 meetings with your project partner (if you have one) before D1 is due. Describe them here:
    * You must keep track of meeting minutes and add them to your repo under "deliverables/minutes" folder
-   * You must have a regular meeting schedule established for the rest of the term.  
+   * You must have a regular meeting schedule established for the rest of the term.
+
+Over the course of the semester, we plan to have various events from fun team building games to productive and interactive coding sessions. Firstly, we plan to have biweekly, in-person “Touch Grass” meetings where we come together and participate in games and casual chats to promote team bonding. Typically, we will hold these meetings outside on Front Campus and occasionally take them inside if we want to transition into productive work on our project. The main purpose of these meetings is to strengthen team spirit and increase productivity and motivation for our project. We also plan to have weekly virtual meetings on Discord in which we will discuss the project, brainstorm ideas, delegate tasks for deliverables, and talk about any other general updates. Alongside these planned meetings, we will also be having virtual or in person coding sessions/reviews depending on availability. These sessions will be used to discuss code, determine optimizations for our project, and find better ways to tackle problems as they arise. 
+
+As a note, we were with a partner at one point however we decided to part ways after our first meeting. We have included the meeting notes from that meeting however we are no longer working with a partner and will not be having any more partner meetings.
   
 #### Q9: How will you organize your team?
 
