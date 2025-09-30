@@ -234,6 +234,7 @@ Describe the different roles on the team and the responsibilities associated wit
 
 *Database*: The database developer manages storage for users, items, watchlists, and conversations. They optimize queries for speed (e.g., filters updating within 2 seconds) and ensure consistency when items are claimed and marked unavailable. They also work closely with backend developers to integrate AI-tagged metadata into the database.
 
+*Development Manager*: The Development Manager is responsible for guiding the entire project lifecycle, ensuring seamless integration across backend, frontend, database, and DevOps efforts. They manage stakeholder communication, monitor progress against timelines, and shape the roadmap for how the MVP will grow into future features like impact dashboards, partnerships, and broader initiatives.*
 
 
 
@@ -245,7 +246,7 @@ List each team member and:
 
 *Sana Mehdi* - Frontend Developer. I will implement various front-end features for our mobile app in React Native and Typescript/Javascript including notifications, posts, various pages/buttons, etc. Aligning with our backend and prototypes, I will create an accessible and user friendly application. Personally, I chose the frontend as I have experience in designing websites for various organizations and some experience in designing apps as well. I also enjoy creating a visually appealing application that entices users and am passionate about accessibility in technology through frontend design. Furthermore, I can take part in development management work by keeping track of deadlines and by organizing the project overall. 
 
-Conrad Mo
+*Conrad Mo* - Development Manager/Frontend: I will coordinate backend and frontend efforts to keep development aligned with project objectives, while also contributing to the implementation of frontend components.
 
 *Zain Moustafa* - Backend and Database Developer: I have previous experience in backend and database work and I really enjoy it. 
 
