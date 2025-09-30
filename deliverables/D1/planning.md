@@ -239,7 +239,8 @@ As a team without a partner, we have agreed that:
 
 Our team had two “Touch Grass” meetups on the Front Campus field. We sat on the grass in nice weather and chatted about school and life. We then played catch with a football. It was a fun way to get outside and get to know each other. We also routinely turn on our cameras in our team meetings, which helps with online connection.
 
-<img width="550" alt="GroupPhoto" src="https://github.com/user-attachments/assets/aa94aa71-e578-440a-8f43-69a228e3ce70"/>
+<img width="571" height="754" alt="Group Photo" src="https://github.com/user-attachments/assets/77e8fd69-5a48-49b2-b9af-4ca1e15cd2fa" />
+
 
 #### Fun facts:
 - Zain turned down an internship offer from Google for a company that better aligned with his career goals.
