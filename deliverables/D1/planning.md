@@ -14,11 +14,11 @@ Many functional household items are prematurely discarded into landfills because
 
 #### Product Features:
 
-Effortless Posting: Users can post items by simply snapping a photo. The app utilizes AI to automatically populate the item's category, condition, and a basic description, which the user can quickly confirm. Items are posted for curbside pickup.
-Customizable Discovery: Buyers can establish a watchlist for specific item types (e.g., furniture, electronics, books) and define a geographical pickup radius around their location to find available items.
-Real-time Notifications: Buyers receive instant notifications when new items matching their watchlist or within their pickup radius become available.
-Item Management: Buyers can mark an item as "taken" once it has been picked up, updating its status for other users.
-AI-Powered Item Information: The app includes a feature where buyers can interact with an AI chat assistant to gather more details about a posted item and its features, leveraging integrations with APIs like Google Lens and Google Shopping.
+* Effortless Posting: Users can post items by simply snapping a photo. The app utilizes AI to automatically populate the item's category, condition, and a basic description, which the user can quickly confirm. Items are posted for curbside pickup.
+* Customizable Discovery: Buyers can establish a watchlist for specific item types (e.g., furniture, electronics, books) and define a geographical pickup radius around their location to find available items.
+* Real-time Notifications: Buyers receive instant notifications when new items matching their watchlist or within their pickup radius become available.
+* Item Management: Buyers can mark an item as "taken" once it has been picked up, updating its status for other users.
+* AI-Powered Item Information: The app includes a feature where buyers can interact with an AI chat assistant to gather more details about a posted item and its features, leveraging integrations with APIs like Google Lens and Google Shopping.
 
 #### Mock-up Link:
 
@@ -340,6 +340,8 @@ We primarily use our team’s Discord server to keep track of important dates, e
 * Given the team structure of your partner, what role do you think your team will play?
 * Examples include product development that includes developing new features, or quality assurance that includes developing features that test the product reliability, or software maintenance that includes fixing crucial bugs in the product.
 * Provide examples of why you think you fit this role.
+
+Since we have no partner, our team will act as the product team for Up4Grabs: we will define the problem with user research, turn needs into user stories, design simple flows, develop the product by adding all the features described, add basic safety and privacy controls, test and fix issues, and finish working on an MVP. We are a good fit for these roles because our team collectively covers product design, mobile development, backend integration, AI and automation features, and we have already aligned on workflows and the tech needed to manage the entire lifecycle from planning and coding to testing and deployment.
 
 #### Q12. How does your project fit within the overall product from the partner?
 * Look at the big picture of the product and think about how your project fits into this product.
