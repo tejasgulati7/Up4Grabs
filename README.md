@@ -15,10 +15,12 @@ To see more, view our mockup [here](https://taper-double-24789762.figma.site/).
 * AI-Powered Item Information: The app includes a feature where buyers can interact with an AI chat assistant to gather more details about a posted item and its features, leveraging integrations with APIs like Google Lens and Google Shopping.
 
 ## Instructions - TBD
- * Clear instructions for how to use the application from the end-user's perspective
- * How do you access it? For example: Are accounts pre-created or does a user register? Where do you start? etc. 
- * Provide clear steps for using each feature described in the previous section.
- * This section is critical to testing your application and must be done carefully and thoughtfully.
+ 1. Users will install the mobile application from the app store. 
+ 2. They will create a general account that allows them access to our platform as both a buyer and a seller.
+ 3. To post, simply take a photo through the application or upload one in the post section. Our AI will help add details from the photo, however users can manually add some now as well.
+ 4. To create a watchlist, simply add your wanted items in the watchlist section and set your preferred geographical radius.
+ 5. To chat with AI regarding a posting select the post and click the chat button.
+ 6. When picking up an item, the buyer can select the "taken" option on the posting.
  
  ## Development requirements
 
