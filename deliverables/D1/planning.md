@@ -226,9 +226,36 @@ Describe the different roles on the team and the responsibilities associated wit
  * At least one person must be identified as the dedicated partner liaison. They need to have great organization and communication skills.
  * Everyone must contribute to code. Students who don't contribute to code enough will receive a lower mark at the end of the term.
 
+ *Backend*: The backend developer is responsible for building the core infrastructure of the app. This includes setting up and maintaining APIs for posting, claiming, messaging, and notifications. They also manage real-time updates (e.g., items appearing in the feed within 1 minute), integrate the AI service for photo recognition, and ensure security for user data and location details.
+ 
+ *Frontend*: The frontend developer designs and implements the mobile app’s user interface. They develop the posting flow (photo upload, AI-suggested details, item forms), the feed with filters and categories, the watchlist/wishlist features, and the in-app chat system. Their goal is to make all interactions fast, intuitive, and visually engaging for both owners and claimers.
+ 
+ *DevOps*: The DevOps engineer ensures the app is stable, scalable, and continuously deployable. They handle cloud infrastructure, CI/CD pipelines, and push notification delivery. They also monitor performance so that real-time features (like feed updates and search) remain reliable as the user base grows.
+
+*Database*: The database developer manages storage for users, items, watchlists, and conversations. They optimize queries for speed (e.g., filters updating within 2 seconds) and ensure consistency when items are claimed and marked unavailable. They also work closely with backend developers to integrate AI-tagged metadata into the database.
+
+
+
+
 List each team member and:
  * A description of their role(s) and responsibilities including the components they'll work on and non-software related work
  * Why did you choose them to take that role? Specify if they are interested in learning that part, experienced in it, or any other reasons. Do no make things up. This part is not graded but may be reviewed later.
+
+*Anisha Latchman* - UX/Frontend Developer. I will work on implementing the frontend of our mobile app using React Native, Typescript, and Nativewind CSS. I will work closely with our Figma high-fidelity mockups to ensure smooth animations and an overall user-friendly design. I chose frontend because I am passionate about good UX and would be interested in learning more about the implementation of it. I enjoy well-designed apps and I have a keen eye for detail to ensure smooth usability. 
+
+*Sana Mehdi* - Frontend Developer. I will implement various front-end features for our mobile app in React Native and Typescript/Javascript including notifications, posts, various pages/buttons, etc. Aligning with our backend and prototypes, I will create an accessible and user friendly application. Personally, I chose the frontend as I have experience in designing websites for various organizations and some experience in designing apps as well. I also enjoy creating a visually appealing application that entices users and am passionate about accessibility in technology through frontend design. Furthermore, I can take part in development management work by keeping track of deadlines and by organizing the project overall. 
+
+Conrad Mo
+
+*Zain Moustafa* - Backend and Database Developer: I have previous experience in backend and database work and I really enjoy it. 
+
+*Michelle Nguyen* - Frontend and DevOps Developer:  As a Frontend and DevOps Developer, my role spans implementing user-facing features (posting, feeds, watchlists, chat, maps) and backend services (authentication, Firestore, Cloud Functions, AI integration, notifications, schedulers). I will also manage deployment through CI/CD pipelines to ensure a smooth, reliable developer experience as I have experience with Kubernetes and Docker and I’d love to expand my skill sets in DevOps.
+
+*Gursimar Singh* - Backend & System Design. My role consists of making design decisions about our architecture, class and system design. I will also be involved in coding the Backend and Database functionality for our app. I chose this because I like considering different design decisions in the core business logic of the app and evaluating what would be the most optimized for our use case. I have experience in this through previous course projects and hackathon projects I worked on.
+
+*Josephine Tjhia* - Backend Developer: As a backend developer, my job is to develop and maintain the app’s backend using cloud functions, integrating AI for product detail generation, and ensuring secure authentication. I’ll also manage business logic such as posting, messaging, and notifications. I chose backend because of my experience building REST APIs and working with cloud integrations, and I am interested in applying these skills to a mobile app with real-time features. Beyond development, I’ll help coordinate project management tasks, such as drafting progress updates, organizing user stories, and preparing presentation materials. I’ll also ensure that our project’s alignment with the UN SDGs is clear in our documentation, since this is a major aspect of our app’s vision.
+
+*Tejas Singh Gulati* - Backend Developer: As a backend developer my role spans backend services entailing but not limited to authentication, Firestore, Cloud Functions, AI integrations, notifications, schedulers.
 
 
 #### Q8: How will you work as a team?
@@ -285,6 +312,18 @@ We primarily use our team’s Discord server to keep track of important dates, e
 * You should also provide details of who else is contributing to what parts of the product, if you have this information. This is more important if the project that you will be working on has strong coupling with parts that will be contributed to by members other than your team (e.g., from a partner).
 * You can be creative for these questions and even use a graphical or pictorial representation to demonstrate the fit.
 * Briefly specify what your partner considers a success for this project. Do they want you to build specific features? Publish a usable product? Just a prototype? Be as specific as you can be at this point.
+
+Our project represents the first step toward building a community-based platform for free exchange of goods. We are building a core feature set that allows users to:
+
+- Post items (photo + details, with AI-suggested category/condition).
+- Browse, search, and filter available items in the feed.
+- Claim items and coordinate pickup via in-app messaging.
+- Manage watchlists and notifications for desired items.
+- Track saved items in a wishlist.
+
+This feature set forms the MVP foundation — essentially the minimal, end-to-end workflow from “Owner posts an item” → “Claimer finds it” → “Pickup is arranged.”
+By delivering this workflow, our team is taking full ownership of the user-facing functionality that makes the app viable in a real community.
+
 
 ## Potential Risks
 
