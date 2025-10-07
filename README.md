@@ -39,35 +39,31 @@ To see more, view our mockup [here](https://taper-double-24789762.figma.site/).
 
 ### Setup
 
+This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+
+## Get started
+
 0. Clone the repository:
    ```bash
    git clone https://github.com/CSC301/<project-6-Up4Grabs>.git
    cd <frontend>
    ```
-1. Install dependencies:
-   ```sh
+1. Install dependencies
+   ```bash
    npm install
-   # or
-   yarn install
    ```
-2. Start Metro bundler:
-   ```sh
-   npm start
-   # or
-   yarn start
+2. Start the app
+   ```bash
+   npx expo start
    ```
-3. Run on Android:
-   ```sh
-   npm run android
-   # or
-   yarn android
-   ```
-4. Run on iOS (Mac only):
-   ```sh
-   npm run ios
-   # or
-   yarn ios
-   ```
+3. In the output, you'll find options to open the app in a
+
+   - [development build](https://docs.expo.dev/develop/development-builds/introduction/)
+   - [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
+   - [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
+   - [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+
+   You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
 
 ### Notes
 
