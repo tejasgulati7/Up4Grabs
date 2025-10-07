@@ -39,9 +39,9 @@ To see more, view our mockup [here](https://taper-double-24789762.figma.site/).
 
 ### Setup
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+## Get started with Front-End
 
-## Get started
+This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
 
 0. Clone the repository:
    ```bash
