@@ -33,43 +33,17 @@ To see more, view our mockup [here](https://taper-double-24789762.figma.site/).
 - Operating System: macOS, Windows, or Linux
 - Node.js v18+ and npm (or Yarn)
 - Git (for version control)
-
-### Setup
-
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/CSC301/<team-repo>.git
-   cd <team-repo>
-   ```
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-3. Start the bundler:
-
-   ```bash
-   npm start
-   ```
-
-4. Run the app:
-   ```bash
-   npm run android
-   npm run ios       # Mac only
-   ```
-
----
-
-## React Native Startup Instructions
-
-### Prerequisites
-
-- Node.js (LTS recommended)
-- npm or yarn
+- Expo (https://docs.expo.dev/get-started/set-up-your-environment/?platform=android&device=simulated&mode=development-build&buildEnv=local)
 - React Native CLI
-- Android Studio or Xcode (for device emulation)
+- Android Studio (https://developer.android.com/studio) or Xcode (only on Mac)
 
 ### Setup
 
+0. Clone the repository:
+   ```bash
+   git clone https://github.com/CSC301/<project-6-Up4Grabs>.git
+   cd <frontend>
+   ```
 1. Install dependencies:
    ```sh
    npm install
