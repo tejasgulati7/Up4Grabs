@@ -17,6 +17,8 @@ const TABS = [
   { key: "profile", label: "Profile", href: "/profile", icon: "👤" },
 ];
 
+const NAV_HEIGHT = 78;
+
 function BottomNav() {
   const pathname = usePathname();
   const router = useRouter();
@@ -67,7 +69,9 @@ function BottomNav() {
 export default function RootLayout() {
   return (
     <React.Fragment>
-      <Stack />
+      <View style={{ flex: 1, paddingBottom: NAV_HEIGHT }}>
+        <Stack />
+      </View>
       <BottomNav />
     </React.Fragment>
   );
