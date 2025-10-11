@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { StyleSheet, View, TextInput, Pressable } from "react-native";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
@@ -16,6 +16,27 @@ export function SearchBar({
   onChangeText,
   onClear,
 }: SearchBarProps) {
+  const [text, setText] = useState<string>(value ?? "");
+
+  // Set state to match value prop if it changes
+  useEffect(() => {
+    if (typeof value === "string") setText(value);
+  }, [value]);
+
+  function handleChange(t: string) {
+    onChangeText?.(t);
+    setText(t);
+  }
+
+  function handleClear() {
+    onClear?.();
+    if (typeof value === "string" && onChangeText) {
+      onChangeText("");
+    } else {
+      setText("");
+    }
+  }
+
   return (
     <ThemedView
       lightColor="transparent"
@@ -25,16 +46,20 @@ export function SearchBar({
       <View style={styles.inner}>
         <ThemedText style={styles.icon}>🔍</ThemedText>
         <TextInput
-          value={value}
-          onChangeText={onChangeText}
+          value={text}
+          onChangeText={handleChange}
           placeholder={placeholder}
           placeholderTextColor="#9aa2a6"
           style={styles.input}
           accessible
           accessibilityLabel="Search"
         />
-        {value ? (
-          <Pressable onPress={onClear} style={styles.clearButton} hitSlop={8}>
+        {text.length > 0 ? (
+          <Pressable
+            onPress={handleClear}
+            style={styles.clearButton}
+            hitSlop={8}
+          >
             <ThemedText style={styles.clearText}>✕</ThemedText>
           </Pressable>
         ) : null}
@@ -80,6 +105,7 @@ const styles = StyleSheet.create({
   },
   clearText: {
     fontSize: 14,
+    color: "#222",
   },
 });
 
