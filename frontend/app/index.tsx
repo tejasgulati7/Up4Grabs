@@ -10,7 +10,8 @@ export default function Index() {
       }}
     >
       <Text>Welcome to Up4Grabs!</Text>
-      <Card
+
+    <Card
   image={require('@/assets/images/icon.png')} // or { uri: 'https://...' }
   title="iPhone 12 with Case"
   distance="1.2 miles away"
