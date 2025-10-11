@@ -4,6 +4,7 @@ import { ThemedText } from "./components/themed-text";
 import { ScrollView } from "react-native";
 import { ThemedView } from "./components/themed-view";
 import SearchBar from "./components/home/search-bar";
+import { FilterCardRow } from "./components/home/filter-card-row";
 export default function Index() {
   return (
     <ThemedView style={{ flex: 1 }}>
@@ -15,6 +16,17 @@ export default function Index() {
         }}
       >
         <SearchBar />
+
+        <FilterCardRow
+          items={[
+            { id: "all", title: "All", icon: "🏠" },
+            { id: "furniture", title: "Furniture", icon: "🪑" },
+            { id: "electronics", title: "Electronics", icon: "📱" },
+            { id: "clothing", title: "Clothing", icon: "👕" },
+          ]}
+          selectedId={undefined}
+          onSelect={(id) => console.log("filter select", id)}
+        />
 
         <ThemedView style={{ gap: 12 }}>
           <ThemedText type="subtitle">Button Examples</ThemedText>
