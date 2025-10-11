@@ -82,7 +82,6 @@ export function SearchBar({
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: 16,
     paddingTop: 12,
     paddingBottom: 8,
     width: "100%",
