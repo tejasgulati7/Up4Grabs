@@ -70,7 +70,7 @@ export default function RootLayout() {
   return (
     <React.Fragment>
       <View style={{ flex: 1, paddingBottom: NAV_HEIGHT }}>
-        <Stack />
+        <Stack screenOptions={{ headerShown: false }} />
       </View>
       <BottomNav />
     </React.Fragment>
