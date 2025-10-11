@@ -1,5 +1,117 @@
-import { Stack } from "expo-router";
+import React from "react";
+import { Stack, Link, usePathname } from "expo-router";
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  Platform,
+} from "react-native";
+
+const TABS = [
+  { key: "explore", label: "Explore", href: "/", icon: "🔍" },
+  { key: "watchlist", label: "Watchlist", href: "/watchlist", icon: "👀" },
+  { key: "post", label: "Post", href: "/post", icon: "+" },
+  { key: "messages", label: "Messages", href: "/messages", icon: "💬" },
+  { key: "profile", label: "Profile", href: "/profile", icon: "👤" },
+];
+
+function BottomNav() {
+  const pathname = usePathname();
+
+  return (
+    <View style={styles.safeArea}>
+      <View style={styles.container}>
+        {TABS.map((tab) => {
+          const active =
+            pathname === tab.href || (tab.href === "/" && pathname === "");
+          return (
+            <Link
+              key={tab.key}
+              href={tab.href as any}
+              style={{ textDecorationLine: "none" }}
+            >
+              <TouchableOpacity style={styles.tab} activeOpacity={0.8}>
+                <Text style={[styles.icon, active && styles.iconActive]}>
+                  {tab.icon}
+                </Text>
+                <Text style={[styles.label, active && styles.labelActive]}>
+                  {tab.label}
+                </Text>
+              </TouchableOpacity>
+            </Link>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
 
 export default function RootLayout() {
-  return <Stack />;
+  return (
+    <React.Fragment>
+      <Stack />
+      <BottomNav />
+    </React.Fragment>
+  );
 }
+
+const styles = StyleSheet.create({
+  safeArea: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    alignItems: "stretch",
+    backgroundColor: "transparent",
+    pointerEvents: "box-none",
+  },
+  container: {
+    marginHorizontal: 0,
+    marginBottom: 0,
+    width: "100%",
+    height: 78,
+    backgroundColor: "#fff",
+    borderRadius: 0,
+    flexDirection: "row",
+    justifyContent: "space-around",
+    alignItems: "center",
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    ...Platform.select({
+      ios: {
+        shadowColor: "#000",
+        shadowOpacity: 0.08,
+        shadowRadius: 10,
+        shadowOffset: { width: 0, height: 6 },
+      },
+      android: {
+        elevation: 8,
+      },
+    }),
+  },
+  tab: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 6,
+  },
+  icon: {
+    fontSize: 20,
+    color: "#666",
+    marginBottom: 2,
+  },
+  iconActive: {
+    color: "#e53935",
+  },
+  label: {
+    fontSize: 11,
+    color: "#666",
+  },
+  labelActive: {
+    color: "#e53935",
+  },
+});
