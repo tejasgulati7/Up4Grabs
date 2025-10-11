@@ -1,4 +1,4 @@
-import { useColorScheme } from "./use-color-scheme";
+import { useColorScheme } from "react-native";
 type ColorMap = { [key: string]: string } | undefined;
 
 export function useThemeColor(

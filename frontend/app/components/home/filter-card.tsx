@@ -34,7 +34,7 @@ export function FilterCard({
         { backgroundColor: cardBg },
         selected
           ? { borderWidth: 2, borderColor, shadowColor: borderColor }
-          : { borderWidth: 0 },
+          : { borderWidth: 1, borderColor: "lightgray" },
         style,
       ]}
       accessibilityRole="button"
