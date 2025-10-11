@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { StyleSheet, View, TextInput, Pressable } from "react-native";
+import { StyleSheet, View, TextInput, Pressable, Platform } from "react-native";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 
@@ -50,7 +50,19 @@ export function SearchBar({
           onChangeText={handleChange}
           placeholder={placeholder}
           placeholderTextColor="#9aa2a6"
-          style={styles.input}
+          style={
+            Platform.OS === "web"
+              ? ([
+                  styles.input,
+                  {
+                    outlineStyle: "none",
+                    outlineWidth: 0,
+                    outlineColor: "transparent",
+                    boxShadow: "none",
+                  },
+                ] as any)
+              : styles.input
+          }
           accessible
           accessibilityLabel="Search"
         />
