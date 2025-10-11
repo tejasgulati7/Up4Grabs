@@ -6,19 +6,29 @@ import { ThemedView } from "./components/themed-view";
 import SearchBar from "./components/home/search-bar";
 import { FilterChipRow } from "./components/home/filter-chip-row";
 import { useState } from "react";
+import Header from "./components/header";
+import { useRouter } from "expo-router";
+
+import React from "react";
 export default function Index() {
   const [selectedFilter, setSelectedFilter] = useState<string | undefined>(
     "all"
   );
+  const router = useRouter();
   return (
     <ThemedView style={{ flex: 1 }}>
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{
           padding: 20,
-          gap: 20,
+          gap: 15,
         }}
       >
+        <Header
+          title="Up4Grabs"
+          icon="+"
+          onIconPress={() => router.push("/post")}
+        />
         <SearchBar />
 
         <FilterChipRow
