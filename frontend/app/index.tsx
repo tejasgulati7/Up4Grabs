@@ -1,8 +1,8 @@
-import { Card } from "@/app/components/home/card";
-import { ThemedButton } from "@/components/themed-button";
-import { ThemedText } from "@/components/themed-text";
+import { Card } from "./components/home/card";
+import { ThemedButton } from "./components/themed-button";
+import { ThemedText } from "./components/themed-text";
 import { Text, ScrollView, View } from "react-native";
-import SearchBar from "@/app/components/home/search-bar";
+import SearchBar from "./components/home/search-bar";
 export default function Index() {
   return (
     <ScrollView
@@ -56,7 +56,7 @@ export default function Index() {
       <View style={{ gap: 12, marginTop: 24 }}>
         <ThemedText type="subtitle">Card Example</ThemedText>
         <Card
-          image={require("@/assets/images/icon.png")}
+          image={require("../assets/images/icon.png")}
           title="iPhone 12 with Case"
           distance="1.2 miles away"
           timeAgo="4 hours ago"

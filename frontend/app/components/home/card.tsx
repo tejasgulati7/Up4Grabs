@@ -1,8 +1,8 @@
 import { StyleSheet, Pressable, View, type ViewStyle } from "react-native";
 import { Image } from "expo-image";
 
-import { ThemedText } from "@/components/themed-text";
-import { ThemedButton } from "@/components/themed-button";
+import { ThemedText } from "../themed-text";
+import { ThemedButton } from "../themed-button";
 
 export type CardProps = {
   image?: number | { uri: string } | string;

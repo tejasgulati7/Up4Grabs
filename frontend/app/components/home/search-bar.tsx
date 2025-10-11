@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { StyleSheet, View, TextInput, Pressable, Platform } from "react-native";
-import { ThemedText } from "@/components/themed-text";
-import { ThemedView } from "@/components/themed-view";
+import { ThemedText } from "../themed-text";
+import { ThemedView } from "../themed-view";
 
 type SearchBarProps = {
   placeholder?: string;
