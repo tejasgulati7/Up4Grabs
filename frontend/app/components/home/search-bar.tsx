@@ -17,7 +17,11 @@ export function SearchBar({
   onClear,
 }: SearchBarProps) {
   return (
-    <ThemedView style={styles.container}>
+    <ThemedView
+      lightColor="transparent"
+      darkColor="transparent"
+      style={styles.container}
+    >
       <View style={styles.inner}>
         <ThemedText style={styles.icon}>🔍</ThemedText>
         <TextInput
@@ -44,19 +48,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 12,
     paddingBottom: 8,
+    width: "100%",
   },
   inner: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#f1f3f4",
-    borderRadius: 14,
+    borderRadius: 30,
     paddingHorizontal: 12,
     height: 44,
+    width: "100%",
+    backgroundColor: "lightgray",
   },
   icon: {
     marginRight: 8,
     fontSize: 18,
-    color: "#6b6b6b",
+    color: "#000",
   },
   input: {
     flex: 1,
@@ -71,7 +77,6 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(0,0,0,0.06)",
   },
   clearText: {
     fontSize: 14,
