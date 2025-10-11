@@ -5,14 +5,18 @@ import { ScrollView } from "react-native";
 import { ThemedView } from "./components/themed-view";
 import SearchBar from "./components/home/search-bar";
 import { FilterCardRow } from "./components/home/filter-card-row";
+import { useState } from "react";
 export default function Index() {
+  const [selectedFilter, setSelectedFilter] = useState<string | undefined>(
+    "all"
+  );
   return (
     <ThemedView style={{ flex: 1 }}>
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{
           padding: 20,
-          gap: 24,
+          gap: 20,
         }}
       >
         <SearchBar />
@@ -24,8 +28,10 @@ export default function Index() {
             { id: "electronics", title: "Electronics", icon: "📱" },
             { id: "clothing", title: "Clothing", icon: "👕" },
           ]}
-          selectedId={undefined}
-          onSelect={(id) => console.log("filter select", id)}
+          selectedId={selectedFilter}
+          onSelect={(id) =>
+            setSelectedFilter((prev) => (prev === id ? undefined : id))
+          }
         />
 
         <ThemedView style={{ gap: 12 }}>

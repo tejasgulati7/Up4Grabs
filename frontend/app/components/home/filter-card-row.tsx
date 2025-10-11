@@ -26,7 +26,6 @@ export function FilterCardRow({ items = [], selectedId, onSelect }: Props) {
             icon={it.icon}
             selected={selectedId === it.id}
             onPress={() => onSelect?.(it.id)}
-            style={styles.card}
           />
         ))}
       </ScrollView>
@@ -37,15 +36,11 @@ export function FilterCardRow({ items = [], selectedId, onSelect }: Props) {
 const styles = StyleSheet.create({
   container: {
     width: "100%",
-    paddingVertical: 8,
   },
   scrollContent: {
     gap: 12,
     paddingHorizontal: 4,
     alignItems: "center",
-  },
-  card: {
-    marginHorizontal: 6,
   },
 });
 
