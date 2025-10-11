@@ -7,6 +7,7 @@ import {
   StyleSheet,
   Platform,
 } from "react-native";
+import useThemeColor from "./hooks/use-theme-color";
 
 const TABS = [
   { key: "explore", label: "Explore", href: "/", icon: "🔍" },
@@ -18,10 +19,16 @@ const TABS = [
 
 function BottomNav() {
   const pathname = usePathname();
+  const bgColor = useThemeColor({ light: "#fff", dark: "#14202b" }, "card");
+  const textColor = useThemeColor({ light: "#666", dark: "#cfd8dc" }, "text");
+  const activeColor = useThemeColor(
+    { light: "#e53935", dark: "#ff6b6b" },
+    "text"
+  );
 
   return (
     <View style={styles.safeArea}>
-      <View style={styles.container}>
+      <View style={[styles.container, { backgroundColor: bgColor }]}>
         {TABS.map((tab) => {
           const active =
             pathname === tab.href || (tab.href === "/" && pathname === "");
@@ -32,10 +39,20 @@ function BottomNav() {
               style={{ textDecorationLine: "none" }}
             >
               <TouchableOpacity style={styles.tab} activeOpacity={0.8}>
-                <Text style={[styles.icon, active && styles.iconActive]}>
+                <Text
+                  style={[
+                    styles.icon,
+                    { color: active ? activeColor : textColor },
+                  ]}
+                >
                   {tab.icon}
                 </Text>
-                <Text style={[styles.label, active && styles.labelActive]}>
+                <Text
+                  style={[
+                    styles.label,
+                    { color: active ? activeColor : textColor },
+                  ]}
+                >
                   {tab.label}
                 </Text>
               </TouchableOpacity>
