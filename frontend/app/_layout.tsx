@@ -1,5 +1,5 @@
 import React from "react";
-import { Stack, Link, usePathname } from "expo-router";
+import { Stack, usePathname, useRouter } from "expo-router";
 import {
   View,
   Text,
@@ -19,6 +19,7 @@ const TABS = [
 
 function BottomNav() {
   const pathname = usePathname();
+  const router = useRouter();
   const bgColor = useThemeColor({ light: "#fff", dark: "#14202b" }, "card");
   const textColor = useThemeColor({ light: "#666", dark: "#cfd8dc" }, "text");
   const activeColor = useThemeColor(
@@ -33,30 +34,29 @@ function BottomNav() {
           const active =
             pathname === tab.href || (tab.href === "/" && pathname === "");
           return (
-            <Link
+            <TouchableOpacity
               key={tab.key}
-              href={tab.href as any}
-              style={{ textDecorationLine: "none" }}
+              style={styles.tab}
+              activeOpacity={0.8}
+              onPress={() => router.push(tab.href as any)}
             >
-              <TouchableOpacity style={styles.tab} activeOpacity={0.8}>
-                <Text
-                  style={[
-                    styles.icon,
-                    { color: active ? activeColor : textColor },
-                  ]}
-                >
-                  {tab.icon}
-                </Text>
-                <Text
-                  style={[
-                    styles.label,
-                    { color: active ? activeColor : textColor },
-                  ]}
-                >
-                  {tab.label}
-                </Text>
-              </TouchableOpacity>
-            </Link>
+              <Text
+                style={[
+                  styles.icon,
+                  { color: active ? activeColor : textColor },
+                ]}
+              >
+                {tab.icon}
+              </Text>
+              <Text
+                style={[
+                  styles.label,
+                  { color: active ? activeColor : textColor },
+                ]}
+              >
+                {tab.label}
+              </Text>
+            </TouchableOpacity>
           );
         })}
       </View>
