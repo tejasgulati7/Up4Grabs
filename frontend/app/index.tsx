@@ -4,7 +4,7 @@ import { ThemedText } from "./components/themed-text";
 import { ScrollView } from "react-native";
 import { ThemedView } from "./components/themed-view";
 import SearchBar from "./components/home/search-bar";
-import { FilterCardRow } from "./components/home/filter-card-row";
+import { FilterChipRow } from "./components/home/filter-chip-row";
 import { useState } from "react";
 export default function Index() {
   const [selectedFilter, setSelectedFilter] = useState<string | undefined>(
@@ -21,7 +21,7 @@ export default function Index() {
       >
         <SearchBar />
 
-        <FilterCardRow
+        <FilterChipRow
           items={[
             { id: "all", title: "All", icon: "🏠" },
             { id: "furniture", title: "Furniture", icon: "🪑" },

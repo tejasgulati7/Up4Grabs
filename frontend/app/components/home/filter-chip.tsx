@@ -9,7 +9,7 @@ import {
 import { ThemedText } from "../themed-text";
 import { useThemeColor } from "../../hooks/use-theme-color";
 
-export type FilterCardProps = {
+export type FilterChipProps = {
   title: string;
   icon?: string;
   selected?: boolean;
@@ -17,13 +17,13 @@ export type FilterCardProps = {
   style?: ViewStyle;
 };
 
-export function FilterCard({
+export function FilterChip({
   title,
   icon,
   selected = false,
   onPress,
   style,
-}: FilterCardProps) {
+}: FilterChipProps) {
   const cardBg = useThemeColor({}, "card");
   const borderColor = useThemeColor({}, "text");
   return (
@@ -84,4 +84,4 @@ const styles = StyleSheet.create({
   } as TextStyle,
 });
 
-export default FilterCard;
+export default FilterChip;

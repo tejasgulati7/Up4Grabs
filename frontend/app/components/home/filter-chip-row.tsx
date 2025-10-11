@@ -1,6 +1,6 @@
 import React from "react";
-import { StyleSheet, View, ScrollView } from "react-native";
-import FilterCard from "./filter-card";
+import { StyleSheet, ScrollView } from "react-native";
+import FilterChip from "./filter-chip";
 import { ThemedView } from "../themed-view";
 
 type Item = { id: string; title: string; icon?: string };
@@ -11,7 +11,7 @@ type Props = {
   onSelect?: (id: string) => void;
 };
 
-export function FilterCardRow({ items = [], selectedId, onSelect }: Props) {
+export function FilterChipRow({ items = [], selectedId, onSelect }: Props) {
   return (
     <ThemedView style={styles.container}>
       <ScrollView
@@ -20,7 +20,7 @@ export function FilterCardRow({ items = [], selectedId, onSelect }: Props) {
         contentContainerStyle={styles.scrollContent}
       >
         {items.map((it) => (
-          <FilterCard
+          <FilterChip
             key={it.id}
             title={it.title}
             icon={it.icon}
@@ -44,4 +44,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default FilterCardRow;
+export default FilterChipRow;
