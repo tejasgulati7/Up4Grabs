@@ -1,8 +1,8 @@
 import { Card } from "@/app/components/home/card";
 import { ThemedButton } from "@/components/themed-button";
 import { ThemedText } from "@/components/themed-text";
-import { ScrollView, View } from "react-native";
-
+import { Text, ScrollView, View } from "react-native";
+import SearchBar from "@/app/components/home/search-bar";
 export default function Index() {
   return (
     <ScrollView
@@ -64,6 +64,7 @@ export default function Index() {
           onPress={() => console.log("card pressed")}
           onFavoritePress={(next) => console.log("favorite now", next)}
         />
+        <SearchBar />
       </View>
     </ScrollView>
   );
