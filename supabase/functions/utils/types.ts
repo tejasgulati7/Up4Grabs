@@ -1,0 +1,146 @@
+import { validate_category_attributes, validate_attribute_values } from './validation.ts';
+
+export class GeoPoint {
+	type: 'Point' = 'Point';
+	coordinates: [number, number];
+
+	constructor(longitude: number, latitude: number) {
+		this.coordinates = [longitude, latitude];
+	}
+
+	static fromWKB(hexString: string): GeoPoint | null {
+		if (!hexString || typeof hexString !== 'string') {
+			return null;
+		}
+		
+		const buffer = new Uint8Array(hexString.match(/.{1,2}/g)!.map(byte => parseInt(byte, 16)));
+		const view = new DataView(buffer.buffer);
+		
+		const byteOrder = view.getUint8(0);
+		const littleEndian = byteOrder === 1;
+		
+		const lng = view.getFloat64(9, littleEndian);
+		const lat = view.getFloat64(17, littleEndian);
+		
+		return new GeoPoint(lng, lat);
+	}
+
+	static fromJSON(data: any): GeoPoint | null {
+		if (!data || data.type !== 'Point' || !Array.isArray(data.coordinates)) {
+			return null;
+		}
+		return new GeoPoint(data.coordinates[0], data.coordinates[1]);
+	}
+
+	toWKT(): string {
+		return `SRID=4326;POINT(${this.coordinates[0]} ${this.coordinates[1]})`;
+	}
+}
+
+export class WatchlistEntry {
+	id: string;
+	user_id: string;
+	keyword: string | null;
+	category_path: string | null;
+	attributes: Record<string, any> | null;
+	center: GeoPoint | null;
+	radius_km: number;
+	created_at: string;
+
+	constructor(data: any) {
+		this.id = data.id;
+		this.user_id = data.user_id;
+		this.keyword = data.keyword ?? null;
+		this.category_path = data.category_path ?? null;
+		this.attributes = data.attributes ?? null;
+		this.center = data.center ? GeoPoint.fromWKB(data.center) : null;
+		this.radius_km = data.radius_km;
+		this.created_at = data.created_at;
+	}
+
+	static async from_id(watchlistId: string, supabase: any): Promise<WatchlistEntry> {
+		const { data, error } = await supabase
+			.from('watchlist_entries')
+			.select('*')
+			.eq('id', watchlistId)
+			.single();
+		
+		if (error || !data) {
+			throw new Error(`Watchlist entry with id ${watchlistId} not found`);
+		}
+		
+		return new WatchlistEntry(data);
+	}
+
+	static async from_user_id(userId: string, supabase: any): Promise<WatchlistEntry[]> {
+		const { data, error } = await supabase
+			.from('watchlist_entries')
+			.select('*')
+			.eq('user_id', userId);
+		
+		if (error) {
+			throw new Error(error.message);
+		}
+		
+		return data.map((entry: any) => new WatchlistEntry(entry));
+	}
+
+	static async create(requestData: any, userId: string, supabase: any): Promise<string> {
+		if (!requestData.keyword) {
+			throw new Error('Keyword is required');
+		}
+		await validate_category_attributes(requestData.category_path, requestData.attributes, supabase);
+		await validate_attribute_values(requestData.attributes, supabase);
+		
+		const entry = Object.create(WatchlistEntry.prototype);
+		entry.user_id = userId;
+		entry.keyword = requestData.keyword;
+		entry.category_path = requestData.category_path;
+		entry.attributes = requestData.attributes;
+		
+		if (requestData.lat !== undefined && requestData.lng !== undefined) {
+			entry.center = new GeoPoint(requestData.lng, requestData.lat);
+		} else {
+			entry.center = undefined;
+		}
+		
+		entry.radius_km = requestData.radius_km;
+		
+		const { data, error } = await supabase
+			.from('watchlist_entries')
+			.insert([entry.toPayload()])
+			.select('id')
+			.single();
+		
+		if (error) {
+			throw new Error(error.message);
+		}
+		
+		return data.id;
+	}
+
+	async get_matched_items(supabase: any): Promise<any[]> {
+		const { data, error } = await supabase.rpc('get_matched_listings', {
+			p_watchlist_id: this.id,
+			p_user_id: this.user_id
+		});
+		
+		if (error) {
+			throw new Error(error.message);
+		}
+		
+		return data || [];
+	}
+
+	toPayload(): Record<string, any> {
+		return {
+			user_id: this.user_id,
+			keyword: this.keyword,
+			category_path: this.category_path,
+			attributes: this.attributes,
+			center: this.center ? this.center.toWKT() : undefined,
+			radius_km: this.radius_km
+		};
+	}
+}
+
