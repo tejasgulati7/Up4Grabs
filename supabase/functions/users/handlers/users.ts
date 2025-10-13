@@ -3,7 +3,7 @@ import { JSON_HEADERS } from '../../utils/constants.ts';
 
 const TABLE = 'User';
 
-export async function handleUsers(req: Request, userId: string, token: string | null): Promise<Response> {
+export async function handleUsers(req: Request, userId: string): Promise<Response> {
     if (req.method === 'GET') {
         return new Response(null, { status: 204 });
     }
@@ -11,13 +11,12 @@ export async function handleUsers(req: Request, userId: string, token: string | 
     if (req.method === 'POST') {
         let displayName = 'New User';
 
-        if (token) {
-            const { data: userData } = await supabase.auth.getUser(token);
-            const email = userData?.user?.email ?? null;
-            if (email && typeof email === 'string') {
-                const namePart = email.split('@')[0];
-                if (namePart) displayName = namePart;
-            }
+        // Get user data using userId instead of token
+        const { data: userData } = await supabase.auth.admin.getUserById(userId);
+        const email = userData?.user?.email ?? null;
+        if (email && typeof email === 'string') {
+            const namePart = email.split('@')[0];
+            if (namePart) displayName = namePart;
         }
 
         const payload = {

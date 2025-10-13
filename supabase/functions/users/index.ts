@@ -22,16 +22,12 @@ Deno.serve(async (req) => {
     }
     const { userId } = authResult;
 
-    const authHeader = req.headers.get('authorization') || '';
-    const tokenMatch = authHeader.match(/^Bearer\s+(.+)$/i);
-    const token = tokenMatch ? tokenMatch[1] : null;
-
     const parts = pathname.split('/').filter(Boolean);
     const usersIdx = parts.lastIndexOf('users');
     const id = usersIdx >= 0 ? parts[usersIdx + 1] ?? null : null;
 
     if (!id && pathname.startsWith('/users')) {
-      return await handleUsers(req, userId, token);
+      return await handleUsers(req, userId);
     }
 
     if (id) {
