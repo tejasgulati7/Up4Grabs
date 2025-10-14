@@ -11,6 +11,7 @@ import Header from "./components/header";
 import { useRouter } from "expo-router";
 
 import React from "react";
+import ExpandedCard from "./components/home/expanded-card";
 export default function Index() {
   const [selectedFilter, setSelectedFilter] = useState<string | undefined>(
     "all"
@@ -109,6 +110,27 @@ export default function Index() {
             posterRating="4.8"
             onPress={() => console.log("card pressed")}
             onFavoritePress={(next) => console.log("favorite now", next)}
+          />
+        </ThemedView>
+
+        <ThemedView style={{ gap: 12, marginTop: 24, marginBottom: 50 }}>
+          <ThemedText type="subtitle">Expanded Card Example</ThemedText>
+          <ExpandedCard
+
+            image={require("../assets/images/icon.png")}
+            title="Comfortable Sofa"
+            description="A very comfortable sofa in good condition. Perfect for lounging and relaxing."
+            owner={{
+              name: "John Doe",
+              avatar: require("../assets/images/icon.png"),
+              itemsShared: 5,
+            }}
+            location="123 Main St, Springfield"
+            available="Tomorrow after 3 PM"
+            posted="2 days ago"
+            category="Furniture"
+            condition="Good"
+            distance="2.5 miles away"
           />
         </ThemedView>
       </ScrollView>
