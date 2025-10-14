@@ -2,8 +2,13 @@ import { ThemedView } from "./components/themed-view";
 import { ThemedText } from "./components/themed-text";
 import Header from "./components/header";
 import { ScrollView } from "react-native";
+import ItemDetailsRow from "./components/posting/item-details-row";
+import { useState } from "react";
 
 export default function Post() {
+    const [title, setTitle] = useState('');
+    const [description, setDescription] = useState('');
+
   return (
     <ThemedView style={{ flex: 1 }}>
       <ScrollView
@@ -20,6 +25,25 @@ export default function Post() {
           <ThemedText type="title">Create Post</ThemedText>
           <ThemedText type="default">Compose a new listing here.</ThemedText>
         </ThemedView>
+
+        <ThemedView
+          style={{ flex: 1, alignItems: "center", justifyContent: "center" }}
+        >
+          <ItemDetailsRow
+            label="Title"
+            placeholder="e.g., Wooden Chair"
+            value={title}
+            onChangeText={setTitle}
+          />
+          <ItemDetailsRow
+            label="Description"
+            placeholder="e.g., Wooden Chair"
+            value={description}
+            multiline={true}
+            onChangeText={setDescription}
+          />
+        </ThemedView>
+
       </ScrollView>
     </ThemedView>
   );
