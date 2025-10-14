@@ -7,11 +7,12 @@ import {
 import { useState } from "react";
 
 import { ThemedText } from "./themed-text";
+import ThemedView from "./themed-view";
 
 export type ThemedButtonProps = PressableProps & {
   title?: string;
-  buttonType?: "primary" | "circular" | "favorite";
-  icon?: string;
+  buttonType?: "primary" | "circular" | "favorite" | "clear";
+  icon?: string | React.ReactNode;
   disabled?: boolean;
   loading?: boolean;
   favorite?: boolean;
@@ -54,6 +55,8 @@ export function ThemedButton({
         return styles.circularButton;
       case "favorite":
         return styles.favoriteButton;
+      case "clear":
+        return styles.clearButton;
       default:
         return styles.primaryButton;
     }
@@ -86,6 +89,26 @@ export function ThemedButton({
 
     if (buttonType === "circular" && icon) {
       return <ThemedText style={styles.circularIcon}>{icon}</ThemedText>;
+    }
+
+    if (title && icon && buttonType === "primary") {
+      const fullText = (
+        <ThemedView style= {[styles.primaryButton, {flexDirection: "row", alignItems: "center"}]}>
+          <ThemedText style={{ marginRight: 5}}>{icon}</ThemedText>
+          <ThemedText>{title}</ThemedText>
+        </ThemedView>
+      )
+      return fullText;
+    }
+
+    if (title && icon && buttonType === "clear") {
+      const fullText = (
+        <ThemedView style= {[{flexDirection: "row", alignItems: "center", backgroundColor: "transparent"}]}>
+          <ThemedText style={{ marginRight: 5}}>{icon}</ThemedText>
+          <ThemedText>{title}</ThemedText>
+        </ThemedView>
+      )
+      return fullText;
     }
 
     if (title) {
@@ -140,6 +163,12 @@ const styles = StyleSheet.create({
   primaryButton: {
     backgroundColor: "#FA2B36",
   },
+  // Clear Button 
+  clearButton: {
+    backgroundColor: "transparent",
+    borderWidth: 2,
+    borderColor: "#6b6b6b"
+  },
   // Circular Button - Red with Icon
   circularButton: {
     width: 40,
@@ -191,3 +220,4 @@ const styles = StyleSheet.create({
 });
 
 export default ThemedButton;
+
