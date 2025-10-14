@@ -5,6 +5,7 @@ import { ScrollView } from "react-native";
 import ItemDetailsRow from "./components/posting/item-details-row";
 import { useState } from "react";
 import UploadPhotoRow from "./components/posting/upload-photo-row";
+import PostPageOne from "./components/posting/post-page-one";
 
 export default function Post() {
     const [title, setTitle] = useState('');
@@ -20,12 +21,8 @@ export default function Post() {
         }}
       >
         <Header title="Create Post" />
-        <ThemedView
-          style={{ flex: 1, alignItems: "center", justifyContent: "center" }}
-        >
-          <ThemedText type="title">Create Post</ThemedText>
-          <ThemedText type="default">Compose a new listing here.</ThemedText>
-        </ThemedView>
+        <PostPageOne></PostPageOne>
+        
 
         <ThemedView
           style={{ flex: 1, alignItems: "center", justifyContent: "center" }}
@@ -45,10 +42,12 @@ export default function Post() {
           />
         </ThemedView>
 
+        <ThemedView style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
+          <UploadPhotoRow />
+        </ThemedView>
+
       </ScrollView>
-      <ThemedView style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-      <UploadPhotoRow />
-    </ThemedView>
+
 
     </ThemedView>
     
