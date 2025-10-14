@@ -23,6 +23,16 @@ Deno.serve(async (req) => {
 		if (pathname === '/watchlist/items') {
 			return await handleWatchlistItems(req, userId);
 		}
+		
+		if (pathname.startsWith('/watchlist/items/')) {
+			const watchlistId = pathname.split('/')[3];
+			return await handleWatchlistItems(req, userId, watchlistId);
+		}
+		
+		if (pathname.startsWith('/watchlist/')) {
+			const watchlistId = pathname.split('/')[2];
+			return await handleWatchlist(req, userId, watchlistId);
+		}
 
 		return new Response('Not Found', {
 			status: 404
