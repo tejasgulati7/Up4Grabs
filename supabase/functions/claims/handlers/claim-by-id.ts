@@ -21,14 +21,12 @@ export async function handleClaimById(req: Request, id: string, userId: string):
 			});
 		}
 
-		// Get listing details
 		const { data: listing } = await supabase
 			.from(LISTINGS)
 			.select('id, title, description, photoUrls, status, ownerId')
 			.eq('id', data.listing_id)
 			.single();
 
-		// Permission check
 		const isOwner = listing?.ownerId === userId;
 		const isClaimer = data.claimer_id === userId;
 
@@ -89,14 +87,12 @@ export async function handleClaimById(req: Request, id: string, userId: string):
 			});
 		}
 
-		// Get listing owner
 		const { data: listing } = await supabase
 			.from(LISTINGS)
 			.select('ownerId')
 			.eq('id', current.listing_id)
 			.single();
 
-		// Permission checks
 		const isOwner = listing?.ownerId === userId;
 		const isClaimer = current.claimer_id === userId;
 
@@ -154,7 +150,6 @@ export async function handleClaimById(req: Request, id: string, userId: string):
 			}
 		}
 
-		// Update claim
 		const { data, error } = await supabase
 			.from(CLAIMS)
 			.update({
@@ -175,13 +170,11 @@ export async function handleClaimById(req: Request, id: string, userId: string):
 		}
 
 		if (status === 'accepted') {
-			// Update listing to 'claimed'
 			await supabase
 				.from(LISTINGS)
 				.update({ status: 'claimed' })
 				.eq('id', current.listing_id);
 
-			// Auto-reject other pending claims
 			await supabase
 				.from(CLAIMS)
 				.update({

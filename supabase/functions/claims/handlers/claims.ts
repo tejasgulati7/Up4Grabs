@@ -11,7 +11,6 @@ export async function handleClaims(req: Request, userId: string): Promise<Respon
 		try {
 			body = await req.json();
 		} catch {
-			// Empty body
 		}
 
 		const listingId = body.listingId;
