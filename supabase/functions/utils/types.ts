@@ -45,6 +45,7 @@ export class WatchlistEntry {
 	attributes: Record<string, any> | null;
 	center: GeoPoint | null;
 	radius_km: number;
+	matched_listing_ids: string[];
 	created_at: string;
 
 	constructor(data: any) {
@@ -55,6 +56,7 @@ export class WatchlistEntry {
 		this.attributes = data.attributes ?? null;
 		this.center = data.center ? GeoPoint.fromWKB(data.center) : null;
 		this.radius_km = data.radius_km;
+		this.matched_listing_ids = data.matched_listing_ids ?? [];
 		this.created_at = data.created_at;
 	}
 
@@ -116,20 +118,35 @@ export class WatchlistEntry {
 			throw new Error(error.message);
 		}
 		
-		return data.id;
+		const watchlistId = data.id;
+		
+		supabase.rpc('get_matched_listings', {
+			p_watchlist_id: watchlistId,
+			p_user_id: userId
+		}).then(() => {
+			console.log(`Matched listings populated for watchlist ${watchlistId}`);
+		}).catch((error: any) => {
+			console.error(`Failed to populate matched listings for watchlist ${watchlistId}:`, error);
+		});
+		
+		return watchlistId;
 	}
 
 	async get_matched_items(supabase: any): Promise<any[]> {
-		const { data, error } = await supabase.rpc('get_matched_listings', {
-			p_watchlist_id: this.id,
-			p_user_id: this.user_id
-		});
+		if (this.matched_listing_ids.length === 0) {
+			return [];
+		}
+		
+		const { data: listings, error } = await supabase
+			.from('Listing')
+			.select('*')
+			.in('id', this.matched_listing_ids);
 		
 		if (error) {
 			throw new Error(error.message);
 		}
 		
-		return data || [];
+		return listings || [];
 	}
 
 	toPayload(): Record<string, any> {
