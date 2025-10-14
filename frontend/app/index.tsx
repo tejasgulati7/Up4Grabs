@@ -1,4 +1,5 @@
 import { Card } from "./components/home/card";
+import { HorizontalCard } from "./components/home/horizontal-card";
 import { ThemedButton } from "./components/themed-button";
 import { ThemedText } from "./components/themed-text";
 import { ScrollView } from "react-native";
@@ -90,6 +91,22 @@ export default function Index() {
             distance="1.2 miles away"
             timeAgo="4 hours ago"
             favorite={false}
+            onPress={() => console.log("card pressed")}
+            onFavoritePress={(next) => console.log("favorite now", next)}
+          />
+        </ThemedView>
+
+        <ThemedView style={{ gap: 12, marginTop: 24 }}>
+          <ThemedText type="subtitle">Horizontal Card Example</ThemedText>
+          <HorizontalCard
+            image={require("../assets/images/icon.png")}
+            title="Collection of Sci-Fi Books"
+            location="Northern Liberties, Philadelphia"
+            timeAgo="6 hours ago"
+            favorite={false}
+            posterImage={require("../assets/images/icon.png")}
+            posterName="Alex R."
+            posterRating="4.8"
             onPress={() => console.log("card pressed")}
             onFavoritePress={(next) => console.log("favorite now", next)}
           />
