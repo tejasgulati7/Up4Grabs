@@ -1,14 +1,14 @@
-# Your Team Number and Name
+# Team 6: Ctrl Alt Elite
 
  > _Note:_ This document is meant to be written during (or shortly after) your review meeting, which should happen fairly close to the due date.      
  >      
  > _Suggestion:_ Have your review meeting a day or two before the due date. This way you will have some time to go over (and edit) this document, and all team members should have a chance to make their contribution.
 
 
-## Iteration XX - Review & Retrospect
+## Iteration 02 - Review & Retrospect
 
- * When: FILL IN THE DATE WHEN YOU ACTUALLY HAD YOUR REVIEW MEETING
- * Where: PHYSICAL LOCATION AND/OR ONLINE
+ * When: October 16, 2025
+ * Where: Online Discord call
 
 ## Process - Reflection
 
@@ -46,8 +46,6 @@ Briefly explain how you integrated the previously developed individuals componen
 ## Product - Review
 
 #### Q4. How was your product demo?
- * How did you prepare your demo?
- * What did you manage to demo to your partner?
- * Did your partner accept the features? And were there change requests?
- * What were your learnings through this process? This can be either from a process and/or product perspective.
- * *This section will be marked very leniently so keep it brief and just make sure the points are addressed*
+Since we are not working with a partner, our product demo was between our team and our TA. The demo went well. We prepared by deploying our frontend mobile app to a website with Vercel, which was easier to share widely than a mobile emulator. We created a slide deck with the five user stories we were on target to complete (posting a listing, searching listings, filtering listings, claiming a listing, and viewing nearby listings) and then demonstrated the front-end and back-end endpoints created for each user story. 
+
+For the backend, we explained each endpoint and what parameters they require and return, then demoed them in Postman. There were no changes requested from our team/TA, and we will have the front and backend integrated for our D2 submission. We learned to leave more time to front-end and back-end integration for future deliverables, as it takes more time than initially anticipated. As well, we learned it is important to scope out integration and test tickets as early as possible to have time to assign tasks and not leave those items to the last minute.
