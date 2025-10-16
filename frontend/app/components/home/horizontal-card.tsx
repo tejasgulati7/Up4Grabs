@@ -1,0 +1,145 @@
+import { StyleSheet, Pressable, View, type ViewStyle } from "react-native";
+import { Image } from "expo-image";
+
+import { ThemedText } from "../themed-text";
+import { ThemedButton } from "../themed-button";
+
+export type CardProps = {
+  image?: number | { uri: string } | string;
+  title: string;
+  location?: string;
+  timeAgo?: string;
+  favorite?: boolean;
+  posterImage?: number | { uri: string } | string;
+  posterName?: string;
+  posterRating?: string;
+  onPress?: () => void;
+  onFavoritePress?: (next: boolean) => void;
+  style?: ViewStyle;
+};
+
+export function HorizontalCard({
+  image,
+  title,
+  location,
+  timeAgo,
+  favorite = false,
+  posterImage,
+  posterName,
+  posterRating,
+  onPress,
+  onFavoritePress,
+  style,
+}: CardProps) {
+  return (
+    <Pressable onPress={onPress} style={[styles.container, style]}>
+      <View style={styles.card}>
+        <View style={styles.imageContainer}>
+          <Image source={image as any} style={styles.image} />
+          <ThemedButton
+            buttonType="favorite"
+            favorite={favorite}
+            onFavoriteChange={onFavoritePress}
+            style={styles.favButton}
+            hitSlop={8}
+          />
+        </View>
+
+        <View style={styles.info}>
+
+          <ThemedText
+            type="defaultSemiBold"
+            style={styles.title}
+            numberOfLines={2}
+            >
+            {title}
+          </ThemedText>
+
+          <View style={styles.detailColumn}>
+            {location ? (
+              <ThemedText style={styles.meta}>{location}</ThemedText>
+            ) : null}
+            {timeAgo ? (
+              <ThemedText style={styles.meta}>{timeAgo}</ThemedText>
+            ) : null}
+          </View>
+
+          <View style={styles.posterRow}>
+            <Image source={posterImage as any} style={styles.posterImage} />
+            {posterName ? (
+              <ThemedText style={styles.posterText}>{posterName}</ThemedText>
+            ) : null}
+            <ThemedText style={styles.star}>⭐</ThemedText>
+            {posterRating ? (
+              <ThemedText style={styles.posterText}>{posterRating}</ThemedText>
+            ) : null}
+          </View>
+          
+        </View>
+      </View>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  card: {
+    overflow: "hidden",
+    flexDirection: "row",
+    alignItems: 'flex-start'
+  },
+  imageContainer: {
+    width: "30%",
+    height: 110,
+  },
+  image: {
+    width: "100%",
+    height: "100%",
+    borderRadius: 18,
+  },
+  posterImage: {
+    width: 25,
+    height: 25,
+    borderRadius: 12.5,
+  },
+  favButton: {
+    position: "absolute",
+    top: 8,
+    left: 8,
+  },
+  star: {
+    fontSize: 10,
+    lineHeight: 12,
+    marginLeft: 10,
+    marginTop: 5,
+    marginRight:-3
+  },
+  info: {
+    padding: 12,
+    marginTop: -9
+  },
+  title: {
+    marginBottom: 5,
+  },
+  detailColumn: {
+    flexDirection: "column"
+  },
+  posterRow: {
+    flexDirection: "row",
+    marginTop: 3
+  },
+  meta: {
+    fontSize: 14,
+    color: "#6b6b6b",
+    marginTop:-2
+  },
+  posterText: {
+    fontSize: 14,
+    color: "#6b6b6b",
+    marginLeft: 10
+  }
+});
+
+export default HorizontalCard;
