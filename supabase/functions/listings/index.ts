@@ -5,76 +5,113 @@ import { getUserCoords, getListingsWithDistance } from './handlers/getNearbyList
 import { getRecentListings } from './handlers/getRecentListings.ts';
 import { JSON_HEADERS } from '../utils/constants.ts';
 Deno.serve(async (req)=>{
-  try {
-    const url = new URL(req.url);
-    const path = url.pathname.split('/').filter(Boolean);
-    const method = req.method;
-    if (method === 'POST' && path[0] === 'listings') {
-      const body = await req.json();
-      const data = await createListing(body);
-      return new Response(JSON.stringify(data), {
-        status: 201,
-        headers: JSON_HEADERS
-      });
+    try {
+        const url = new URL(req.url);
+        const path = url.pathname.split('/').filter(Boolean);
+        const method = req.method;
+        const authHeader = req.headers.get('Authorization');
+        const jwt = authHeader?.startsWith('Bearer ') ? authHeader.split(' ')[1] : null;
+        let userId = null;
+        if (jwt) {
+            const authRes = await fetch(`${Deno.env.get('SUPABASE_URL')}/auth/v1/user`, {
+              headers: {
+                Authorization: `Bearer ${jwt}`,
+                apikey: Deno.env.get('SUPABASE_ANON_KEY') ?? ''
+            }
+          });
+          if (authRes.ok) {
+              const user = await authRes.json();
+              userId = user?.id ?? null;
+          }
+        }
+        if (method === 'POST' && path[0] === 'listings') {
+            if (!userId) {
+                return new Response(JSON.stringify({
+                    error: 'Unauthorized'
+                }), {
+                    status: 401,
+                    headers: JSON_HEADERS
+                });
+            }
+            const body = await req.json();
+            const data = await createListing(body, userId);
+            return new Response(JSON.stringify(data), {
+                status: 201,
+                headers: JSON_HEADERS
+            });
+        }
+        if (method === 'GET' && path[0] === 'listings' && path.length === 1) {
+            const data = await getAllListings();
+            return new Response(JSON.stringify(data), {
+                status: 200,
+                headers: JSON_HEADERS
+            });
+        }
+        if (method === 'GET' && path[0] === 'listings' && path[1] === 'nearby') {
+            if (!userId) {
+                return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+                    status: 401,
+                    headers: JSON_HEADERS
+                });
+            }
+            const radiusKm = Number(url.searchParams.get('radius')) || 5;
+            const userCoords = await getUserCoords(userId);
+            if (!userCoords) {
+                return new Response(JSON.stringify({ detail: 'User location not found' }), {
+                    status: 404,
+                    headers: JSON_HEADERS
+                });
+            }
+            const nearby = (await getListingsWithDistance(userCoords, radiusKm))
+              .sort((a, b) => a.distance - b.distance);
+            return new Response(JSON.stringify(nearby), {
+                status: 200,
+                headers: JSON_HEADERS
+            });
+        }
+
+        if (method === 'GET' && path[0] === 'listings' && path[1] === 'recent') {
+            if (!userId) {
+                return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+                    status: 401,
+                    headers: JSON_HEADERS
+                });
+            }
+            const radiusKm = Number(url.searchParams.get('radius')) || 5;
+            const recent = await getRecentListings(userId, radiusKm);
+            return new Response(JSON.stringify(recent), {
+                status: 200,
+                headers: JSON_HEADERS
+            });
+        }
+
+        if (method === 'GET' && path[0] === 'listings' && path.length === 2) {
+            const data = await getListing(path[1]);
+            if (!data) {
+                return new Response(JSON.stringify({ detail: 'Listing not found' }), {
+                    status: 404,
+                    headers: JSON_HEADERS
+                });
+            }
+            return new Response(JSON.stringify(data), {
+                status: 200,
+                headers: JSON_HEADERS
+            });
+        }
+
+        return new Response(JSON.stringify({
+            detail: 'Not found'
+        }), {
+            status: 404,
+            headers: JSON_HEADERS
+        });
+    } catch (err) {
+        console.error(err);
+        return new Response(JSON.stringify({
+            error: err.message
+        }), {
+            status: 500,
+            headers: JSON_HEADERS
+        });
     }
-    if (method === 'GET' && path[0] === 'listings' && path.length === 1) {
-      const data = await getAllListings();
-      return new Response(JSON.stringify(data), {
-        status: 200,
-        headers: JSON_HEADERS
-      });
-    }
-    if (method === 'GET' && path[0] === 'listings' && path.length === 2) {
-      const data = await getListing(path[1]);
-      if (!data) return new Response(JSON.stringify({
-        detail: 'Listing not found'
-      }), {
-        status: 404,
-        headers: JSON_HEADERS
-      });
-      return new Response(JSON.stringify(data), {
-        status: 200,
-        headers: JSON_HEADERS
-      });
-    }
-    if (method === 'GET' && path[0] === 'listings' && path[1] === 'nearby' && path[2]) {
-      const userId = path[2];
-      const radiusKm = Number(url.searchParams.get('radius')) || 5;
-      const userCoords = await getUserCoords(userId);
-      if (!userCoords) return new Response(JSON.stringify({
-        detail: 'User location not found'
-      }), {
-        status: 404,
-        headers: JSON_HEADERS
-      });
-      const nearby = (await getListingsWithDistance(userCoords, radiusKm)).sort((a, b)=>a.distance - b.distance);
-      return new Response(JSON.stringify(nearby), {
-        status: 200,
-        headers: JSON_HEADERS
-      });
-    }
-    if (method === 'GET' && path[0] === 'listings' && path[1] === 'recent' && path[2]) {
-      const userId = path[2];
-      const radiusKm = Number(url.searchParams.get('radius')) || 5;
-      const recent = await getRecentListings(userId, radiusKm);
-      return new Response(JSON.stringify(recent), {
-        status: 200,
-        headers: JSON_HEADERS
-      });
-    }
-    return new Response(JSON.stringify({
-      detail: 'Not found'
-    }), {
-      status: 404,
-      headers: JSON_HEADERS
-    });
-  } catch (err) {
-    console.error(err);
-    return new Response(JSON.stringify({
-      error: err.message
-    }), {
-      status: 500,
-      headers: JSON_HEADERS
-    });
-  }
 });
