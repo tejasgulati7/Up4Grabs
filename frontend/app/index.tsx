@@ -9,6 +9,7 @@ import { FilterChipRow } from "./components/home/filter-chip-row";
 import React from "react";
 import Header from "./components/header";
 import { useRouter } from "expo-router";
+import { supabase } from "../lib/supabase";
 
 import ExpandedCard from "./components/home/expanded-card";
 export default function Index() {
@@ -17,15 +18,33 @@ export default function Index() {
   >("all");
   const router = useRouter();
   React.useEffect(() => {
-    // Start app on login
-    const t = setTimeout(() => {
+    // app opens on login
+    let mounted = true;
+    const checkAuth = async () => {
       try {
-        router.replace("/login" as any);
-      } catch (e) {
-        console.warn("router.replace failed:", e);
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+        if (!mounted) return;
+        if (!session) {
+          try {
+            const t = setTimeout(() => router.replace("/signup" as any), 0);
+            return () => clearTimeout(t);
+          } catch (e) {
+            console.warn("router.replace failed:", e);
+          }
+        } else {
+        }
+      } catch (err) {
+        console.warn("failed to get supabase session:", err);
       }
-    }, 0);
-    return () => clearTimeout(t);
+    };
+
+    checkAuth();
+
+    return () => {
+      mounted = false;
+    };
   }, []);
   return (
     <ThemedView style={{ flex: 1 }}>
