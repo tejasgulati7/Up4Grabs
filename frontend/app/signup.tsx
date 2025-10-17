@@ -11,12 +11,13 @@ import {
 import { ThemedView } from "./components/themed-view";
 import { ThemedText } from "./components/themed-text";
 import ThemedButton from "./components/themed-button";
-import Header from "./components/header";
 import { useRouter } from "expo-router";
 import { supabase } from "../lib/supabase";
+import { useAuth } from "../lib/auth-context";
 
 export default function Signup() {
   const router = useRouter();
+  const { setAuth } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [city, setCity] = useState("");
@@ -44,6 +45,18 @@ export default function Signup() {
       }
 
       console.log("Signup success:", data);
+      // If Supabase returned a session (authed), store tokens in context
+      try {
+        const session = (data as any)?.session;
+        if (session) {
+          setAuth({
+            accessToken: session.access_token ?? null,
+            refreshToken: session.refresh_token ?? null,
+          });
+        }
+      } catch (e) {
+        console.warn("could not set auth in context after signup:", e);
+      }
       setLoading(false);
       router.push("/" as any);
     } catch (e) {

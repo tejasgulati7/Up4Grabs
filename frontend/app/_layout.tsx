@@ -8,6 +8,7 @@ import {
   Platform,
 } from "react-native";
 import useThemeColor from "./hooks/use-theme-color";
+import { AuthProvider } from "../lib/auth-context";
 
 const TABS = [
   { key: "explore", label: "Explore", href: "/", icon: "🔍" },
@@ -73,12 +74,14 @@ export default function RootLayout() {
   const pathname = usePathname();
   const showNav = pathname !== "/login" && pathname !== "/signup";
   return (
-    <React.Fragment>
-      <View style={{ flex: 1, paddingBottom: showNav ? NAV_HEIGHT : 0 }}>
-        <Stack screenOptions={{ headerShown: false }} />
-      </View>
-      <BottomNav />
-    </React.Fragment>
+    <AuthProvider>
+      <React.Fragment>
+        <View style={{ flex: 1, paddingBottom: showNav ? NAV_HEIGHT : 0 }}>
+          <Stack screenOptions={{ headerShown: false }} />
+        </View>
+        <BottomNav />
+      </React.Fragment>
+    </AuthProvider>
   );
 }
 

@@ -11,12 +11,13 @@ import {
 import { ThemedView } from "./components/themed-view";
 import { ThemedText } from "./components/themed-text";
 import ThemedButton from "./components/themed-button";
-import Header from "./components/header";
 import { useRouter } from "expo-router";
 import { supabase } from "../lib/supabase";
+import { useAuth } from "../lib/auth-context";
 
 export default function Login() {
   const router = useRouter();
+  const { setAuth } = useAuth();
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [loading, setLoading] = React.useState(false);
@@ -36,6 +37,18 @@ export default function Login() {
       }
 
       console.log("Login success:", data);
+      // store auth toekns in context
+      try {
+        const session = (data as any)?.session;
+        if (session) {
+          setAuth({
+            accessToken: session.access_token ?? null,
+            refreshToken: session.refresh_token ?? null,
+          });
+        }
+      } catch (e) {
+        console.warn("could not set auth in context:", e);
+      }
       setLoading(false);
       router.push("/" as any);
     } catch (e) {
