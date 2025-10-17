@@ -4,9 +4,11 @@ import { StyleSheet } from "react-native";
 import { Camera, Upload } from "lucide-react-native";
 import { ThemedButton } from "../themed-button";
 import { useThemeColor } from "../../hooks/use-theme-color";
+import { useRouter } from "expo-router";
 
 const PostPageOne = () => {
     const colour = useThemeColor({ light: "#000000", dark: "#FFFFFF" }, "text");
+    const router = useRouter();
     return (
         <ThemedView
         style={styles.container}
@@ -22,7 +24,7 @@ const PostPageOne = () => {
             title="Take Photo"
             buttonType="primary"
             icon={<Camera size={25} color="white" />}
-            onPress={() => console.log("Take photo")} // TBD
+            onPress={() => router.push("/post/post-screen-two")}
           />
 
         </ThemedView>
@@ -31,7 +33,7 @@ const PostPageOne = () => {
             title="Choose from Gallery"
             buttonType="clear"
             icon={<Upload size={25} color={colour}/>}
-            onPress={() => console.log("Upload from Gallery")} // TBD
+            onPress={() => router.push("/post/post-screen-two")} 
           />
 
         <ThemedText style={styles.lowerText} type="default">✨ AI will automatically enhance your photos and suggest details</ThemedText>

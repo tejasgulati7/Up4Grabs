@@ -13,7 +13,7 @@ import { AuthProvider } from "../lib/auth-context";
 const TABS = [
   { key: "explore", label: "Explore", href: "/", icon: "🔍" },
   { key: "watchlist", label: "Watchlist", href: "/watchlist", icon: "👀" },
-  { key: "post", label: "Post", href: "/post", icon: "+" },
+  { key: "post", label: "Post", href: "/post/post-screen-one", icon: "+" },
   { key: "messages", label: "Messages", href: "/messages", icon: "💬" },
   { key: "profile", label: "Profile", href: "/profile", icon: "👤" },
 ];
