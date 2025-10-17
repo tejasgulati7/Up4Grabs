@@ -21,20 +21,23 @@ const PostPageOne = () => {
         mediaTypes: ['images'],
         allowsMultipleSelection: true,
         quality: 1,
-        selectionLimit: 3
+        selectionLimit: 3,
+        base64: true
       })
 
       if (!result.canceled && result.assets) {
         const imageUris = [];
+        const base64s = [];
 
         for (let i = 0; i < result.assets.length; i++) {
           const img = result.assets[i];
           imageUris.push(img.uri);
+          base64s.push(img.base64);
         }
         
         router.push({
           pathname: "/post/post-screen-two",
-          params: { images: JSON.stringify(imageUris)}
+          params: { images: JSON.stringify(imageUris), base64: JSON.stringify(base64s)},
         });
       }
     }
