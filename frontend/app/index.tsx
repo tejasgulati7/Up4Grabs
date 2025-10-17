@@ -8,6 +8,7 @@ import SearchBar from "./components/home/search-bar";
 import { FilterChipRow } from "./components/home/filter-chip-row";
 import React from "react";
 import Header from "./components/header";
+import { useAuth } from "../lib/auth-context";
 import { useRouter } from "expo-router";
 import { supabase } from "../lib/supabase";
 
@@ -17,6 +18,7 @@ export default function Index() {
     string | undefined
   >("all");
   const router = useRouter();
+  const { auth } = useAuth();
   React.useEffect(() => {
     // app opens on login
     let mounted = true;
@@ -28,7 +30,7 @@ export default function Index() {
         if (!mounted) return;
         if (!session) {
           try {
-            const t = setTimeout(() => router.replace("/signup" as any), 0);
+            const t = setTimeout(() => router.replace("/login" as any), 0);
             return () => clearTimeout(t);
           } catch (e) {
             console.warn("router.replace failed:", e);
@@ -55,13 +57,20 @@ export default function Index() {
           gap: 15,
         }}
       >
+        {/* TODO: remove auth token display when done testing */}
         <Header
           title="Up4Grabs"
+          subtitle={
+            auth.accessToken
+              ? `${auth.accessToken.slice(0, 8)}...${auth.accessToken.slice(
+                  -8
+                )}`
+              : undefined
+          }
           icon="+"
           onIconPress={() => router.push("/post")}
         />
         <SearchBar />
-
         <FilterChipRow
           items={[
             { id: "all", title: "All", icon: "🏠" },
@@ -74,7 +83,6 @@ export default function Index() {
             setSelectedFilter((prev) => (prev === id ? undefined : id))
           }
         />
-
         <ThemedView style={{ gap: 12 }}>
           <ThemedText type="subtitle">Button Examples</ThemedText>
 
@@ -112,7 +120,6 @@ export default function Index() {
             onPress={() => console.log("This won't fire")}
           />
         </ThemedView>
-
         <ThemedView style={{ gap: 12, marginTop: 24 }}>
           <ThemedText type="subtitle">Card Example</ThemedText>
           <Card
@@ -125,7 +132,6 @@ export default function Index() {
             onFavoritePress={(next) => console.log("favorite now", next)}
           />
         </ThemedView>
-
         <ThemedView style={{ gap: 12, marginTop: 24 }}>
           <ThemedText type="subtitle">Horizontal Card Example</ThemedText>
           <HorizontalCard
@@ -141,7 +147,6 @@ export default function Index() {
             onFavoritePress={(next) => console.log("favorite now", next)}
           />
         </ThemedView>
-
         <ThemedView style={{ gap: 12, marginTop: 24, marginBottom: 50 }}>
           <ThemedText type="subtitle">Expanded Card Example</ThemedText>
           <ExpandedCard
