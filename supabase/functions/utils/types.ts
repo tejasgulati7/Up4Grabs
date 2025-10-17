@@ -12,16 +12,16 @@ export class GeoPoint {
 		if (!hexString || typeof hexString !== 'string') {
 			return null;
 		}
-		
+
 		const buffer = new Uint8Array(hexString.match(/.{1,2}/g)!.map(byte => parseInt(byte, 16)));
 		const view = new DataView(buffer.buffer);
-		
+
 		const byteOrder = view.getUint8(0);
 		const littleEndian = byteOrder === 1;
-		
+
 		const lng = view.getFloat64(9, littleEndian);
 		const lat = view.getFloat64(17, littleEndian);
-		
+
 		return new GeoPoint(lng, lat);
 	}
 
@@ -66,11 +66,11 @@ export class WatchlistEntry {
 			.select('*')
 			.eq('id', watchlistId)
 			.single();
-		
+
 		if (error || !data) {
 			throw new Error(`Watchlist entry with id ${watchlistId} not found`);
 		}
-		
+
 		return new WatchlistEntry(data);
 	}
 
@@ -79,11 +79,11 @@ export class WatchlistEntry {
 			.from('watchlist_entries')
 			.select('*')
 			.eq('user_id', userId);
-		
+
 		if (error) {
 			throw new Error(error.message);
 		}
-		
+
 		return data.map((entry: any) => new WatchlistEntry(entry));
 	}
 
@@ -93,33 +93,33 @@ export class WatchlistEntry {
 		}
 		await validate_category_attributes(requestData.category_path, requestData.attributes, supabase);
 		await validate_attribute_values(requestData.attributes, supabase);
-		
+
 		const entry = Object.create(WatchlistEntry.prototype);
 		entry.user_id = userId;
 		entry.keyword = requestData.keyword;
 		entry.category_path = requestData.category_path;
 		entry.attributes = requestData.attributes;
-		
+
 		if (requestData.lat !== undefined && requestData.lng !== undefined) {
 			entry.center = new GeoPoint(requestData.lng, requestData.lat);
 		} else {
 			entry.center = undefined;
 		}
-		
+
 		entry.radius_km = requestData.radius_km;
-		
+
 		const { data, error } = await supabase
 			.from('watchlist_entries')
 			.insert([entry.toPayload()])
 			.select('id')
 			.single();
-		
+
 		if (error) {
 			throw new Error(error.message);
 		}
-		
+
 		const watchlistId = data.id;
-		
+
 		supabase.rpc('get_matched_listings', {
 			p_watchlist_id: watchlistId,
 			p_user_id: userId
@@ -128,7 +128,7 @@ export class WatchlistEntry {
 		}).catch((error: any) => {
 			console.error(`Failed to populate matched listings for watchlist ${watchlistId}:`, error);
 		});
-		
+
 		return watchlistId;
 	}
 
@@ -136,16 +136,16 @@ export class WatchlistEntry {
 		if (this.matched_listing_ids.length === 0) {
 			return [];
 		}
-		
+
 		const { data: listings, error } = await supabase
 			.from('Listing')
 			.select('*')
 			.in('id', this.matched_listing_ids);
-		
+
 		if (error) {
 			throw new Error(error.message);
 		}
-		
+
 		return listings || [];
 	}
 
@@ -162,11 +162,26 @@ export class WatchlistEntry {
 }
 
 export function haversineDistance(p1, p2) {
-    const R = 6371;
-    const toRad = (deg)=>deg * Math.PI / 180;
-    const dLat = toRad(p2.lat - p1.lat);
-    const dLng = toRad(p2.lng - p1.lng);
-    const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(p1.lat)) * Math.cos(toRad(p2.lat)) * Math.sin(dLng / 2) ** 2;
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    return R * c;
+	const R = 6371;
+	const toRad = (deg) => deg * Math.PI / 180;
+	const extract = (p) => {
+		if (!p) return { lat: NaN, lng: NaN };
+		if (typeof p.lat === 'number' && typeof p.lng === 'number') {
+			return { lat: p.lat, lng: p.lng };
+		}
+		if (Array.isArray(p.coordinates) && p.coordinates.length >= 2) {
+			return { lat: p.coordinates[1], lng: p.coordinates[0] };
+		}
+		return { lat: NaN, lng: NaN };
+	};
+	const a1 = extract(p1);
+	const a2 = extract(p2);
+	if (!Number.isFinite(a1.lat) || !Number.isFinite(a1.lng) || !Number.isFinite(a2.lat) || !Number.isFinite(a2.lng)) {
+		return NaN;
+	}
+	const dLat = toRad(a2.lat - a1.lat);
+	const dLng = toRad(a2.lng - a1.lng);
+	const AA = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a1.lat)) * Math.cos(toRad(a2.lat)) * Math.sin(dLng / 2) ** 2;
+	const c = 2 * Math.atan2(Math.sqrt(AA), Math.sqrt(1 - AA));
+	return R * c;
 }
