@@ -6,19 +6,26 @@ import { ScrollView } from "react-native";
 import { ThemedView } from "./components/themed-view";
 import SearchBar from "./components/home/search-bar";
 import { FilterChipRow } from "./components/home/filter-chip-row";
-import React, { useEffect, useState } from "react";
+import * as React from "react";
 import Header from "./components/header";
 import { useRouter } from "expo-router";
 
 import ExpandedCard from "./components/home/expanded-card";
 export default function Index() {
-  const [selectedFilter, setSelectedFilter] = useState<string | undefined>(
-    "all"
-  );
+  const [selectedFilter, setSelectedFilter] = React.useState<
+    string | undefined
+  >("all");
   const router = useRouter();
-  useEffect(() => {
-    // Start the app on the login screen
-    router.replace("/login" as any);
+  React.useEffect(() => {
+    // Start app on login
+    const t = setTimeout(() => {
+      try {
+        router.replace("/login" as any);
+      } catch (e) {
+        console.warn("router.replace failed:", e);
+      }
+    }, 0);
+    return () => clearTimeout(t);
   }, []);
   return (
     <ThemedView style={{ flex: 1 }}>
@@ -119,7 +126,6 @@ export default function Index() {
         <ThemedView style={{ gap: 12, marginTop: 24, marginBottom: 50 }}>
           <ThemedText type="subtitle">Expanded Card Example</ThemedText>
           <ExpandedCard
-
             image={require("../assets/images/icon.png")}
             title="Comfortable Sofa"
             description="A very comfortable sofa in good condition. Perfect for lounging and relaxing."

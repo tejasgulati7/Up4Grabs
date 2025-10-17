@@ -1,4 +1,4 @@
-import React from "react";
+import * as React from "react";
 import { Stack, usePathname, useRouter } from "expo-router";
 import {
   View,
@@ -22,6 +22,7 @@ const NAV_HEIGHT = 78;
 function BottomNav() {
   const pathname = usePathname();
   const router = useRouter();
+  if (pathname === "/login" || pathname === "/signup") return null;
   const bgColor = useThemeColor({ light: "#fff", dark: "#14202b" }, "card");
   const textColor = useThemeColor({ light: "#666", dark: "#cfd8dc" }, "text");
   const activeColor = useThemeColor(
@@ -67,9 +68,11 @@ function BottomNav() {
 }
 
 export default function RootLayout() {
+  const pathname = usePathname();
+  const showNav = pathname !== "/login" && pathname !== "/signup";
   return (
     <React.Fragment>
-      <View style={{ flex: 1, paddingBottom: NAV_HEIGHT }}>
+      <View style={{ flex: 1, paddingBottom: showNav ? NAV_HEIGHT : 0 }}>
         <Stack screenOptions={{ headerShown: false }} />
       </View>
       <BottomNav />

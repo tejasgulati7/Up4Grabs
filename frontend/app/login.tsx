@@ -1,5 +1,11 @@
-import React, { useState } from "react";
-import { StyleSheet, View, TextInput, KeyboardAvoidingView, Platform } from "react-native";
+import * as React from "react";
+import {
+  StyleSheet,
+  View,
+  TextInput,
+  KeyboardAvoidingView,
+  Platform,
+} from "react-native";
 import { ThemedView } from "./components/themed-view";
 import { ThemedText } from "./components/themed-text";
 import ThemedButton from "./components/themed-button";
@@ -8,13 +14,12 @@ import { useRouter } from "expo-router";
 
 export default function Login() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [email, setEmail] = React.useState("");
+  const [password, setPassword] = React.useState("");
+  const [loading, setLoading] = React.useState(false);
 
   async function handleLogin() {
     setLoading(true);
-    // Placeholder: hook up real auth in future
     setTimeout(() => {
       setLoading(false);
       router.push("/" as any);
