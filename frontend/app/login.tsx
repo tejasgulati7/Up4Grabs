@@ -5,6 +5,8 @@ import {
   TextInput,
   KeyboardAvoidingView,
   Platform,
+  Image,
+  Pressable,
 } from "react-native";
 import { ThemedView } from "./components/themed-view";
 import { ThemedText } from "./components/themed-text";
@@ -32,47 +34,68 @@ export default function Login() {
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={{ flex: 1 }}
       >
-        <View style={styles.inner}>
-          <Header title="Welcome back" subtitle="Login to your account" />
+        <View style={styles.main}>
+          <View style={styles.centerColumn}>
+            <Image
+              source={require("../assets/images/icon.png")}
+              style={styles.logo}
+              resizeMode="contain"
+            />
 
-          <ThemedText type="defaultSemiBold">Email</ThemedText>
-          <TextInput
-            value={email}
-            onChangeText={setEmail}
-            placeholder="you@example.com"
-            keyboardType="email-address"
-            autoCapitalize="none"
-            style={styles.input}
-            placeholderTextColor="#9aa2a6"
-            accessible
-            accessibilityLabel="Email"
-          />
+            <ThemedText type="title" style={styles.appTitle}>
+              Up4grabs
+            </ThemedText>
+            <ThemedText type="default" style={styles.subtitle}>
+              Find it. Claim it. Free.
+            </ThemedText>
+          </View>
 
-          <ThemedText type="defaultSemiBold">Password</ThemedText>
-          <TextInput
-            value={password}
-            onChangeText={setPassword}
-            placeholder="Password"
-            secureTextEntry
-            style={styles.input}
-            placeholderTextColor="#9aa2a6"
-            accessible
-            accessibilityLabel="Password"
-          />
+          <View style={styles.form}>
+            <ThemedText type="defaultSemiBold">Email</ThemedText>
+            <View style={styles.inputRow}>
+              <ThemedText style={styles.inputIcon}>✉️</ThemedText>
+              <TextInput
+                value={email}
+                onChangeText={setEmail}
+                placeholder="Enter your email"
+                keyboardType="email-address"
+                autoCapitalize="none"
+                style={styles.input}
+                placeholderTextColor="#9aa2a6"
+                accessible
+                accessibilityLabel="Email"
+              />
+            </View>
 
-          <View style={styles.actions}>
+            <ThemedText type="defaultSemiBold">Password</ThemedText>
+            <View style={styles.inputRow}>
+              <ThemedText style={styles.inputIcon}>🔒</ThemedText>
+              <TextInput
+                value={password}
+                onChangeText={setPassword}
+                placeholder="Enter your password"
+                secureTextEntry
+                style={styles.input}
+                placeholderTextColor="#9aa2a6"
+                accessible
+                accessibilityLabel="Password"
+              />
+            </View>
+          </View>
+          <View style={styles.footer}>
             <ThemedButton
-              title="Log in"
+              title="Log In"
               loading={loading}
               onPress={handleLogin}
+              style={styles.loginButton}
             />
 
-            <ThemedButton
-              title="Sign up"
-              buttonType={undefined}
-              onPress={() => router.push("/signup" as any)}
-              style={{ marginTop: 12, backgroundColor: "#e6e6e6" }}
-            />
+            <View style={styles.signupRow}>
+              <ThemedText type="default">Don't have an account? </ThemedText>
+              <Pressable onPress={() => router.push("/signup" as any)}>
+                <ThemedText type="link">Sign Up</ThemedText>
+              </Pressable>
+            </View>
           </View>
         </View>
       </KeyboardAvoidingView>
@@ -87,14 +110,68 @@ const styles = StyleSheet.create({
     gap: 12,
     flex: 1,
   },
-  input: {
-    height: 48,
-    backgroundColor: "lightgray",
+  centerColumn: {
+    alignItems: "center",
+    paddingTop: 36,
+    paddingHorizontal: 20,
+  },
+  main: {
+    flex: 1,
+    justifyContent: "center",
+  },
+  logo: {
+    width: 100,
+    height: 100,
+    borderRadius: 18,
+    marginBottom: 12,
+  },
+  appTitle: {
+    marginTop: 6,
+    textAlign: "center",
+    fontSize: 28,
+  },
+  subtitle: {
+    textAlign: "center",
+    marginTop: 6,
+    color: "#6b6b6b",
+    fontSize: 16,
+  },
+  form: {
+    paddingHorizontal: 20,
+    marginTop: 20,
+    gap: 12,
+  },
+  inputRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#f2f2f4",
+    borderRadius: 14,
     paddingHorizontal: 12,
-    borderRadius: 8,
+    height: 52,
+    marginTop: 8,
+  },
+  inputIcon: {
+    marginRight: 8,
+    fontSize: 18,
+  },
+  input: {
+    flex: 1,
+    fontSize: 16,
     color: "#000",
   },
-  actions: {
-    marginTop: 18,
+  footer: {
+    paddingHorizontal: 20,
+    marginTop: 30,
+    marginBottom: 24,
+  },
+  loginButton: {
+    borderRadius: 12,
+    backgroundColor: "#e14b44",
+  },
+  signupRow: {
+    marginTop: 16,
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
   },
 });

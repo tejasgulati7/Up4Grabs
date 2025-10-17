@@ -5,6 +5,8 @@ import {
   TextInput,
   KeyboardAvoidingView,
   Platform,
+  Image,
+  Pressable,
 } from "react-native";
 import { ThemedView } from "./components/themed-view";
 import { ThemedText } from "./components/themed-text";
@@ -34,69 +36,97 @@ export default function Signup() {
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={{ flex: 1 }}
       >
-        <View style={styles.inner}>
-          <Header title="Create account" subtitle="Sign up to get started" />
+        <View style={styles.main}>
+          <View style={styles.centerColumn}>
+            <Image
+              source={require("../assets/images/icon.png")}
+              style={styles.logo}
+              resizeMode="contain"
+            />
 
-          <ThemedText type="defaultSemiBold">Display name</ThemedText>
-          <TextInput
-            value={displayName}
-            onChangeText={setDisplayName}
-            placeholder="How should we call you?"
-            style={styles.input}
-            placeholderTextColor="#9aa2a6"
-            accessible
-            accessibilityLabel="Display name"
-          />
+            <ThemedText type="title" style={styles.appTitle}>
+              Up4grabs
+            </ThemedText>
+            <ThemedText type="default" style={styles.subtitle}>
+              Find it. Claim it. Free.
+            </ThemedText>
+          </View>
 
-          <ThemedText type="defaultSemiBold">City</ThemedText>
-          <TextInput
-            value={city}
-            onChangeText={setCity}
-            placeholder="Your city"
-            style={styles.input}
-            placeholderTextColor="#9aa2a6"
-            accessible
-            accessibilityLabel="City"
-          />
+          <View style={styles.form}>
+            <ThemedText type="defaultSemiBold">Display name</ThemedText>
+            <View style={styles.inputRow}>
+              <ThemedText style={styles.inputIcon}>👤</ThemedText>
+              <TextInput
+                value={displayName}
+                onChangeText={setDisplayName}
+                placeholder="How should we call you?"
+                style={styles.input}
+                placeholderTextColor="#9aa2a6"
+                accessible
+                accessibilityLabel="Display name"
+              />
+            </View>
 
-          <ThemedText type="defaultSemiBold">Email</ThemedText>
-          <TextInput
-            value={email}
-            onChangeText={setEmail}
-            placeholder="you@example.com"
-            keyboardType="email-address"
-            autoCapitalize="none"
-            style={styles.input}
-            placeholderTextColor="#9aa2a6"
-            accessible
-            accessibilityLabel="Email"
-          />
+            <ThemedText type="defaultSemiBold">City</ThemedText>
+            <View style={styles.inputRow}>
+              <ThemedText style={styles.inputIcon}>📍</ThemedText>
+              <TextInput
+                value={city}
+                onChangeText={setCity}
+                placeholder="Your city"
+                style={styles.input}
+                placeholderTextColor="#9aa2a6"
+                accessible
+                accessibilityLabel="City"
+              />
+            </View>
 
-          <ThemedText type="defaultSemiBold">Password</ThemedText>
-          <TextInput
-            value={password}
-            onChangeText={setPassword}
-            placeholder="Choose a password"
-            secureTextEntry
-            style={styles.input}
-            placeholderTextColor="#9aa2a6"
-            accessible
-            accessibilityLabel="Password"
-          />
+            <ThemedText type="defaultSemiBold">Email</ThemedText>
+            <View style={styles.inputRow}>
+              <ThemedText style={styles.inputIcon}>✉️</ThemedText>
+              <TextInput
+                value={email}
+                onChangeText={setEmail}
+                placeholder="you@example.com"
+                keyboardType="email-address"
+                autoCapitalize="none"
+                style={styles.input}
+                placeholderTextColor="#9aa2a6"
+                accessible
+                accessibilityLabel="Email"
+              />
+            </View>
 
-          <View style={styles.actions}>
+            <ThemedText type="defaultSemiBold">Password</ThemedText>
+            <View style={styles.inputRow}>
+              <ThemedText style={styles.inputIcon}>🔒</ThemedText>
+              <TextInput
+                value={password}
+                onChangeText={setPassword}
+                placeholder="Choose a password"
+                secureTextEntry
+                style={styles.input}
+                placeholderTextColor="#9aa2a6"
+                accessible
+                accessibilityLabel="Password"
+              />
+            </View>
+          </View>
+
+          <View style={styles.footer}>
             <ThemedButton
               title="Create account"
               loading={loading}
               onPress={handleSignup}
+              style={styles.loginButton}
             />
 
-            <ThemedButton
-              title="Back to login"
-              buttonType={undefined}
-              onPress={() => router.push("/login" as any)}
-              style={{ marginTop: 12, backgroundColor: "#e6e6e6" }}
-            />
+            <View style={styles.signupRow}>
+              <ThemedText type="default">Already have an account? </ThemedText>
+              <Pressable onPress={() => router.push("/login" as any)}>
+                <ThemedText type="link">Log in</ThemedText>
+              </Pressable>
+            </View>
           </View>
         </View>
       </KeyboardAvoidingView>
@@ -106,19 +136,68 @@ export default function Signup() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  inner: {
-    padding: 20,
-    gap: 12,
+  centerColumn: {
+    alignItems: "center",
+    paddingTop: 36,
+    paddingHorizontal: 20,
+  },
+  main: {
     flex: 1,
+    justifyContent: "center",
+  },
+  logo: {
+    width: 100,
+    height: 100,
+    borderRadius: 18,
+    marginBottom: 12,
+  },
+  appTitle: {
+    marginTop: 6,
+    textAlign: "center",
+    fontSize: 28,
+  },
+  subtitle: {
+    textAlign: "center",
+    marginTop: 6,
+    color: "#6b6b6b",
+    fontSize: 16,
+  },
+  form: {
+    paddingHorizontal: 20,
+    marginTop: 20,
+    gap: 12,
+  },
+  inputRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#f2f2f4",
+    borderRadius: 14,
+    paddingHorizontal: 12,
+    height: 52,
+    marginTop: 8,
+  },
+  inputIcon: {
+    marginRight: 8,
+    fontSize: 18,
   },
   input: {
-    height: 48,
-    backgroundColor: "lightgray",
-    paddingHorizontal: 12,
-    borderRadius: 8,
+    flex: 1,
+    fontSize: 16,
     color: "#000",
   },
-  actions: {
-    marginTop: 18,
+  footer: {
+    paddingHorizontal: 20,
+    marginTop: 30,
+    marginBottom: 24,
+  },
+  loginButton: {
+    borderRadius: 12,
+    backgroundColor: "#e14b44",
+  },
+  signupRow: {
+    marginTop: 16,
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
   },
 });
