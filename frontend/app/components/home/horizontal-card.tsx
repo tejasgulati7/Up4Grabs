@@ -46,12 +46,11 @@ export function HorizontalCard({
         </View>
 
         <View style={styles.info}>
-
           <ThemedText
             type="defaultSemiBold"
             style={styles.title}
             numberOfLines={2}
-            >
+          >
             {title}
           </ThemedText>
 
@@ -69,12 +68,11 @@ export function HorizontalCard({
             {posterName ? (
               <ThemedText style={styles.posterText}>{posterName}</ThemedText>
             ) : null}
-            <ThemedText style={styles.star}>⭐</ThemedText>
+            <ThemedText style={styles.star}>{"\u2605"}</ThemedText>
             {posterRating ? (
               <ThemedText style={styles.posterText}>{posterRating}</ThemedText>
             ) : null}
           </View>
-          
         </View>
       </View>
     </Pressable>
@@ -88,7 +86,7 @@ const styles = StyleSheet.create({
   card: {
     overflow: "hidden",
     flexDirection: "row",
-    alignItems: 'flex-start'
+    alignItems: "flex-start",
   },
   imageContainer: {
     width: "30%",
@@ -114,32 +112,32 @@ const styles = StyleSheet.create({
     lineHeight: 12,
     marginLeft: 10,
     marginTop: 5,
-    marginRight:-3
+    marginRight: -3,
   },
   info: {
     padding: 12,
-    marginTop: -9
+    marginTop: -9,
   },
   title: {
     marginBottom: 5,
   },
   detailColumn: {
-    flexDirection: "column"
+    flexDirection: "column",
   },
   posterRow: {
     flexDirection: "row",
-    marginTop: 3
+    marginTop: 3,
   },
   meta: {
     fontSize: 14,
     color: "#6b6b6b",
-    marginTop:-2
+    marginTop: -2,
   },
   posterText: {
     fontSize: 14,
     color: "#6b6b6b",
-    marginLeft: 10
-  }
+    marginLeft: 10,
+  },
 });
 
 export default HorizontalCard;

@@ -10,7 +10,7 @@ type SearchBarProps = {
   onClear?: () => void;
 };
 
-export function SearchBar({
+export default function SearchBar({
   placeholder = "Start your search",
   value,
   onChangeText,
@@ -117,5 +117,3 @@ const styles = StyleSheet.create({
     color: "#222",
   },
 });
-
-export default SearchBar;

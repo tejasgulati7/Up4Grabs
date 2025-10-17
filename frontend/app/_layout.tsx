@@ -31,7 +31,7 @@ function BottomNav() {
     "text"
   );
 
-  if (pathname === "/login" || pathname === "/signup") return null;
+  if (pathname === "/login" || pathname === "/signup" || pathname?.startsWith("/listing/")) return null;
 
   return (
     <View style={styles.safeArea}>
@@ -72,7 +72,7 @@ function BottomNav() {
 
 export default function RootLayout() {
   const pathname = usePathname();
-  const showNav = pathname !== "/login" && pathname !== "/signup";
+  const showNav = pathname !== "/login" && pathname !== "/signup" && !pathname?.startsWith("/listing/");
   return (
     <AuthProvider>
       <React.Fragment>
