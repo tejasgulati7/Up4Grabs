@@ -62,6 +62,9 @@ List **process-related** (i.e. team organization and how you work) decisions and
  * Give a supporting argument about what makes you think that way.
  * Feel free to refer/link to process artifact(s).
 
+- Since we were setting up starter code for our repo on both frontend and backend, many of our PRs were spread across parts of the codebase and fixed multiple issues in one go. For example, PRs like this [one](https://github.com/csc301-2025-f/project-6-Up4Grabs/pull/62) solved multiple issues and had a large code diff, which makes them harder to review and test before merging.
+- We were unable to setup an automation on our Github repo to automatically deploy a new build of the website on Vercel when the code in main was updated. This made it harder for all team members to see what the current state of the website looks like, which features work well and which are still missing.
+- Currently we have not set up CI checks for unit testing or code formatting in the Github repo. This can lead to inadvertently merging buggy or poorly formatted code into the repo. For example, the files in the [/users endpoint](https://github.com/csc301-2025-f/project-6-Up4Grabs/blob/main/supabase/functions/users/index.ts) and [/taxonomy endpoints](https://github.com/csc301-2025-f/project-6-Up4Grabs/blob/main/supabase/functions/taxonomy/index.ts) use 2 and 4 spaces per tab respectively, leading to inconsistent code formatting.
 
 #### Q3(a). Planned changes
 
