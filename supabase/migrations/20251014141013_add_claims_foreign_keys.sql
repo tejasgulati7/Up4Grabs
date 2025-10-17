@@ -1,27 +1,30 @@
--- Add foreign key constraints to claims table
+-- Add foreign key constraints to claims table for referential integrity
 
-ALTER TABLE claims
-ADD CONSTRAINT fk_claims_listing
+alter table "public"."claims"
+add constraint "claims_listing_id_fkey"
 FOREIGN KEY (listing_id)
 REFERENCES "Listing"(id)
-ON DELETE CASCADE;
+ON DELETE CASCADE
+not valid;
 
--- Add foreign key for owner_id referencing User table
-ALTER TABLE claims
-ADD CONSTRAINT fk_claims_owner
+alter table "public"."claims" validate constraint "claims_listing_id_fkey";
+
+
+alter table "public"."claims"
+add constraint "claims_owner_id_fkey"
 FOREIGN KEY (owner_id)
 REFERENCES "User"(id)
-ON DELETE CASCADE;
+ON DELETE CASCADE
+not valid;
 
--- Add foreign key for claimer_id referencing User table
-ALTER TABLE claims
-ADD CONSTRAINT fk_claims_claimer
+alter table "public"."claims" validate constraint "claims_owner_id_fkey";
+
+
+alter table "public"."claims"
+add constraint "claims_claimer_id_fkey"
 FOREIGN KEY (claimer_id)
 REFERENCES "User"(id)
-ON DELETE CASCADE;
+ON DELETE CASCADE
+not valid;
 
--- Add indexes for better query performance
-CREATE INDEX IF NOT EXISTS idx_claims_listing_id ON claims(listing_id);
-CREATE INDEX IF NOT EXISTS idx_claims_owner_id ON claims(owner_id);
-CREATE INDEX IF NOT EXISTS idx_claims_claimer_id ON claims(claimer_id);
-CREATE INDEX IF NOT EXISTS idx_claims_status ON claims(status);
+alter table "public"."claims" validate constraint "claims_claimer_id_fkey";
