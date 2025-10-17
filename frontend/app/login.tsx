@@ -13,6 +13,7 @@ import { ThemedText } from "./components/themed-text";
 import ThemedButton from "./components/themed-button";
 import Header from "./components/header";
 import { useRouter } from "expo-router";
+import { supabase } from "../lib/supabase";
 
 export default function Login() {
   const router = useRouter();
@@ -22,10 +23,25 @@ export default function Login() {
 
   async function handleLogin() {
     setLoading(true);
-    setTimeout(() => {
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      } as any);
+
+      if (error) {
+        console.error("Login error:", error);
+        setLoading(false);
+        return;
+      }
+
+      console.log("Login success:", data);
       setLoading(false);
       router.push("/" as any);
-    }, 700);
+    } catch (e) {
+      console.error("Unexpected login error:", e);
+      setLoading(false);
+    }
   }
 
   return (

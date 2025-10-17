@@ -22,13 +22,15 @@ const NAV_HEIGHT = 78;
 function BottomNav() {
   const pathname = usePathname();
   const router = useRouter();
-  if (pathname === "/login" || pathname === "/signup") return null;
+
   const bgColor = useThemeColor({ light: "#fff", dark: "#14202b" }, "card");
   const textColor = useThemeColor({ light: "#666", dark: "#cfd8dc" }, "text");
   const activeColor = useThemeColor(
     { light: "#e53935", dark: "#ff6b6b" },
     "text"
   );
+
+  if (pathname === "/login" || pathname === "/signup") return null;
 
   return (
     <View style={styles.safeArea}>
