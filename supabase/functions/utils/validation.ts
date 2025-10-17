@@ -70,4 +70,3 @@ export async function validate_attribute_values(
 		}
 	}
 }
-
