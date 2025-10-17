@@ -6,7 +6,7 @@ import { ScrollView } from "react-native";
 import { ThemedView } from "./components/themed-view";
 import SearchBar from "./components/home/search-bar";
 import { FilterChipRow } from "./components/home/filter-chip-row";
-import * as React from "react";
+import React from "react";
 import Header from "./components/header";
 import { useRouter } from "expo-router";
 

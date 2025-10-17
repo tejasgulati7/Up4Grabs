@@ -1,5 +1,11 @@
 import React, { useState } from "react";
-import { StyleSheet, View, TextInput, KeyboardAvoidingView, Platform } from "react-native";
+import {
+  StyleSheet,
+  View,
+  TextInput,
+  KeyboardAvoidingView,
+  Platform,
+} from "react-native";
 import { ThemedView } from "./components/themed-view";
 import { ThemedText } from "./components/themed-text";
 import ThemedButton from "./components/themed-button";
@@ -16,7 +22,6 @@ export default function Signup() {
 
   async function handleSignup() {
     setLoading(true);
-    // Placeholder: hook up real signup in future
     setTimeout(() => {
       setLoading(false);
       router.push("/login" as any);
