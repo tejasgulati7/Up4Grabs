@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import searchListings, { type Listing } from '../utils/search';
+import { useSearchListings, type Listing } from './use-search-listings';
 
-// How long to wait after typing before searching
 const DEBOUNCE_MS = 300;
 
 export function useSearch(initialQuery = '') {
@@ -9,10 +8,11 @@ export function useSearch(initialQuery = '') {
   const [results, setResults] = useState<Listing[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
+  const search = useSearchListings();
 
-  // Debounced search effect
   useEffect(() => {
-    if (!query.trim()) {
+    if (!query.trim())
+    {
       setResults([]);
       setError(null);
       return;
@@ -21,20 +21,23 @@ export function useSearch(initialQuery = '') {
     const timeoutId = setTimeout(async () => {
       setLoading(true);
       setError(null);
-      
-      try {
-        const data = await searchListings({ q: query });
+
+      try
+      {
+        const data = await search({ q: query });
         setResults(data);
-      } catch (err) {
+      } catch (err)
+      {
         setError(err as Error);
         setResults([]);
-      } finally {
+      } finally
+      {
         setLoading(false);
       }
     }, DEBOUNCE_MS);
 
     return () => clearTimeout(timeoutId);
-  }, [query]);
+  }, [query, search]);
 
   const clearSearch = useCallback(() => {
     setQuery('');
