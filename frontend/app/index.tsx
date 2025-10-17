@@ -6,17 +6,20 @@ import { ScrollView } from "react-native";
 import { ThemedView } from "./components/themed-view";
 import SearchBar from "./components/home/search-bar";
 import { FilterChipRow } from "./components/home/filter-chip-row";
-import { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Header from "./components/header";
 import { useRouter } from "expo-router";
 
-import React from "react";
 import ExpandedCard from "./components/home/expanded-card";
 export default function Index() {
   const [selectedFilter, setSelectedFilter] = useState<string | undefined>(
     "all"
   );
   const router = useRouter();
+  useEffect(() => {
+    // Start the app on the login screen
+    router.replace("/login" as any);
+  }, []);
   return (
     <ThemedView style={{ flex: 1 }}>
       <ScrollView
