@@ -50,7 +50,7 @@ This is an [Expo](https://expo.dev) project created with [`create-expo-app`](htt
    ```
 1. Install dependencies
    ```bash
-   npm install
+   npm ci
    ```
 2. Start the app
    ```bash
