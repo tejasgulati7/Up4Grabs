@@ -8,6 +8,7 @@ import {
   Platform,
 } from "react-native";
 import useThemeColor from "./hooks/use-theme-color";
+import { AuthProvider } from "../lib/auth-context";
 
 const TABS = [
   { key: "explore", label: "Explore", href: "/", icon: "🔍" },
@@ -22,12 +23,15 @@ const NAV_HEIGHT = 78;
 function BottomNav() {
   const pathname = usePathname();
   const router = useRouter();
+
   const bgColor = useThemeColor({ light: "#fff", dark: "#14202b" }, "card");
   const textColor = useThemeColor({ light: "#666", dark: "#cfd8dc" }, "text");
   const activeColor = useThemeColor(
     { light: "#e53935", dark: "#ff6b6b" },
     "text"
   );
+
+  if (pathname === "/login" || pathname === "/signup") return null;
 
   return (
     <View style={styles.safeArea}>
@@ -67,13 +71,17 @@ function BottomNav() {
 }
 
 export default function RootLayout() {
+  const pathname = usePathname();
+  const showNav = pathname !== "/login" && pathname !== "/signup";
   return (
-    <React.Fragment>
-      <View style={{ flex: 1, paddingBottom: NAV_HEIGHT }}>
-        <Stack screenOptions={{ headerShown: false }} />
-      </View>
-      <BottomNav />
-    </React.Fragment>
+    <AuthProvider>
+      <React.Fragment>
+        <View style={{ flex: 1, paddingBottom: showNav ? NAV_HEIGHT : 0 }}>
+          <Stack screenOptions={{ headerShown: false }} />
+        </View>
+        <BottomNav />
+      </React.Fragment>
+    </AuthProvider>
   );
 }
 
