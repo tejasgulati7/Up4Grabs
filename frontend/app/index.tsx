@@ -3,8 +3,9 @@ import { HorizontalCard } from "./components/home/horizontal-card";
 import { ThemedText } from "./components/themed-text";
 import { ScrollView, View } from "react-native";
 import { ThemedView } from "./components/themed-view";
-import SearchBar from "./components/home/search-bar";
+import { SearchBar } from "./components/home/search-bar";
 import { FilterChipRow } from "./components/home/filter-chip-row";
+import { useSearchListings } from "./hooks/use-search-listings";
 import React, { useState, useEffect } from "react";
 import { supabase, SUPABASE_URL } from "../lib/supabase";
 
@@ -14,19 +15,22 @@ import { useRouter } from "expo-router";
 import * as Location from "expo-location";
 import { getDistance, getTimeAgo } from "./utils/location";
 
-type Listing = {
-  id: string;
-  ownerId: string;
+interface BaseListing {
+  id: string | number;
   title: string;
-  description: string;
-  status: string;
-  createdAt: string;
-  condition: string;
+  description?: string;
   photoUrls: string[];
-  expiresAt: string | null;
-  attributes: Record<string, string>;
+  createdAt: string;
   categoryPath: string;
   publicCenter: string;
+}
+
+type Listing = BaseListing & {
+  ownerId: string;
+  status: string;
+  condition: string;
+  expiresAt: string | null;
+  attributes: Record<string, string>;
   preciseLocation: string | null;
 };
 
@@ -62,21 +66,27 @@ export default function Index() {
     // app opens on login
     let mounted = true;
     const checkAuth = async () => {
-      try {
+      try
+      {
         const {
           data: { session },
         } = await supabase.auth.getSession();
         if (!mounted) return;
-        if (!session) {
-          try {
+        if (!session)
+        {
+          try
+          {
             const t = setTimeout(() => router.replace("/login" as any), 0);
             return () => clearTimeout(t);
-          } catch (e) {
+          } catch (e)
+          {
             console.warn("router.replace failed:", e);
           }
-        } else {
+        } else
+        {
         }
-      } catch (err) {
+      } catch (err)
+      {
         console.warn("failed to get supabase session:", err);
       }
     };
@@ -90,9 +100,11 @@ export default function Index() {
 
   useEffect(() => {
     const getLocation = async () => {
-      try {
+      try
+      {
         const { status } = await Location.requestForegroundPermissionsAsync();
-        if (status !== "granted") {
+        if (status !== "granted")
+        {
           console.log("Location permission denied");
           return;
         }
@@ -102,7 +114,8 @@ export default function Index() {
           latitude: location.coords.latitude,
           longitude: location.coords.longitude,
         });
-      } catch (error) {
+      } catch (error)
+      {
         console.error("Error getting location:", error);
       }
     };
@@ -110,48 +123,82 @@ export default function Index() {
     getLocation();
   }, []);
 
+  const search = useSearchListings();
+
   useEffect(() => {
     const fetchNearbyListings = async () => {
-      if (!auth.accessToken) {
+      if (!auth.accessToken)
+      {
         setLoadingNearby(false);
         return;
       }
 
-      try {
-        const response = await fetch(
-          `${SUPABASE_URL}/functions/v1/listings/nearby/`,
+      setLoadingNearby(true);
+      try
+      {
+        if (selectedFilter === "all")
+        {
+          // Use nearby endpoint for "all" category
+          const response = await fetch(
+            `${SUPABASE_URL}/functions/v1/listings/nearby/`,
+            {
+              headers: {
+                Authorization: `Bearer ${auth.accessToken}`,
+              },
+            }
+          );
+          const data = await response.json();
+          if (Array.isArray(data))
           {
-            headers: {
-              Authorization: `Bearer ${auth.accessToken}`,
-            },
+            setNearbyListings(data);
+          } else
+          {
+            console.error("Nearby listings response is not an array:", data);
+            setNearbyListings([]);
           }
-        );
-        const data = await response.json();
-        if (Array.isArray(data)) {
-          setNearbyListings(data);
-        } else {
-          console.error("Nearby listings response is not an array:", data);
-          setNearbyListings([]);
+        } else
+        {
+          // Use search endpoint for specific categories
+          const searchResults = await search({
+            category_path: selectedFilter,
+            q: ""
+          });
+          // Convert search results to match our Listing type
+          const convertedResults = searchResults.map(result => ({
+            ...result,
+            ownerId: result.ownerId || '',
+            status: result.status || 'available',
+            condition: result.condition || 'unknown',
+            photoUrls: Array.isArray(result.photoUrls) ? result.photoUrls : [],
+            expiresAt: result.expiresAt || null,
+            attributes: result.attributes || {},
+            preciseLocation: result.preciseLocation || null,
+          })) as Listing[];
+          setNearbyListings(convertedResults);
         }
-      } catch (error) {
-        console.error("Error fetching nearby listings:", error);
+      } catch (error)
+      {
+        console.error("Error fetching listings:", error);
         setNearbyListings([]);
-      } finally {
+      } finally
+      {
         setLoadingNearby(false);
       }
     };
 
     fetchNearbyListings();
-  }, [auth.accessToken]);
+  }, [auth.accessToken, selectedFilter, search]);
 
   useEffect(() => {
     const fetchRecentListings = async () => {
-      if (!auth.accessToken) {
+      if (!auth.accessToken)
+      {
         setLoadingRecent(false);
         return;
       }
 
-      try {
+      try
+      {
         const response = await fetch(
           `${SUPABASE_URL}/functions/v1/listings/recent/`,
           {
@@ -161,16 +208,20 @@ export default function Index() {
           }
         );
         const data = await response.json();
-        if (Array.isArray(data)) {
+        if (Array.isArray(data))
+        {
           setRecentListings(data);
-        } else {
+        } else
+        {
           console.error("Recent listings response is not an array:", data);
           setRecentListings([]);
         }
-      } catch (error) {
+      } catch (error)
+      {
         console.error("Error fetching recent listings:", error);
         setRecentListings([]);
-      } finally {
+      } finally
+      {
         setLoadingRecent(false);
       }
     };
@@ -191,7 +242,8 @@ export default function Index() {
 
       await Promise.all(
         ownerIds.map(async (ownerId) => {
-          try {
+          try
+          {
             const response = await fetch(
               `${SUPABASE_URL}/functions/v1/users/${ownerId}`,
               {
@@ -202,7 +254,8 @@ export default function Index() {
             );
             const data = await response.json();
             fetchedOwners[ownerId] = data;
-          } catch (error) {
+          } catch (error)
+          {
             console.error(`Error fetching owner ${ownerId}:`, error);
           }
         })
@@ -229,14 +282,12 @@ export default function Index() {
           <FilterChipRow
             items={[
               { id: "all", title: "All", icon: "🏠" },
-              { id: "furniture", title: "Furniture", icon: "🪑" },
-              { id: "electronics", title: "Electronics", icon: "📱" },
-              { id: "clothing", title: "Clothing", icon: "👕" },
+              { id: "fr", title: "Furniture", icon: "🪑" },
+              { id: "el", title: "Electronics", icon: "📱" },
+              { id: "aa", title: "Clothing", icon: "👕" },
             ]}
             selectedId={selectedFilter}
-            onSelect={(id) =>
-              setSelectedFilter((prev) => (prev === id ? undefined : id))
-            }
+            onSelect={(id) => setSelectedFilter(id)}
           />
         </View>
       </View>

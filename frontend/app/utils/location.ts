@@ -1,11 +1,13 @@
 export const parseWKB = (
   hexString: string
 ): { latitude: number; longitude: number } | null => {
-  if (!hexString || typeof hexString !== "string") {
+  if (!hexString || typeof hexString !== "string")
+  {
     return null;
   }
 
-  try {
+  try
+  {
     const buffer = new Uint8Array(
       hexString.match(/.{1,2}/g)!.map((byte) => parseInt(byte, 16))
     );
@@ -18,7 +20,8 @@ export const parseWKB = (
     const lat = view.getFloat64(17, littleEndian);
 
     return { latitude: lat, longitude: lng };
-  } catch (error) {
+  } catch (error)
+  {
     console.error("Error parsing WKB:", error);
     return null;
   }
@@ -76,3 +79,4 @@ export const getTimeAgo = (dateString: string) => {
   return `${diffInDays} days ago`;
 };
 
+export default { parseWKB, calculateDistance, getDistance, getTimeAgo };

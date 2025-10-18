@@ -1,41 +1,31 @@
-import React, { useEffect, useState } from "react";
-import { StyleSheet, View, TextInput, Pressable, Platform } from "react-native";
+import React, { useState } from "react";
+import { StyleSheet, View, TextInput, Pressable, Platform, ActivityIndicator } from "react-native";
+import { useRouter } from "expo-router";
 import { ThemedText } from "../themed-text";
 import { ThemedView } from "../themed-view";
 
 type SearchBarProps = {
-  placeholder?: string;
-  value?: string;
-  onChangeText?: (text: string) => void;
-  onClear?: () => void;
+  onSearchResults?: (results: any[]) => void;
+  disableNavigation?: boolean;
 };
 
-export default function SearchBar({
-  placeholder = "Start your search",
-  value,
-  onChangeText,
-  onClear,
+export function SearchBar({
+  onSearchResults,
+  disableNavigation,
 }: SearchBarProps) {
-  const [text, setText] = useState<string>(value ?? "");
+  const router = useRouter();
+  const [query, setQuery] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  // Set state to match value prop if it changes
-  useEffect(() => {
-    if (typeof value === "string") setText(value);
-  }, [value]);
+  const handleSubmit = () => {
+    if (!query.trim()) return;
+    router.push(`/search-results?query=${encodeURIComponent(query.trim())}`);
+  };
 
-  function handleChange(t: string) {
-    onChangeText?.(t);
-    setText(t);
-  }
-
-  function handleClear() {
-    onClear?.();
-    if (typeof value === "string" && onChangeText) {
-      onChangeText("");
-    } else {
-      setText("");
-    }
-  }
+  const clearSearch = () => {
+    setQuery('');
+    onSearchResults?.([]);
+  };
 
   return (
     <ThemedView
@@ -46,29 +36,36 @@ export default function SearchBar({
       <View style={styles.inner}>
         <ThemedText style={styles.icon}>🔍</ThemedText>
         <TextInput
-          value={text}
-          onChangeText={handleChange}
-          placeholder={placeholder}
-          placeholderTextColor="#9aa2a6"
-          style={
-            Platform.OS === "web"
-              ? ([
-                  styles.input,
-                  {
-                    outlineStyle: "none",
-                    outlineWidth: 0,
-                    outlineColor: "transparent",
-                    boxShadow: "none",
-                  },
-                ] as any)
-              : styles.input
-          }
-          accessible
-          accessibilityLabel="Search"
-        />
-        {text.length > 0 ? (
+            style={
+              Platform.OS === "web"
+                ? [
+                    styles.input,
+                    { flex: 1 },
+                    {
+                      outlineStyle: "none",
+                      outlineWidth: 0,
+                      outlineColor: "transparent",
+                      boxShadow: "none",
+                    } as any,
+                  ]
+                : [styles.input, { flex: 1 }]
+            }
+            value={query}
+            onChangeText={setQuery}
+            onSubmitEditing={handleSubmit}
+            returnKeyType="search"
+            placeholder="Start your search"
+            placeholderTextColor="#9aa2a6"
+            accessible
+            accessibilityLabel="Search"
+            editable={true}
+            pointerEvents="auto"
+          />
+        {loading ? (
+          <ActivityIndicator size="small" style={styles.loadingIndicator} />
+        ) : query.length > 0 ? (
           <Pressable
-            onPress={handleClear}
+            onPress={clearSearch}
             style={styles.clearButton}
             hitSlop={8}
           >
@@ -104,6 +101,9 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     color: "#000",
   },
+  loadingIndicator: {
+    marginLeft: 8,
+  },
   clearButton: {
     marginLeft: 8,
     width: 28,
@@ -117,3 +117,5 @@ const styles = StyleSheet.create({
     color: "#222",
   },
 });
+
+export default SearchBar;
