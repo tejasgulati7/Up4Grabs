@@ -11,14 +11,44 @@ To see more, view our mockup [here](https://taper-double-24789762.figma.site/).
 
 ## Instructions
 
-1.  Users will access the Vercel deployment on this link (https://project-6-up4-grabs.vercel.app/).
-2.  They will create a general account that allows them access to our platform as both a buyer and a seller.
-3.  To post, simply take a photo through the application or upload one in the post section. Our AI will help add details from the photo, however users can manually add some now as well.
-4.  To create a watchlist, simply add your wanted items in the watchlist section and set your preferred geographical radius.
-5.  To chat with AI regarding a posting select the post and click the chat button.
-6.  When picking up an item, the buyer can select the "taken" option on the posting.
+You can access the deployed version of Up4Grabs [here](https://project-6-up4-grabs.vercel.app/). Follow the steps below to explore and test the app:
 
-​
+1. Create an Account or Log In
+
+   Visit the link above and click “Sign Up” to create an account using your email and password. If you already have an account, click “Log In” to access the platform.
+
+   Once logged in, you’ll be able to browse, post, and manage items.
+
+2. Browse Available Items
+
+   On the Home page, explore items that have been posted by other users. You’ll see sections such as "Free items near you" and “Recently posted”, which automatically update with new listings in your area.
+
+   Tap on any item to view more details.
+
+3. Post an Item to Give Away
+
+   Click “Post" to post an item you want to give away. You will eventually be able to take a photo but for now you can upload one from your device.
+
+   Fill in the details:
+   - Title
+   - Category (powered by Shopify’s taxonomy)
+   - Condition
+   - Pickup instructions
+
+   Once posted, your item will appear in the feed within a minute.
+
+4.  Search and Filter Listings
+
+   Use the search bar to find items by keyword. You can filter by category to narrow your results.
+
+   Listings update instantly when filters are applied.
+
+5. Claim an Item
+
+   When you find something you want, open the listing and click “Claim”. The claim must be approved by the owner.
+
+   Then you and the owner can arrange pickup details.
+
 ## Key Use Cases
 Our implementation focuses on enabling smooth item exchange within local communities, from posting to claiming and discovering items nearby. Below is a breakdown of the core use cases we've implemented and their supported functionality.
 
@@ -33,7 +63,7 @@ You can view the complete list of user stories and their implementation status i
 
    Key Features:
    - Upload photo (or eventually take one directly from camera)
-   - Input required details (title, category, condition, pickup info, location)
+   - Input details (title, category, condition, pickup info)
    - Confirmation message after posting
    - Listing auto-appears in community feed
 
@@ -42,12 +72,11 @@ You can view the complete list of user stories and their implementation status i
    User Story: As a claimer, I want to see a list of items recently posted near me in order to easily find what’s available in my neighborhood.
 
    Description:
-   Claimers can explore listings around their location using Near Me and Recently Posted feeds. Each item card shows a photo, title, distance, and time since posted.
+   Claimers can explore listings around their location using Near Me and Recently Posted feeds. Each item card shows a photo, title, and time since posted.
 
    Key Features:
-   - Real-time “Nearby” and “Recent” sections
+   - Real-time "Free items near you" and “Recently posted” sections
    - Auto-updates when new listings are posted nearby
-   - Listing cards with distance and timestamp
 
 <p align="center">
   <img src="frontend\assets\screenshots\home1.png" alt="Home1" width="25%"/>
@@ -64,10 +93,10 @@ You can view the complete list of user stories and their implementation status i
    Key Features:
    - Keyword-based search bar
    - Shopify’s taxonomy used for item categorization
-   - Dynamic filters for category, condition, and distance
+   - Dynamic filters for category
    - Results refresh within 2 seconds
 
-4. [Add Items to Watchlist and Get Notifications](https://github.com/csc301-2025-f/project-6-Up4Grabs/issues/5#issue-3460931148)
+4. [Add Items to Watchlist and Get Notifications](https://github.com/csc301-2025-f/project-6-Up4Grabs/issues/5#issue-3460931148) (implemented in backend only)
 
    User Story: As a claimer, I want to add certain items (e.g., “desk,” “microwave”) to a watchlist in order to be notified when they are posted nearby.
 
@@ -88,7 +117,6 @@ You can view the complete list of user stories and their implementation status i
 
    Key Features:
    - “Claim” button on item listing
-   - Listing marked as unavailable after claim
    - Notifications sent to both parties (coming soon)
 
 6. [Authentication (Login/Signup)](https://github.com/csc301-2025-f/project-6-Up4Grabs/issues/87)
@@ -101,7 +129,6 @@ You can view the complete list of user stories and their implementation status i
    Key Features:
    - Secure login and signup flow
    - User session persistence
-   - Access to personalized features like watchlist and item posting
 
 ## Development requirements
 
