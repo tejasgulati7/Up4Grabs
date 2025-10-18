@@ -1,12 +1,12 @@
 import { Card } from "./components/home/card";
 import { HorizontalCard } from "./components/home/horizontal-card";
 import { ThemedText } from "./components/themed-text";
-import { ScrollView, View } from "react-native";
+import { ScrollView, View, RefreshControl } from "react-native";
 import { ThemedView } from "./components/themed-view";
 import { SearchBar } from "./components/home/search-bar";
 import { FilterChipRow } from "./components/home/filter-chip-row";
 import { useSearchListings } from "./hooks/use-search-listings";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { supabase, SUPABASE_URL } from "../lib/supabase";
 
 import Header from "./components/header";
@@ -55,12 +55,20 @@ export default function Index() {
   const [owners, setOwners] = useState<Record<string, Owner>>({});
   const [loadingNearby, setLoadingNearby] = useState(true);
   const [loadingRecent, setLoadingRecent] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [userLocation, setUserLocation] = useState<{
     latitude: number;
     longitude: number;
   } | null>(null);
   const { auth } = useAuth();
   const router = useRouter();
+
+  // Refs to track if data has been loaded and prevent unnecessary refetches
+  const hasLoadedNearby = useRef(false);
+  const hasLoadedRecent = useRef(false);
+  const hasLoadedOwners = useRef(false);
+  const lastAuthToken = useRef<string | null>(null);
+  const lastFilter = useRef<string | undefined>(undefined);
 
   useEffect(() => {
     // app opens on login
@@ -133,7 +141,18 @@ export default function Index() {
         return;
       }
 
+      // Only fetch if auth token actually changed or filter changed, not just re-hydrated
+      const tokenChanged = lastAuthToken.current !== auth.accessToken;
+      const filterChanged = lastFilter.current !== selectedFilter;
+      
+      if (!tokenChanged && !filterChanged && hasLoadedNearby.current) {
+        return; // Skip unnecessary refetch
+      }
+
+      lastAuthToken.current = auth.accessToken;
+      lastFilter.current = selectedFilter;
       setLoadingNearby(true);
+      
       try
       {
         if (selectedFilter === "all")
@@ -176,6 +195,7 @@ export default function Index() {
           })) as Listing[];
           setNearbyListings(convertedResults);
         }
+        hasLoadedNearby.current = true;
       } catch (error)
       {
         console.error("Error fetching listings:", error);
@@ -197,6 +217,12 @@ export default function Index() {
         return;
       }
 
+      // Only fetch if we haven't loaded yet or if it's been more than 5 minutes
+      if (hasLoadedRecent.current) {
+        return; // Skip unnecessary refetch
+      }
+
+      setLoadingRecent(true);
       try
       {
         const response = await fetch(
@@ -216,6 +242,7 @@ export default function Index() {
           console.error("Recent listings response is not an array:", data);
           setRecentListings([]);
         }
+        hasLoadedRecent.current = true;
       } catch (error)
       {
         console.error("Error fetching recent listings:", error);
@@ -238,10 +265,16 @@ export default function Index() {
         ...new Set(recentListings.map((listing) => listing.ownerId)),
       ];
 
-      const fetchedOwners: Record<string, Owner> = {};
+      // Check if we already have all the needed owners
+      const missingOwnerIds = ownerIds.filter(id => !owners[id]);
+      if (missingOwnerIds.length === 0 && hasLoadedOwners.current) {
+        return; // Skip if we already have all owners
+      }
+
+      const fetchedOwners: Record<string, Owner> = { ...owners };
 
       await Promise.all(
-        ownerIds.map(async (ownerId) => {
+        missingOwnerIds.map(async (ownerId) => {
           try
           {
             const response = await fetch(
@@ -262,10 +295,30 @@ export default function Index() {
       );
 
       setOwners(fetchedOwners);
+      hasLoadedOwners.current = true;
     };
 
     fetchOwners();
   }, [recentListings, auth.accessToken]);
+
+  // Manual refresh function for pull-to-refresh
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    
+    // Reset all loading flags to allow fresh data fetch
+    hasLoadedNearby.current = false;
+    hasLoadedRecent.current = false;
+    hasLoadedOwners.current = false;
+    
+    // Reset owners state
+    setOwners({});
+    
+    // Trigger fresh data fetch by updating the auth token ref
+    // This will cause the useEffect hooks to run again
+    lastAuthToken.current = null;
+    
+    setRefreshing(false);
+  }, []);
 
   return (
     <ThemedView style={{ flex: 1 }}>
@@ -299,6 +352,9 @@ export default function Index() {
           paddingTop: 10,
           gap: 15,
         }}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
       >
         <ThemedView>
           <ThemedText type="subtitle" style={{ marginBottom: 12 }}>

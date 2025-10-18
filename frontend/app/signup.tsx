@@ -7,6 +7,7 @@ import {
   Platform,
   Image,
   Pressable,
+  ScrollView,
 } from "react-native";
 import { ThemedView } from "./components/themed-view";
 import { ThemedText } from "./components/themed-text";
@@ -115,7 +116,12 @@ export default function Signup() {
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={{ flex: 1 }}
       >
-        <View style={styles.main}>
+        <ScrollView 
+          style={{ flex: 1 }}
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
           <View style={styles.centerColumn}>
             <Image
               source={require("../assets/images/icon.png")}
@@ -233,7 +239,7 @@ export default function Signup() {
               </Pressable>
             </View>
           </View>
-        </View>
+        </ScrollView>
       </KeyboardAvoidingView>
     </ThemedView>
   );
@@ -241,14 +247,16 @@ export default function Signup() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  scrollContent: {
+    flexGrow: 1,
+    justifyContent: "center",
+    minHeight: "100%",
+    paddingVertical: 20,
+  },
   centerColumn: {
     alignItems: "center",
     paddingTop: 36,
     paddingHorizontal: 20,
-  },
-  main: {
-    flex: 1,
-    justifyContent: "center",
   },
   logo: {
     width: 100,
