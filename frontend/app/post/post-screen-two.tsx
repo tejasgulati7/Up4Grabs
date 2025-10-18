@@ -9,8 +9,6 @@ import { useRouter } from "expo-router";
 import ThemedButton from "../components/themed-button";
 import ThemedText from "../components/themed-text";
 import { useLocalSearchParams } from "expo-router";
-import { decode } from "base64-arraybuffer";
-import { supabase } from "../../lib/supabase";
 import { useAuth } from "@/lib/auth-context";
 
 export default function PostTwo() {
@@ -26,14 +24,15 @@ export default function PostTwo() {
 
     const params = useLocalSearchParams();
     let images: string[] = [];
-    let base64s: string[] = [];
+    let urls: string[] = [];
     if (typeof params.images === "string") {
         images = JSON.parse(params.images);
       }
 
-    if (typeof params.base64 === "string") {
-        base64s = JSON.parse(params.base64);
-    }
+    if (typeof params.urls === "string") {
+        urls = JSON.parse(params.urls);
+      }
+
 
     // Location is now obtained from postal code via geocoder API when posting
 
@@ -78,38 +77,6 @@ export default function PostTwo() {
           }
         }
 
-        let urls: string[] = [];
-        for (let i = 0; i < base64s.length; i++) {
-            const base64 = base64s[i];
-            const buffer = decode(base64);
-
-            const file = `uploads/${Date.now()}_${i}.png`;
-
-            const { data, error } = await supabase
-            .storage
-            .from('listing-images')
-            .upload(file, buffer, {
-                contentType: 'image/png'
-            })
-
-            if (error) {
-                console.log("Image upload error to supabase");
-            }
-
-            if (data) {
-                const { data: publicUrl } = supabase
-                .storage
-                .from('listing-images')
-                .getPublicUrl(data.path);
-                if (publicUrl) {
-                    urls.push(publicUrl.publicUrl);
-                }
-
-            }
-        }
-
-          
-
           const body = {
             title: title.trim(),
             description: description.trim(),
@@ -121,7 +88,7 @@ export default function PostTwo() {
             categoryPath: category,
             attributes: {},
             condition: condition,
-            photoUrls: [],
+            photoUrls: urls,
             expiresAt: null
           }
           try {

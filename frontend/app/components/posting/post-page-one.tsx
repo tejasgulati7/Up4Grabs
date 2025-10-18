@@ -6,6 +6,8 @@ import { ThemedButton } from "../themed-button";
 import { useThemeColor } from "../../hooks/use-theme-color";
 import { useRouter } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
+import { decode } from "base64-arraybuffer";
+import { supabase } from "../../../lib/supabase";
 
 const PostPageOne = () => {
     const colour = useThemeColor({ light: "#000000", dark: "#FFFFFF" }, "text");
@@ -34,10 +36,44 @@ const PostPageOne = () => {
           imageUris.push(img.uri);
           base64s.push(img.base64);
         }
+
+        let publicUrls: string[] = [];
+        for (let i = 0; i < base64s.length; i++) {
+            const base64 = base64s[i];
+            if (typeof base64 === "string") {
+              const buffer = decode(base64);
+
+              const file = `uploads/${Date.now()}_${i}.png`;
+
+              const { data, error } = await supabase
+              .storage
+              .from('listing-images')
+              .upload(file, buffer, {
+                  contentType: 'image/png'
+              })
+  
+              if (error) {
+                  console.error("Image upload error to supabase", error.message, error);
+              }
+  
+              if (data) {
+                  const { data: publicUrl } = supabase
+                  .storage
+                  .from('listing-images')
+                  .getPublicUrl(data.path);
+                  if (publicUrl) {
+                      publicUrls.push(publicUrl.publicUrl);
+                  }
+  
+              }
+            }
+            
+
+        }
         
         router.push({
           pathname: "/post/post-screen-two",
-          params: { images: JSON.stringify(imageUris), base64: JSON.stringify(base64s)},
+          params: { images: JSON.stringify(imageUris), urls: JSON.stringify(publicUrls)},
         });
       }
     }
