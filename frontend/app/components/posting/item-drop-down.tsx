@@ -49,7 +49,13 @@ export default function Dropdown({
 
   useEffect(() => {
     getCategories()
-      .then((data) => setCategories(data))
+      .then((data) => {
+        setCategories(data);
+        // Auto-select first category if no value is set
+        if (data.length > 0 && !value && onChange) {
+          onChange(data[0].category_path);
+        }
+      })
       .catch(console.error);
   }, []);
 

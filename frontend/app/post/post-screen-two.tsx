@@ -2,7 +2,7 @@ import { ThemedView } from "../components/themed-view";
 import Header from "../components/header";
 import { ScrollView } from "react-native";
 import ItemDetailsRow from "../components/posting/item-details-row";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import UploadPhotoRow from "../components/posting/upload-photo-row";
 import Dropdown from "../components/posting/item-drop-down";
 import { useRouter } from "expo-router";
@@ -11,7 +11,6 @@ import ThemedText from "../components/themed-text";
 import { useLocalSearchParams } from "expo-router";
 import { decode } from "base64-arraybuffer";
 import { supabase } from "../../lib/supabase";
-import * as Location from "expo-location";
 import { useAuth } from "@/lib/auth-context";
 
 export default function PostTwo() {
@@ -20,10 +19,8 @@ export default function PostTwo() {
     const [category, setCategory] = useState('');
     const [condition, setCondition] = useState('');
     const [pickup, setPickup] = useState('');
-    const [userLocation, setUserLocation] = useState<{
-        latitude: number;
-        longitude: number;
-    } | null>(null);
+    const [postalCode, setPostalCode] = useState('');
+    const [postalCodeError, setPostalCodeError] = useState<string | null>(null);
     const router = useRouter();
     const { auth } = useAuth();
 
@@ -38,29 +35,49 @@ export default function PostTwo() {
         base64s = JSON.parse(params.base64);
     }
 
-    useEffect(() => {
-        const getLocation = async () => {
-          try {
-            const { status } = await Location.requestForegroundPermissionsAsync();
-            if (status !== "granted") {
-              console.log("Location permission denied");
-              return;
-            }
-    
-            const location = await Location.getCurrentPositionAsync({});
-            setUserLocation({
-              latitude: location.coords.latitude,
-              longitude: location.coords.longitude,
-            });
-          } catch (error) {
-            console.error("Error getting location:", error);
-          }
-        };
-    
-        getLocation();
-      }, []);
+    // Location is now obtained from postal code via geocoder API when posting
 
     const createPosting = async () => {
+        // Clear any previous postal code error
+        setPostalCodeError(null);
+
+        // Get location from postal code using geocoder API
+        let lat: number | null = null;
+        let lng: number | null = null;
+
+        if (postalCode.trim()) {
+          try {
+            const geoRes = await fetch(
+              `https://geocoder.ca/?locate=${encodeURIComponent(postalCode)}&json=1`
+            );
+            const geoJson = await geoRes.json();
+
+            // Check if geocoder returned an error
+            if (geoJson?.error) {
+              setPostalCodeError("Postal code is invalid");
+              return;
+            }
+
+            const latStr = geoJson?.latt;
+            const lngStr = geoJson?.longt;
+            const parsedLat = typeof latStr === "string" ? parseFloat(latStr) : NaN;
+            const parsedLng = typeof lngStr === "string" ? parseFloat(lngStr) : NaN;
+
+            if (Number.isFinite(parsedLat) && Number.isFinite(parsedLng)) {
+              lat = parsedLat;
+              lng = parsedLng;
+            } else {
+              console.error("Could not resolve postal code to coordinates");
+              setPostalCodeError("Postal code is invalid");
+              return;
+            }
+          } catch (error) {
+            console.error("Error fetching geocoder data:", error);
+            setPostalCodeError("Failed to verify postal code. Please try again.");
+            return;
+          }
+        }
+
         let urls: string[] = [];
         for (let i = 0; i < base64s.length; i++) {
             const base64 = base64s[i];
@@ -97,9 +114,9 @@ export default function PostTwo() {
             title: title.trim(),
             description: description.trim(),
             status: "available",
-            publicCenter: userLocation ? {
-                lat: userLocation.latitude,
-                lng: userLocation.longitude
+            publicCenter: (lat !== null && lng !== null) ? {
+                lat: lat,
+                lng: lng
             } : null,
             categoryPath: category,
             attributes: {},
@@ -150,13 +167,13 @@ export default function PostTwo() {
 
         />
 
-        <ThemedView style={{ flex: 1 }}>
+        <ThemedView>
           <UploadPhotoRow 
           images={images}/>
         </ThemedView>
 
         <ThemedView
-          style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: 12}}
+          style={{ alignItems: "center", gap: 12}}
         >
           <ItemDetailsRow
             label="Title"
@@ -195,7 +212,19 @@ export default function PostTwo() {
             multiline={true}
             onChangeText={setPickup}
           />
+          <ItemDetailsRow
+            label="Postal Code"
+            placeholder="e.g. M5V 3L9"
+            value={postalCode}
+            onChangeText={setPostalCode}
+          />
         </ThemedView>
+
+        {postalCodeError && (
+          <ThemedText style={{ fontSize: 14, color: "#B00020", textAlign: "center", marginTop: 10 }}>
+            {postalCodeError}
+          </ThemedText>
+        )}
 
         <ThemedButton
             title="Post Item"
