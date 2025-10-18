@@ -21,10 +21,19 @@ export default function Login() {
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [loading, setLoading] = React.useState(false);
+  const [formError, setFormError] = React.useState<string | null>(null);
 
   async function handleLogin() {
     setLoading(true);
     try {
+      setFormError(null);
+      
+      if (!email || !password) {
+        setFormError("Please enter both email and password.");
+        setLoading(false);
+        return;
+      }
+
       const { data, error } = await supabase.auth.signInWithPassword({
         email,
         password,
@@ -32,6 +41,24 @@ export default function Login() {
 
       if (error) {
         console.error("Login error:", error);
+        
+        // Handle specific error types with user-friendly messages
+        let errorMessage = "Something went wrong while logging in. Please try again.";
+        
+        if (error.message.includes("Invalid login credentials")) {
+          errorMessage = "Invalid email or password. Please check your credentials and try again.";
+        } else if (error.message.includes("Email not confirmed")) {
+          errorMessage = "Please check your email and confirm your account before logging in.";
+        } else if (error.message.includes("Too many requests")) {
+          errorMessage = "Too many login attempts. Please wait a moment before trying again.";
+        } else if (error.message.includes("Invalid email")) {
+          errorMessage = "Please enter a valid email address.";
+        } else if (error.message) {
+          // Use the error message from Supabase if it's user-friendly
+          errorMessage = error.message;
+        }
+        
+        setFormError(errorMessage);
         setLoading(false);
         return;
       }
@@ -53,6 +80,7 @@ export default function Login() {
       router.push("/" as any);
     } catch (e) {
       console.error("Unexpected login error:", e);
+      setFormError("Something went wrong while logging in. Please try again.");
       setLoading(false);
     }
   }
@@ -112,9 +140,13 @@ export default function Login() {
             </View>
           </View>
           <View style={styles.footer}>
+            {formError ? (
+              <ThemedText style={styles.error}>{formError}</ThemedText>
+            ) : null}
             <ThemedButton
               title="Log In"
               loading={loading}
+              disabled={loading || !email || !password}
               onPress={handleLogin}
               style={styles.loginButton}
             />
@@ -202,5 +234,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
+  },
+  error: {
+    color: "#B00020",
+    marginBottom: 12,
+    textAlign: "center",
   },
 });
