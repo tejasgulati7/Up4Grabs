@@ -5,7 +5,14 @@ import { getUserCoords, getListingsWithDistance } from './handlers/getNearbyList
 import { getRecentListings } from './handlers/getRecentListings.ts';
 import { authenticateUser } from '../utils/auth.ts';
 import { JSON_HEADERS } from '../utils/constants.ts';
-Deno.serve(async (req)=>{
+Deno.serve(async (req) => {
+    if (req.method === 'OPTIONS') {
+        return new Response(null, {
+            status: 204,
+            headers: JSON_HEADERS
+        });
+    }
+
     try {
         const url = new URL(req.url);
         const path = url.pathname.split('/').filter(Boolean);
@@ -42,7 +49,7 @@ Deno.serve(async (req)=>{
                     headers: JSON_HEADERS
                 });
             }
-            const nearby = (await getListingsWithDistance(userCoords, radiusKm)).sort((a, b)=>a.distance - b.distance);
+            const nearby = (await getListingsWithDistance(userCoords, radiusKm)).sort((a, b) => a.distance - b.distance);
             return new Response(JSON.stringify(nearby), {
                 status: 200,
                 headers: JSON_HEADERS

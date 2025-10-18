@@ -3,6 +3,13 @@ import { authenticateUser } from '../utils/auth.ts';
 import { JSON_HEADERS } from '../utils/constants.ts';
 
 Deno.serve(async (req) => {
+    if (req.method === 'OPTIONS') {
+        return new Response(null, {
+            status: 204,
+            headers: JSON_HEADERS
+        });
+    }
+
     try {
         const url = new URL(req.url);
         const pathname = url.pathname;
@@ -30,6 +37,3 @@ Deno.serve(async (req) => {
         });
     }
 });
-
-
-
