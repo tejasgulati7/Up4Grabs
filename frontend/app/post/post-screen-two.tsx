@@ -2,13 +2,16 @@ import { ThemedView } from "../components/themed-view";
 import Header from "../components/header";
 import { ScrollView } from "react-native";
 import ItemDetailsRow from "../components/posting/item-details-row";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import UploadPhotoRow from "../components/posting/upload-photo-row";
+import Dropdown from "../components/posting/item-drop-down";
 import { useRouter } from "expo-router";
 import ThemedButton from "../components/themed-button";
 import ThemedText from "../components/themed-text";
 import { useLocalSearchParams } from "expo-router";
 import { decode } from "base64-arraybuffer";
+import { supabase } from "../../lib/supabase";
+import * as Location from "expo-location";
 
 export default function PostTwo() {
     const [title, setTitle] = useState('');
@@ -16,7 +19,10 @@ export default function PostTwo() {
     const [category, setCategory] = useState('');
     const [condition, setCondition] = useState('');
     const [pickup, setPickup] = useState('');
-    const [location, setLocation] = useState('');
+    const [userLocation, setUserLocation] = useState<{
+        latitude: number;
+        longitude: number;
+    } | null>(null);
     const router = useRouter();
 
     const params = useLocalSearchParams();
@@ -30,13 +36,72 @@ export default function PostTwo() {
         base64s = JSON.parse(params.base64);
     }
 
+    useEffect(() => {
+        const getLocation = async () => {
+          try {
+            const { status } = await Location.requestForegroundPermissionsAsync();
+            if (status !== "granted") {
+              console.log("Location permission denied");
+              return;
+            }
+    
+            const location = await Location.getCurrentPositionAsync({});
+            setUserLocation({
+              latitude: location.coords.latitude,
+              longitude: location.coords.longitude,
+            });
+          } catch (error) {
+            console.error("Error getting location:", error);
+          }
+        };
+    
+        getLocation();
+      }, []);
+
     const createPosting = async () => {
-        const { data, error } = await supabase
-        .storage
-        .from('avatars')
-        .upload('public/avatar1.png', decode('base64FileData'), {
-            contentType: 'image/png'
-        })
+        let urls: string[] = [];
+        for (let i = 0; i < base64s.length; i++) {
+            const base64 = base64s[i];
+            const buffer = decode(base64);
+
+            const file = `uploads/${Date.now()}_${i}.png`;
+
+            const { data, error } = await supabase
+            .storage
+            .from('listing-images')
+            .upload(file, buffer, {
+                contentType: 'image/png'
+            })
+
+            if (error) {
+                console.log("Image upload error to supabase");
+            }
+
+            if (data) {
+                const { data: publicUrl } = supabase
+                .storage
+                .from('listing-images')
+                .getPublicUrl(data.path);
+                if (publicUrl) {
+                    urls.push(publicUrl.publicUrl);
+                }
+
+            }
+        }
+
+          router.push("/post/post-screen-three")
+
+        //   const body = {
+        //     title: title.trim(),
+        //     description: description.trim(),
+        //     status: "available",
+        //     publicCenter: userLocation ? {
+        //         lat: userLocation.latitude,
+        //         lng: userLocation.longitude
+        //     } : null,
+        //     categoryPath: category,
+        //   }
+
     }
 
   return (
@@ -70,11 +135,16 @@ export default function PostTwo() {
             value={title}
             onChangeText={setTitle}
           />
-          <ItemDetailsRow
+          {/* <ItemDetailsRow
             label="Category"
             placeholder="e.g. Furniture"
             value={category}
             onChangeText={setCategory}
+          /> */}
+          <Dropdown
+            label="Category"
+            value={category}
+            onChange={setCategory}
           />
           <ItemDetailsRow
             label="Condition"
@@ -96,18 +166,12 @@ export default function PostTwo() {
             multiline={true}
             onChangeText={setPickup}
           />
-        <ItemDetailsRow
-            label="Pickup Location"
-            placeholder="e.g. Toronto, ON"
-            value={location}
-            onChangeText={setLocation}
-          />
         </ThemedView>
 
         <ThemedButton
             title="Post Item"
             buttonType="primary"
-            onPress={() => router.push("/post/post-screen-three")}
+            onPress={() => createPosting()}
           />
 
         <ThemedText style={{ fontSize: 14, color: "#6b6b6b", textAlign: "center"}} type="default">By posting, you agree to our community guidelines</ThemedText>
