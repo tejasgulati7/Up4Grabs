@@ -8,14 +8,82 @@ Many functional household items are prematurely discarded into landfills because
 
 To see more, view our mockup [here](https://taper-double-24789762.figma.site/).
 ​
+## Key Use Cases
+Our implementation focuses on enabling smooth item exchange within local communities, from posting to claiming and discovering items nearby. Below is a breakdown of the core use cases we've implemented and their supported functionality.
 
-## Key Features
+You can view the complete list of user stories and their implementation status in our [GitHub Projects board](https://github.com/orgs/csc301-2025-f/projects/4/views/1).
 
-- Effortless Posting: Users can post items by simply snapping a photo. The app utilizes AI to automatically populate the item's category, condition, and a basic description, which the user can quickly confirm. Items are posted for curbside pickup.
-- Customizable Discovery: Buyers can establish a watchlist for specific item types (e.g., furniture, electronics, books) and define a geographical pickup radius around their location to find available items.
-- Real-time Notifications: Buyers receive instant notifications when new items matching their watchlist or within their pickup radius become available.
-- Item Management: Buyers can mark an item as "taken" once it has been picked up, updating its status for other users.
-- AI-Powered Item Information: The app includes a feature where buyers can interact with an AI chat assistant to gather more details about a posted item and its features, leveraging integrations with APIs like Google Lens and Google Shopping.
+1. [Post an Item to Give Away](https://github.com/csc301-2025-f/project-6-Up4Grabs/issues/2#issue-3460930020)
+
+   User Story: As an owner, I want to quickly post an item I’m giving away by snapping a photo and adding details in order to make it available for others to claim.
+
+   Description:
+   Owners can create a new listing by uploading (or eventually snapping) a photo of the item, entering details like title, category, condition, pickup instructions, and location. Once posted, the item appears in the public feed within one minute for others to claim.
+
+   Key Features:
+   - Upload photo (or eventually take one directly from camera)
+   - Input required details (title, category, condition, pickup info, location)
+   - Confirmation message after posting
+   - Listing auto-appears in community feed
+
+2. [Browse Nearby and Recent Listings](https://github.com/csc301-2025-f/project-6-Up4Grabs/issues/7#issue-3460984622)
+
+   User Story: As a claimer, I want to see a list of items recently posted near me in order to easily find what’s available in my neighborhood.
+
+   Description:
+   Claimers can explore listings around their location using Near Me and Recently Posted feeds. Each item card shows a photo, title, distance, and time since posted.
+
+   Key Features:
+   - Real-time “Nearby” and “Recent” sections
+   - Auto-updates when new listings are posted nearby
+   - Listing cards with distance and timestamp
+
+3. [Search and Filter Listings](https://github.com/csc301-2025-f/project-6-Up4Grabs/issues/6#issue-3460931435)
+
+   User Story: As a claimer, I want to filter and search items in the feed in order to quickly find what I’m looking for.
+
+   Description:
+   Users can quickly locate desired items by searching with keywords or applying filters such as category, condition, and distance. Results update instantly for a seamless browsing experience.
+
+   Key Features:
+   - Keyword-based search bar
+   - Shopify’s taxonomy used for item categorization
+   - Dynamic filters for category, condition, and distance
+   - Results refresh within 2 seconds
+
+4. [Add Items to Watchlist and Get Notifications](https://github.com/csc301-2025-f/project-6-Up4Grabs/issues/5#issue-3460931148)
+
+   User Story: As a claimer, I want to add certain items (e.g., “desk,” “microwave”) to a watchlist in order to be notified when they are posted nearby.
+
+   Description:
+   Claimers can add keywords (e.g., “desk,” “microwave”) to their watchlist and get notified when an item matching that keyword is posted nearby. Users can toggle notifications on or off per keyword.
+
+   Key Features:
+   - Customizable keyword-based watchlist
+   - Push notifications for matching nearby posts (within 5 km)
+   - Toggle notifications on/off for specific keywords
+
+5. [Claim an Item](https://github.com/csc301-2025-f/project-6-Up4Grabs/issues/4#issue-3460930875)
+
+   User Story: As a claimer, I want to claim an available item in order to arrange pickup with the owner.
+
+   Description:
+   When a user finds an item they’re interested in, they can claim it directly through the listing. The item is then marked as claimed, and the owner can accept or the claimer can cancel. After an accepted claim both parties can coordinate pickup.
+
+   Key Features:
+   - “Claim” button on item listing
+   - Listing marked as unavailable after claim
+   - Notifications sent to both parties (coming soon)
+
+6. [Authentication (Login/Signup)](https://github.com/csc301-2025-f/project-6-Up4Grabs/issues/87)
+
+   Description:
+   All users can create an account and sign in securely to access posting, claiming, and personalized notifications.
+
+   Key Features:
+   - Secure login and signup flow
+   - User session persistence
+   - Access to personalized features like watchlist and item posting
 
 ## Instructions
 
