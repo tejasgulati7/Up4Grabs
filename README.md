@@ -49,6 +49,11 @@ You can view the complete list of user stories and their implementation status i
    - Auto-updates when new listings are posted nearby
    - Listing cards with distance and timestamp
 
+<p align="center">
+  <img src="frontend\assets\screenshots\home1.png" alt="Home1" width="25%"/>
+  <img src="frontend\assets\screenshots\home2.png" alt="Home2" width="25%"/>
+</p>
+
 3. [Search and Filter Listings](https://github.com/csc301-2025-f/project-6-Up4Grabs/issues/6#issue-3460931435)
 
    User Story: As a claimer, I want to filter and search items in the feed in order to quickly find what I’m looking for.
@@ -87,6 +92,8 @@ You can view the complete list of user stories and their implementation status i
    - Notifications sent to both parties (coming soon)
 
 6. [Authentication (Login/Signup)](https://github.com/csc301-2025-f/project-6-Up4Grabs/issues/87)
+
+   User Story: As a user, I want to create an account and securely log in so that I can post, claim, and manage items personalized to my profile.
 
    Description:
    All users can create an account and sign in securely to access posting, claiming, and personalized notifications.
