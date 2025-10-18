@@ -22,11 +22,35 @@ export default function Signup() {
   const [password, setPassword] = useState("");
   const [city, setCity] = useState("");
   const [displayName, setDisplayName] = useState("");
+  const [postalCode, setPostalCode] = useState("");
   const [loading, setLoading] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   async function handleSignup() {
     setLoading(true);
     try {
+      setFormError(null);
+      if (!email || !password || !city || !displayName || !postalCode) {
+        setFormError("Please fill out all fields.");
+        setLoading(false);
+        return;
+      }
+
+      const geoRes = await fetch(
+        `https://geocoder.ca/?locate=${encodeURIComponent(postalCode)}&json=1`
+      );
+      const geoJson = await geoRes.json();
+      const latStr = geoJson?.latt;
+      const lngStr = geoJson?.longt;
+      const lat = typeof latStr === "string" ? parseFloat(latStr) : NaN;
+      const lng = typeof lngStr === "string" ? parseFloat(lngStr) : NaN;
+
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+        setFormError("Could not resolve that postal code. Try a different one.");
+        setLoading(false);
+        return;
+      }
+
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
@@ -34,6 +58,7 @@ export default function Signup() {
           data: {
             displayName,
             city,
+            publicCenter: { lat, lng },
           },
         },
       } as any);
@@ -61,6 +86,7 @@ export default function Signup() {
       router.push("/" as any);
     } catch (e) {
       console.error("Unexpected signup error:", e);
+      setFormError("Something went wrong while signing up. Please try again.");
       setLoading(false);
     }
   }
@@ -116,6 +142,21 @@ export default function Signup() {
               />
             </View>
 
+            <ThemedText type="defaultSemiBold">Postal code</ThemedText>
+            <View style={styles.inputRow}>
+              <ThemedText style={styles.inputIcon}>🏷️</ThemedText>
+              <TextInput
+                value={postalCode}
+                onChangeText={setPostalCode}
+                placeholder="e.g., M5V 3L9"
+                autoCapitalize="characters"
+                style={styles.input}
+                placeholderTextColor="#9aa2a6"
+                accessible
+                accessibilityLabel="Postal code"
+              />
+            </View>
+
             <ThemedText type="defaultSemiBold">Email</ThemedText>
             <View style={styles.inputRow}>
               <ThemedText style={styles.inputIcon}>✉️</ThemedText>
@@ -149,9 +190,20 @@ export default function Signup() {
           </View>
 
           <View style={styles.footer}>
+            {formError ? (
+              <ThemedText style={styles.error}>{formError}</ThemedText>
+            ) : null}
             <ThemedButton
               title="Create account"
               loading={loading}
+              disabled={
+                loading ||
+                !email ||
+                !password ||
+                !city ||
+                !displayName ||
+                !postalCode
+              }
               onPress={handleSignup}
               style={styles.loginButton}
             />
@@ -234,5 +286,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
+  },
+  error: {
+    color: "#B00020",
+    marginBottom: 12,
+    textAlign: "center",
   },
 });
