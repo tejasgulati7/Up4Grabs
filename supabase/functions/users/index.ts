@@ -9,7 +9,10 @@ import { handleUserById } from './handlers/user-by-id.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
-    return new Response(null, { status: 204 });
+    return new Response(null, {
+      status: 204,
+      headers: JSON_HEADERS
+    });
   }
 
   try {

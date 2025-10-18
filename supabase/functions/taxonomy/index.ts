@@ -4,22 +4,29 @@ import { authenticateUser } from '../utils/auth.ts';
 import { JSON_HEADERS } from '../utils/constants.ts';
 
 Deno.serve(async (req) => {
+	if (req.method === 'OPTIONS') {
+		return new Response(null, {
+			status: 204,
+			headers: JSON_HEADERS
+		});
+	}
+
 	try {
 		const url = new URL(req.url);
 		const pathname = url.pathname;
 
 		const authResult = await authenticateUser(req);
-		
+
 		if (authResult instanceof Response) {
 			return authResult;
 		}
-		
+
 		const { userId } = authResult;
 
 		if (pathname === '/taxonomy/categories') {
 			return await handleCategories(req, userId);
 		}
-		
+
 		if (pathname === '/taxonomy/attributes') {
 			return await handleAttributes(req, userId);
 		}
