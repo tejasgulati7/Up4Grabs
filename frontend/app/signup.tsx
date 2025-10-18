@@ -30,14 +30,12 @@ export default function Signup() {
     setLoading(true);
     try {
       setFormError(null);
-      // Ensure all fields are provided before proceeding
       if (!email || !password || !city || !displayName || !postalCode) {
         setFormError("Please fill out all fields.");
         setLoading(false);
         return;
       }
 
-      // Geocode postal code to get latt/longt
       const geoRes = await fetch(
         `https://geocoder.ca/?locate=${encodeURIComponent(postalCode)}&json=1`
       );

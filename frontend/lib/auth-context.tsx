@@ -38,7 +38,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
           error,
         } = await supabase.auth.getSession();
         if (error) {
-          // Do not throw; simply ensure cleared state
           if (!isMounted) return;
           setAuthState({ accessToken: null, refreshToken: null });
           return;
