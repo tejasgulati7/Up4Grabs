@@ -94,7 +94,7 @@ export function ThemedButton({
     if (title && icon && buttonType === "primary") {
       const fullText = (
         <ThemedView style= {[styles.primaryButton, {flexDirection: "row", alignItems: "center"}]}>
-          <ThemedText style={{ marginRight: 5}}>{icon}</ThemedText>
+          <ThemedText style={[{ marginRight: 5}, styles.buttonText]}>{icon}</ThemedText>
           <ThemedText>{title}</ThemedText>
         </ThemedView>
       )
@@ -104,7 +104,7 @@ export function ThemedButton({
     if (title && icon && buttonType === "clear") {
       const fullText = (
         <ThemedView style= {[{flexDirection: "row", alignItems: "center", backgroundColor: "transparent"}]}>
-          <ThemedText style={{ marginRight: 5}}>{icon}</ThemedText>
+          <ThemedText style={[{ marginRight: 5}, styles.buttonText]}>{icon}</ThemedText>
           <ThemedText>{title}</ThemedText>
         </ThemedView>
       )

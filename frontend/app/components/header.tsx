@@ -11,6 +11,7 @@ export type HeaderProps = {
   icon?: string;
   onIconPress?: () => void;
   style?: ViewStyle;
+  post?: boolean;
 };
 
 export default function Header({
@@ -19,11 +20,42 @@ export default function Header({
   icon,
   onIconPress,
   style,
+  post,
 }: HeaderProps) {
   const borderColor = useThemeColor(
     { light: "#e6e6e6", dark: "#1f2a33" },
     "card"
   );
+
+  // Post Header
+  if (post) {
+    return (
+      <View
+        style={[
+          styles.postRoot,
+          {
+            // border line rendered separately to ensure it spans the full screen
+          },
+          style,
+        ]}
+      >
+        <View
+          style={[styles.fullWidthDivider, { backgroundColor: borderColor }]}
+        />
+
+        <ThemedButton
+          buttonType="circular"
+          icon={icon}
+          onPress={onIconPress}
+          style={styles.backButton}
+        />
+        <ThemedText type="title" style={styles.postTitle}>{title}</ThemedText>
+      </View>
+    );
+  }
+
+
+  // Default Header
   return (
     <View
       style={[
@@ -75,9 +107,25 @@ const styles = StyleSheet.create({
     paddingTop: 28,
     paddingBottom: 10,
   },
+  postRoot: {
+    width: "100%",
+    alignItems: "center",
+    justifyContent: "center",
+    position: "relative",
+    paddingTop: 28,
+    paddingBottom: 10,
+  },
   left: {
     flex: 1,
     flexDirection: "column",
+  },
+  backButton: {
+    position: "absolute",
+    left: 12,
+    top: 15,
+  },
+  postTitle: {
+    textAlign: "center"
   },
   subtitle: {
     marginTop: 6,

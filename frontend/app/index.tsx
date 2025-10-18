@@ -273,7 +273,7 @@ export default function Index() {
         <Header
           title="Up4Grabs"
           icon="+"
-          onIconPress={() => router.push("/post")}
+          onIconPress={() => router.push("/post/post-screen-one")}
         />
         <View style={{ marginTop: 15 }}>
           <SearchBar />

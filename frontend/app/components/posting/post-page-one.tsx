@@ -4,9 +4,44 @@ import { StyleSheet } from "react-native";
 import { Camera, Upload } from "lucide-react-native";
 import { ThemedButton } from "../themed-button";
 import { useThemeColor } from "../../hooks/use-theme-color";
+import { useRouter } from "expo-router";
+import * as ImagePicker from "expo-image-picker";
 
 const PostPageOne = () => {
     const colour = useThemeColor({ light: "#000000", dark: "#FFFFFF" }, "text");
+    const router = useRouter();
+
+    const selectGallery = async () => {
+      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (status !== "granted") {
+        console.log("Gallery permissions denied.");
+        return;
+      }
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsMultipleSelection: true,
+        quality: 1,
+        selectionLimit: 3,
+        base64: true
+      })
+
+      if (!result.canceled && result.assets) {
+        const imageUris = [];
+        const base64s = [];
+
+        for (let i = 0; i < result.assets.length; i++) {
+          const img = result.assets[i];
+          imageUris.push(img.uri);
+          base64s.push(img.base64);
+        }
+        
+        router.push({
+          pathname: "/post/post-screen-two",
+          params: { images: JSON.stringify(imageUris), base64: JSON.stringify(base64s)},
+        });
+      }
+    }
+
     return (
         <ThemedView
         style={styles.container}
@@ -22,7 +57,7 @@ const PostPageOne = () => {
             title="Take Photo"
             buttonType="primary"
             icon={<Camera size={25} color="white" />}
-            onPress={() => console.log("Take photo")} // TBD
+            onPress={() => router.push("/post/post-screen-two")}
           />
 
         </ThemedView>
@@ -31,7 +66,7 @@ const PostPageOne = () => {
             title="Choose from Gallery"
             buttonType="clear"
             icon={<Upload size={25} color={colour}/>}
-            onPress={() => console.log("Upload from Gallery")} // TBD
+            onPress={() => selectGallery()} 
           />
 
         <ThemedText style={styles.lowerText} type="default">✨ AI will automatically enhance your photos and suggest details</ThemedText>
