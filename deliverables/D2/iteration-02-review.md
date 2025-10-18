@@ -77,6 +77,15 @@ Briefly explain how you integrated the previously developed individuals componen
 
  * Keep this very short (1-3 lines).
 
+A3(a)
+- Implementing smaller, more focused pull requests. We will enforce a policy where each PR addresses a single issue or feature. As noted in question 2, our PR’s were spread across multiple parts of the code base and solved multiple issues in one go, making them difficult to review and test. 
+
+- Set up a Github actions workflow that automatically deploys the application to Vercel when the code is merged to main, using Vercel CLI and API tokens instead of Github integration. As mentioned in question 2, we are unable to use auto deployments on Vercel due to the course’s financial constraints. This change will help us view the current state of the website, which features work and identify what is missing much more easily. 
+
+- Implement CI pipeline for code quality checks. We plan on setting up a Github actions workflow to run automated checks on every PR, including unit tests, code formatting validation, type checking and migration validation for database changes. As mentioned in Q2, a lack of testing can inadvertently lead to poor buggy and poor quality code. This change is already in the works. PR #80 already made some progress towards this by adding testing and all that remains is to add github actions for automated CI and flesh out the tests for higher code coverage.
+
+A3(b) 
+We divided our team into frontend(4) and backend(4) groups. The frontend group (Anisha, Conrad, Michelle, Sana) built React native UI components and screens (homepage, posting flow, search, navigation). The backend team (Zain, Gursimar, Jo, Tejas) developed the Supabase database schema, API endpoints.  The work was integrated through Supabase as the central platform. Frontend used Supabase JS client to call the backend API’s, authenticate users. We used git feature branches with PR’s to introduce changes to the code pre-merging.
 
 ## Product - Review
 
