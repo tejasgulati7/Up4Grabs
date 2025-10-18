@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, TextInput, type TextInputProps, View } from 'react-native';
+import { StyleSheet, TextInput, type TextInputProps, View, useColorScheme } from 'react-native';
 import { ThemedText } from '../../components/themed-text';
 import { ThemedView } from '../../components/themed-view';
 
@@ -19,16 +19,24 @@ export default function ItemDetailsRow({
   multiline = false,
   ...rest
 }: Props) {
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === 'dark';
+
   return (
     <ThemedView style={styles.container}>
       <ThemedText type="subtitle">{label}</ThemedText>
 
-      <View style={styles.inputWrapper}>
+      <View style={[styles.inputWrapper, isDark && styles.inputWrapperDark]}>
         <TextInput
           value={value}
           onChangeText={onChangeText}
           placeholder={placeholder}
-          style={[styles.input, multiline ? styles.inputMultiline : undefined]}
+          placeholderTextColor={isDark ? '#9ca3af' : '#6b7280'}
+          style={[
+            styles.input,
+            multiline ? styles.inputMultiline : undefined,
+            isDark && styles.inputDark
+          ]}
           multiline={multiline}
           {...rest}
         />
@@ -48,12 +56,19 @@ const styles = StyleSheet.create({
     borderColor: '#d7dee3',
     overflow: 'hidden',
   },
+  inputWrapperDark: {
+    borderColor: '#374151',
+  },
   input: {
     height: 48,
     paddingHorizontal: 16,
     paddingVertical: 8,
     fontSize: 16,
     backgroundColor: 'transparent',
+    color: '#000000',
+  },
+  inputDark: {
+    color: '#ffffff',
   },
   inputMultiline: {
     height: 120,
