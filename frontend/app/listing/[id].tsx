@@ -10,6 +10,7 @@ import { ThemedButton } from "../components/themed-button";
 import { getDistance, getTimeAgo } from "../utils/location";
 import { useAuth } from "../../lib/auth-context";
 import { SUPABASE_URL } from "../../lib/supabase";
+import { useThemeColor } from "../hooks/use-theme-color";
 
 type Listing = {
   id: string;
@@ -63,6 +64,10 @@ export default function ListingDetail() {
     longitude: number;
   } | null>(null);
   const scrollY = useRef(new Animated.Value(0)).current;
+
+  // Theme colors
+  const backgroundColor = useThemeColor({}, 'background');
+  const borderColor = useThemeColor({ light: '#e6e6e6', dark: '#333' }, 'border');
 
   const isLoading =
     loadingListing || loadingOwner || loadingCategory || checkingClaim;
@@ -371,14 +376,14 @@ export default function ListingDetail() {
         </Pressable>
       </View>
 
-      <Animated.View
+        <Animated.View
         style={{
           position: "absolute",
           top: 0,
           left: 0,
           right: 0,
           height: 100,
-          backgroundColor: "#fff",
+          backgroundColor: backgroundColor,
           opacity: headerOpacity,
           zIndex: 9,
           paddingTop: 50,
@@ -409,7 +414,6 @@ export default function ListingDetail() {
       >
         <ThemedView
           style={{
-            backgroundColor: "#fff",
             borderTopLeftRadius: 20,
             borderTopRightRadius: 20,
             marginTop: 0,
@@ -417,6 +421,8 @@ export default function ListingDetail() {
             paddingHorizontal: 20,
             paddingBottom: 20,
           }}
+          lightColor="#fff"
+          darkColor="#000"
         >
           <ThemedText type="title" style={{ marginBottom: 8 }}>
             {listing.title}
@@ -556,16 +562,15 @@ export default function ListingDetail() {
       </Animated.ScrollView>
 
       {/* Fixed Claim Button */}
-      <View
+      <ThemedView
         style={{
           position: "absolute",
           bottom: 0,
           left: 0,
           right: 0,
           padding: 20,
-          backgroundColor: "#fff",
           borderTopWidth: 1,
-          borderTopColor: "#e6e6e6",
+          borderTopColor: borderColor,
           shadowColor: "#000",
           shadowOffset: { width: 0, height: -2 },
           shadowOpacity: 0.1,
@@ -573,6 +578,8 @@ export default function ListingDetail() {
           elevation: 8,
           zIndex: 100,
         }}
+        lightColor="#fff"
+        darkColor="#000"
       >
         <ThemedButton
           buttonType="primary"
@@ -586,7 +593,7 @@ export default function ListingDetail() {
           onPress={handleClaimProduct}
           disabled={claimingProduct || alreadyClaimed}
         />
-      </View>
+      </ThemedView>
     </ThemedView>
   );
 }
