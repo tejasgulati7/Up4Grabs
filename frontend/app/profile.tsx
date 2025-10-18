@@ -1,4 +1,4 @@
-import React from "react";
+import * as React from "react";
 import { ThemedView } from "./components/themed-view";
 import { ThemedText } from "./components/themed-text";
 import Header from "./components/header";
@@ -27,7 +27,7 @@ function toWKT(center: LatLng | null): string | undefined {
 
 export default function Profile() {
   const router = useRouter();
-  const { auth, setAuth } = useAuth();
+  const { auth, setAuth, clearAuth } = useAuth();
 
   const [initializing, setInitializing] = React.useState(true);
   const [saving, setSaving] = React.useState(false);
@@ -45,6 +45,7 @@ export default function Profile() {
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [loginLoading, setLoginLoading] = React.useState(false);
+  const [logoutLoading, setLogoutLoading] = React.useState(false);
 
   React.useEffect(() => {
     let mounted = true;
@@ -236,6 +237,21 @@ export default function Profile() {
     }
   }
 
+  async function handleLogout() {
+    setError(null);
+    setMessage(null);
+    setLogoutLoading(true);
+    try {
+      await supabase.auth.signOut();
+    } catch {}
+    try {
+      clearAuth();
+    } catch {}
+    setUserId(null);
+    setLogoutLoading(false);
+    setMessage("Logged out");
+  }
+
   if (initializing) {
     return (
       <ThemedView style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
@@ -335,6 +351,13 @@ export default function Profile() {
                 title={saving ? "Saving…" : loadingProfile ? "Loading…" : "Save changes"}
                 loading={saving}
                 onPress={saveProfile}
+                style={{ marginTop: 8 }}
+              />
+
+              <ThemedButton
+                title={logoutLoading ? "Logging out…" : "Log out"}
+                loading={logoutLoading}
+                onPress={handleLogout}
                 style={{ marginTop: 8 }}
               />
             </View>
