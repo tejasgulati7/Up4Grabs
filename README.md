@@ -7,6 +7,17 @@ Up4Grabs is a free mobile application that facilitates the local exchange of unw
 Many functional household items are prematurely discarded into landfills because individuals find it inconvenient to sell or properly dispose of them. This contributes significantly to local waste accumulation and misses opportunities for community support, as valuable items could instead benefit those in need or on limited budgets.
 
 To see more, view our mockup [here](https://taper-double-24789762.figma.site/).
+
+
+## Instructions
+
+1.  Users will access the Vercel deployment on this link (https://project-6-up4-grabs.vercel.app/).
+2.  They will create a general account that allows them access to our platform as both a buyer and a seller.
+3.  To post, simply take a photo through the application or upload one in the post section. Our AI will help add details from the photo, however users can manually add some now as well.
+4.  To create a watchlist, simply add your wanted items in the watchlist section and set your preferred geographical radius.
+5.  To chat with AI regarding a posting select the post and click the chat button.
+6.  When picking up an item, the buyer can select the "taken" option on the posting.
+
 ​
 ## Key Use Cases
 Our implementation focuses on enabling smooth item exchange within local communities, from posting to claiming and discovering items nearby. Below is a breakdown of the core use cases we've implemented and their supported functionality.
@@ -84,15 +95,6 @@ You can view the complete list of user stories and their implementation status i
    - Secure login and signup flow
    - User session persistence
    - Access to personalized features like watchlist and item posting
-
-## Instructions
-
-1.  Users will install the mobile application from the app store.
-2.  They will create a general account that allows them access to our platform as both a buyer and a seller.
-3.  To post, simply take a photo through the application or upload one in the post section. Our AI will help add details from the photo, however users can manually add some now as well.
-4.  To create a watchlist, simply add your wanted items in the watchlist section and set your preferred geographical radius.
-5.  To chat with AI regarding a posting select the post and click the chat button.
-6.  When picking up an item, the buyer can select the "taken" option on the posting.
 
 ## Development requirements
 
