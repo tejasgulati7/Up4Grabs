@@ -93,6 +93,8 @@ You can view the complete list of user stories and their implementation status i
 
 6. [Authentication (Login/Signup)](https://github.com/csc301-2025-f/project-6-Up4Grabs/issues/87)
 
+   User Story: As a user, I want to create an account and securely log in so that I can post, claim, and manage items personalized to my profile.
+
    Description:
    All users can create an account and sign in securely to access posting, claiming, and personalized notifications.
 
