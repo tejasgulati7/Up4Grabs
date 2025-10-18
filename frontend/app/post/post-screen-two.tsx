@@ -12,6 +12,7 @@ import { useLocalSearchParams } from "expo-router";
 import { decode } from "base64-arraybuffer";
 import { supabase } from "../../lib/supabase";
 import * as Location from "expo-location";
+import { useAuth } from "@/lib/auth-context";
 
 export default function PostTwo() {
     const [title, setTitle] = useState('');
@@ -24,6 +25,7 @@ export default function PostTwo() {
         longitude: number;
     } | null>(null);
     const router = useRouter();
+    const { auth } = useAuth();
 
     const params = useLocalSearchParams();
     let images: string[] = [];
@@ -89,18 +91,45 @@ export default function PostTwo() {
             }
         }
 
-          router.push("/post/post-screen-three")
+          
 
-        //   const body = {
-        //     title: title.trim(),
-        //     description: description.trim(),
-        //     status: "available",
-        //     publicCenter: userLocation ? {
-        //         lat: userLocation.latitude,
-        //         lng: userLocation.longitude
-        //     } : null,
-        //     categoryPath: category,
-        //   }
+          const body = {
+            title: title.trim(),
+            description: description.trim(),
+            status: "available",
+            publicCenter: userLocation ? {
+                lat: userLocation.latitude,
+                lng: userLocation.longitude
+            } : null,
+            categoryPath: category,
+            attributes: {},
+            condition: condition,
+            photoUrls: [],
+            expiresAt: null
+          }
+          try {
+            const res = await fetch(
+                "https://lkoqfuyydutxtxrxubxd.supabase.co/functions/v1/listings",
+                {
+                    method: "POST",
+                    headers: {
+                    Authorization: `Bearer ${auth.accessToken}`
+                    },
+                    body: JSON.stringify(body),
+                }
+              );
+    
+              if (!res.ok) {
+                const text = await res.text();
+                throw new Error(`Posting item failed: ${res.status} ${text}`);
+              }
+          } catch (error) {
+            console.error('Post item', error);
+            throw error;
+          }
+          
+
+          router.push("/post/post-screen-three")
 
     }
 
