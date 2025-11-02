@@ -3,6 +3,7 @@ import { getAllListings } from './handlers/getAllListings.ts';
 import { getListing } from './handlers/getListing.ts';
 import { getUserCoords, getListingsWithDistance } from './handlers/getNearbyListings.ts';
 import { getRecentListings } from './handlers/getRecentListings.ts';
+import { updateListing } from './handlers/updateListing.ts';
 import { authenticateUser } from '../utils/auth.ts';
 import { JSON_HEADERS } from '../utils/constants.ts';
 Deno.serve(async (req) => {
@@ -28,6 +29,18 @@ Deno.serve(async (req) => {
                 headers: JSON_HEADERS
             });
         }
+        if (method === 'PATCH' && path[0] === 'listings' && path.length === 2) {
+            const authResult = await authenticateUser(req);
+            if (authResult instanceof Response) return authResult;
+            const { userId } = authResult;
+            const listingId = path[1];
+            const body = await req.json();
+            const updated = await updateListing(listingId, userId, body);
+            return new Response(JSON.stringify(updated), {
+                status: 200,
+                headers: JSON_HEADERS
+            });
+            }
         if (method === 'GET' && path[0] === 'listings' && path.length === 1) {
             const data = await getAllListings();
             return new Response(JSON.stringify(data), {
