@@ -21,8 +21,7 @@ Listing details:
 ${JSON.stringify({
               title: listing.title,
               description: listing.description,
-              price: listing.price,
-              category: listing.category
+              category: listing.categoryPath
             }, null, 2)}
 
 User message:
