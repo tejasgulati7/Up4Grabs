@@ -33,7 +33,8 @@ async function createTestListing(): Promise<TestListing> {
             status: 'available',
             ownerId: ownerId,
             photoUrls: [],
-            created_at: new Date().toISOString()
+            attributes: {},
+            categoryPath: 'test.category'
         })
         .select('id')
         .single();
@@ -67,10 +68,14 @@ async function createTestClaim(listingId: string, claimerToken: string): Promise
  * Updates listing status directly in the database
  */
 async function updateListingStatus(listingId: string, status: string): Promise<void> {
-    await client
+    const { error } = await client
         .from('Listing')
         .update({ status })
         .eq('id', listingId);
+
+    if (error) {
+        throw new Error(`Failed to update listing status: ${error.message}`);
+    }
 }
 
 /**
@@ -198,6 +203,7 @@ Deno.test("claims: POST duplicate pending claim -> 409", async () => {
         body: JSON.stringify({ listingId: listing.id })
     });
     assertEquals(res1.status, 201);
+    await res1.json(); // Consume response body
 
     // Try to create duplicate
     const res2 = await fetch(base, {
@@ -263,6 +269,7 @@ Deno.test("claims: POST multiple users can claim same listing", async () => {
         body: JSON.stringify({ listingId: listing.id })
     });
     assertEquals(res1.status, 201);
+    await res1.json(); // Consume response body
 
     // User 2 can also claim
     const res2 = await fetch(base, {
@@ -271,6 +278,7 @@ Deno.test("claims: POST multiple users can claim same listing", async () => {
         body: JSON.stringify({ listingId: listing.id })
     });
     assertEquals(res2.status, 201);
+    await res2.json(); // Consume response body
 });
 
 // ============================================================================
@@ -496,11 +504,12 @@ Deno.test("claims/:id: PATCH accept when another claim already accepted -> 409",
     const claim2Id = await createTestClaim(listing.id, claimer2.token);
 
     // Accept first claim
-    await fetch(`${base}/${claim1Id}`, {
+    const acceptRes = await fetch(`${base}/${claim1Id}`, {
         method: "PATCH",
         headers: { ...authHeader(listing.ownerToken), "Content-Type": "application/json" },
         body: JSON.stringify({ status: "accepted" })
     });
+    await acceptRes.json(); // Consume response body
 
     // Try to accept second claim
     const res = await fetch(`${base}/${claim2Id}`, {
@@ -556,11 +565,12 @@ Deno.test("claims/:id: PATCH cancel non-pending claim -> 409", async () => {
     const claimId = await createTestClaim(listing.id, claimerToken);
 
     // First accept the claim
-    await fetch(`${base}/${claimId}`, {
+    const acceptRes2 = await fetch(`${base}/${claimId}`, {
         method: "PATCH",
         headers: { ...authHeader(listing.ownerToken), "Content-Type": "application/json" },
         body: JSON.stringify({ status: "accepted" })
     });
+    await acceptRes2.json(); // Consume response body
 
     // Try to cancel accepted claim
     const res = await fetch(`${base}/${claimId}`, {
@@ -581,11 +591,12 @@ Deno.test("claims/:id: PATCH complete as owner -> 200", async () => {
     const claimId = await createTestClaim(listing.id, claimerToken);
 
     // First accept the claim
-    await fetch(`${base}/${claimId}`, {
+    const acceptRes2 = await fetch(`${base}/${claimId}`, {
         method: "PATCH",
         headers: { ...authHeader(listing.ownerToken), "Content-Type": "application/json" },
         body: JSON.stringify({ status: "accepted" })
     });
+    await acceptRes2.json(); // Consume response body
 
     // Then complete it
     const res = await fetch(`${base}/${claimId}`, {
@@ -614,11 +625,12 @@ Deno.test("claims/:id: PATCH complete as claimer -> 200", async () => {
     const claimId = await createTestClaim(listing.id, claimerToken);
 
     // First accept the claim
-    await fetch(`${base}/${claimId}`, {
+    const acceptRes2 = await fetch(`${base}/${claimId}`, {
         method: "PATCH",
         headers: { ...authHeader(listing.ownerToken), "Content-Type": "application/json" },
         body: JSON.stringify({ status: "accepted" })
     });
+    await acceptRes2.json(); // Consume response body
 
     // Claimer completes it
     const res = await fetch(`${base}/${claimId}`, {
@@ -707,11 +719,12 @@ Deno.test("claims/:id: PATCH accept cancels other pending claims", async () => {
     const claim2Id = await createTestClaim(listing.id, claimer2.token);
 
     // Accept first claim
-    await fetch(`${base}/${claim1Id}`, {
+    const acceptRes = await fetch(`${base}/${claim1Id}`, {
         method: "PATCH",
         headers: { ...authHeader(listing.ownerToken), "Content-Type": "application/json" },
         body: JSON.stringify({ status: "accepted" })
     });
+    await acceptRes.json(); // Consume response body
 
     // Check that second claim was auto-cancelled
     const { data } = await client
