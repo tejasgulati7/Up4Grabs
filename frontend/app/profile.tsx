@@ -1,452 +1,515 @@
 import * as React from "react";
+import {
+  ScrollView,
+  StyleSheet,
+  View,
+  Image,
+  TouchableOpacity,
+  useColorScheme,
+  ActivityIndicator,
+} from "react-native";
 import { ThemedView } from "./components/themed-view";
 import { ThemedText } from "./components/themed-text";
 import Header from "./components/header";
-import ThemedButton from "./components/themed-button";
-import {
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  TextInput,
-  View,
-} from "react-native";
+import { useRouter } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
 import { supabase, SUPABASE_URL } from "../lib/supabase";
 import { useAuth } from "../lib/auth-context";
-import * as Location from "expo-location";
-import { useRouter } from "expo-router";
+import { getTimeAgo, getMemberSince } from "./utils/date-utils";
+type UserProfile = {
+  id: string;
+  displayName: string;
+  photoUrl: string | null;
+  ratingAvg: number;
+  ratingCount: number;
+  city: string | null;
+  createdAt: string;
+};
 
-type LatLng = { lat: number; lng: number };
+type UserStats = {
+  totalListed: number;
+  totalClaimed: number;
+};
 
-function toWKT(center: LatLng | null): string | undefined {
-  if (!center) return undefined;
-  const { lat, lng } = center;
-  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return undefined;
-  return `SRID=4326;POINT(${lng} ${lat})`;
-}
+type Listing = {
+  id: string;
+  title: string;
+  status: string;
+  createdAt: string;
+  photoUrls: string[];
+  views?: number;
+  interested?: number;
+  city?: string;
+  description?: string;
+  condition?: string;
+  ownerId?: string;
+};
 
 export default function Profile() {
   const router = useRouter();
-  const { auth, setAuth, clearAuth } = useAuth();
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === "dark";
+  const { auth } = useAuth();
 
-  const [initializing, setInitializing] = React.useState(true);
-  const [saving, setSaving] = React.useState(false);
-  const [loadingProfile, setLoadingProfile] = React.useState(false);
+  const [profile, setProfile] = React.useState<UserProfile | null>(null);
+  const [stats, setStats] = React.useState<UserStats | null>(null);
+  const [listings, setListings] = React.useState<Listing[]>([]);
+  const [loading, setLoading] = React.useState(true);
   const [userId, setUserId] = React.useState<string | null>(null);
 
-  const [displayName, setDisplayName] = React.useState("");
-  const [city, setCity] = React.useState("");
-  const [postalCode, setPostalCode] = React.useState("");
-  const [pendingCenter, setPendingCenter] = React.useState<LatLng | null>(null);
-
-  const [message, setMessage] = React.useState<string | null>(null);
-  const [error, setError] = React.useState<string | null>(null);
-
-  const [email, setEmail] = React.useState("");
-  const [password, setPassword] = React.useState("");
-  const [loginLoading, setLoginLoading] = React.useState(false);
-  const [logoutLoading, setLogoutLoading] = React.useState(false);
-
+  // Get user ID from auth
   React.useEffect(() => {
     let mounted = true;
-    const init = async () => {
-      try {
+    const getUserId = async () => {
+      try
+      {
         const {
           data: { user },
         } = await supabase.auth.getUser();
         if (!mounted) return;
-        if (user?.id) {
+        if (user?.id)
+        {
           setUserId(user.id);
-        } else {
-          setUserId(null);
         }
-      } catch {
-        if (!mounted) return;
-        setUserId(null);
-      } finally {
-        if (mounted) setInitializing(false);
+      } catch (error)
+      {
+        console.error("Error getting user:", error);
+      } finally
+      {
+        if (mounted) setLoading(false);
       }
     };
-    init();
+    getUserId();
     return () => {
       mounted = false;
     };
   }, []);
 
+  // Fetch user profile, stats, and listings
   React.useEffect(() => {
     if (!userId || !auth.accessToken) return;
+
     let mounted = true;
-    const loadProfile = async () => {
-      setLoadingProfile(true);
-      setError(null);
-      setMessage(null);
-      try {
-        const res = await fetch(
+    const fetchUserData = async () => {
+      try
+      {
+        // Fetch user profile
+        const profileResponse = await fetch(
           `${SUPABASE_URL}/functions/v1/users/${userId}`,
           {
+            method: "GET",
             headers: {
+              "Content-Type": "application/json",
               Authorization: `Bearer ${auth.accessToken}`,
             },
           }
         );
-        if (!mounted) return;
-        if (!res.ok) {
-          const text = await res.text();
-          setError(text || "Failed to load profile");
-          return;
+
+        if (profileResponse.ok && mounted)
+        {
+          const profileData = await profileResponse.json();
+          setProfile(profileData);
         }
-        const data = await res.json();
-        if (!mounted) return;
-        setDisplayName(data?.displayName ?? "");
-        setCity(data?.city ?? "");
-      } catch (e) {
-        if (!mounted) return;
-        setError("Could not load profile. Please try again.");
-      } finally {
-        if (mounted) setLoadingProfile(false);
+
+        // Fetch user stats
+        const statsResponse = await fetch(
+          `${SUPABASE_URL}/functions/v1/users/${userId}/stats`,
+          {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${auth.accessToken}`,
+            },
+          }
+        );
+
+        if (statsResponse.ok && mounted)
+        {
+          const statsData = await statsResponse.json();
+          setStats(statsData);
+        }
+
+        // Fetch user listings
+        const listingsResponse = await fetch(
+          `${SUPABASE_URL}/functions/v1/listings?ownerId=${userId}`,
+          {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${auth.accessToken}`,
+            },
+          }
+        );
+
+        if (listingsResponse.ok && mounted)
+        {
+          const listingsData = await listingsResponse.json();
+          if (Array.isArray(listingsData))
+          {
+            setListings(listingsData.slice(0, 10)); // Show only first 10
+          }
+        }
+      } catch (error)
+      {
+        console.error("Error fetching user data:", error);
       }
     };
-    loadProfile();
+
+    fetchUserData();
     return () => {
       mounted = false;
     };
   }, [userId, auth.accessToken]);
 
-  async function handleLogin() {
-    setLoginLoading(true);
-    setError(null);
-    setMessage(null);
-    try {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      } as any);
-      if (error) {
-        setError(error.message || "Login failed");
-        setLoginLoading(false);
-        return;
-      }
-      try {
-        const session = (data as any)?.session;
-        if (session) {
-          setAuth({
-            accessToken: session.access_token ?? null,
-            refreshToken: session.refresh_token ?? null,
-          });
-        }
-      } catch {}
-      setLoginLoading(false);
-      const { data: userData } = await supabase.auth.getUser();
-      setUserId(userData.user?.id ?? null);
-      setMessage("Logged in successfully");
-    } catch (e) {
-      setError("Unexpected error during login");
-      setLoginLoading(false);
-    }
-  }
-
-  async function geocodePostalCode() {
-    setError(null);
-    setMessage(null);
-    try {
-      if (!postalCode.trim()) {
-        setError("Enter a postal code first");
-        return;
-      }
-      const geoRes = await fetch(
-        `https://geocoder.ca/?locate=${encodeURIComponent(postalCode)}&json=1`
-      );
-      const geoJson = await geoRes.json();
-      const latStr = geoJson?.latt;
-      const lngStr = geoJson?.longt;
-      const lat = typeof latStr === "string" ? parseFloat(latStr) : NaN;
-      const lng = typeof lngStr === "string" ? parseFloat(lngStr) : NaN;
-      if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
-        setError("Could not resolve that postal code");
-        return;
-      }
-      setPendingCenter({ lat, lng });
-      setMessage("Location set from postal code");
-    } catch (e) {
-      setError("Failed to geocode postal code");
-    }
-  }
-
-  async function useCurrentLocation() {
-    setError(null);
-    setMessage(null);
-    try {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== "granted") {
-        setError("Location permission denied");
-        return;
-      }
-      const loc = await Location.getCurrentPositionAsync({});
-      setPendingCenter({ lat: loc.coords.latitude, lng: loc.coords.longitude });
-      setMessage("Location set from device");
-    } catch (e) {
-      setError("Failed to get current location");
-    }
-  }
-
-  async function saveProfile() {
-    if (!userId || !auth.accessToken) {
-      setError("You must be logged in to save");
-      return;
-    }
-    setSaving(true);
-    setError(null);
-    setMessage(null);
-    try {
-      const update: Record<string, any> = {
-        displayName: displayName?.trim() || undefined,
-        city: city?.trim() || undefined,
-      };
-      const wkt = toWKT(pendingCenter);
-      if (wkt) update.publicCenter = wkt;
-
-      Object.keys(update).forEach((k) => {
-        if (update[k] === undefined) delete update[k];
-      });
-
-      if (Object.keys(update).length === 0) {
-        setMessage("Nothing to update");
-        setSaving(false);
-        return;
-      }
-
-      const res = await fetch(`${SUPABASE_URL}/functions/v1/users/${userId}`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${auth.accessToken}`,
-        },
-        body: JSON.stringify(update),
-      });
-      if (!res.ok) {
-        const text = await res.text();
-        setError(text || "Failed to save profile");
-        setSaving(false);
-        return;
-      }
-      setMessage("Profile saved");
-    } catch (e) {
-      setError("Unexpected error while saving");
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function handleLogout() {
-    setError(null);
-    setMessage(null);
-    setLogoutLoading(true);
-    try {
-      await supabase.auth.signOut();
-    } catch {}
-    try {
-      clearAuth();
-    } catch {}
-    setUserId(null);
-    setLogoutLoading(false);
-    setMessage("Logged out");
-  }
-
-  if (initializing) {
+  if (loading)
+  {
     return (
       <ThemedView style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-        <ThemedText>Loading…</ThemedText>
+        <ActivityIndicator size="large" />
+        <ThemedText style={{ marginTop: 12 }}>Loading profile...</ThemedText>
       </ThemedView>
     );
   }
 
-  const isAuthed = !!userId;
+  if (!userId || !profile)
+  {
+    return (
+      <ThemedView style={{ flex: 1 }}>
+        <Header title="Profile" />
+        <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 20 }}>
+          <ThemedText type="subtitle" style={{ marginBottom: 12, textAlign: "center" }}>
+            Please log in to view your profile
+          </ThemedText>
+          <TouchableOpacity
+            onPress={() => router.push("/login" as any)}
+            style={{
+              backgroundColor: "#007AFF",
+              paddingHorizontal: 24,
+              paddingVertical: 12,
+              borderRadius: 8,
+            }}
+          >
+            <ThemedText style={{ color: "#fff", fontWeight: "600" }}>
+              Log in
+            </ThemedText>
+          </TouchableOpacity>
+        </View>
+      </ThemedView>
+    );
+  }
 
   return (
     <ThemedView style={{ flex: 1 }}>
-      <Header title="Profile" />
-      <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
+      <ScrollView
         style={{ flex: 1 }}
+        contentContainerStyle={{
+          padding: 20,
+          gap: 20,
+        }}
       >
-        <ScrollView
-          style={{ flex: 1 }}
-          contentContainerStyle={{ padding: 20, gap: 16 }}
-        >
-          {isAuthed ? (
-            <View style={{ gap: 12 }}>
-              <ThemedText type="title">Edit profile</ThemedText>
-
-              <ThemedText type="defaultSemiBold">Display name</ThemedText>
-              <View style={styles.inputRow}>
-                <TextInput
-                  value={displayName}
-                  onChangeText={setDisplayName}
-                  placeholder="How should we call you?"
-                  style={styles.input}
-                  placeholderTextColor="#9aa2a6"
-                  accessible
-                  accessibilityLabel="Display name"
-                />
+        <Header title="Profile" />
+        <View style={[styles.profileHeader, isDark && styles.profileHeaderDark]}>
+          {/* Profile Image */}
+          <View style={styles.imageContainer}>
+            {profile.photoUrl ? (
+              <Image source={{ uri: profile.photoUrl }} style={styles.profileImage} />
+            ) : (
+              <View style={[styles.profileImage, styles.placeholderImage]}>
+                <Ionicons name="image-outline" size={48} color="#9ca3af" />
               </View>
+            )}
+          </View>
 
-              <ThemedText type="defaultSemiBold">City</ThemedText>
-              <View style={styles.inputRow}>
-                <TextInput
-                  value={city}
-                  onChangeText={setCity}
-                  placeholder="Your city"
-                  style={styles.input}
-                  placeholderTextColor="#9aa2a6"
-                  accessible
-                  accessibilityLabel="City"
-                />
-              </View>
+          {/* Name */}
+          <ThemedText type="title" style={{ marginTop: 16, marginBottom: 8 }}>
+            {profile.displayName || "User"}
+          </ThemedText>
 
-              <ThemedText type="defaultSemiBold">Public center</ThemedText>
-              <ThemedText style={{ color: "#6b6b6b" }}>
-                Set approximately where you are so we can show nearby listings.
+          {/* Rating */}
+          <View style={styles.ratingContainer}>
+            <Ionicons name="star" size={20} color="#FFA500" />
+            <ThemedText style={{ fontSize: 16, marginLeft: 4 }}>
+              {profile.ratingAvg.toFixed(1)}
+            </ThemedText>
+            <ThemedText style={{ fontSize: 16, color: "#6b7280", marginLeft: 4 }}>
+              · {profile.ratingCount} reviews
+            </ThemedText>
+          </View>
+
+          {/* Location */}
+          {profile.city && (
+            <View style={styles.locationContainer}>
+              <Ionicons name="location-outline" size={16} color="#6b7280" />
+              <ThemedText style={{ fontSize: 14, color: "#6b7280", marginLeft: 4 }}>
+                {profile.city}
               </ThemedText>
-
-              <View style={{ gap: 8 }}>
-                <View style={styles.inputRow}>
-                  <TextInput
-                    value={postalCode}
-                    onChangeText={setPostalCode}
-                    placeholder="Postal code (e.g., M5V 3L9)"
-                    autoCapitalize="characters"
-                    style={styles.input}
-                    placeholderTextColor="#9aa2a6"
-                    accessible
-                    accessibilityLabel="Postal code"
-                  />
-                </View>
-                <View style={{ flexDirection: "row", gap: 8 }}>
-                  <View style={{ flex: 1 }}>
-                    <ThemedButton
-                      title="Use postal code"
-                      onPress={geocodePostalCode}
-                    />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <ThemedButton
-                      title="Use current location"
-                      onPress={useCurrentLocation}
-                    />
-                  </View>
-                </View>
-                {pendingCenter ? (
-                  <ThemedText style={{ color: "#2d6a4f" }}>
-                    Pending location: {pendingCenter.lat.toFixed(4)}, {pendingCenter.lng.toFixed(4)}
-                  </ThemedText>
-                ) : null}
-              </View>
-
-              {error ? <ThemedText style={styles.error}>{error}</ThemedText> : null}
-              {message ? (
-                <ThemedText style={styles.success}>{message}</ThemedText>
-              ) : null}
-
-              <ThemedButton
-                title={saving ? "Saving…" : loadingProfile ? "Loading…" : "Save changes"}
-                loading={saving}
-                onPress={saveProfile}
-                style={{ marginTop: 8 }}
-              />
-
-              <ThemedButton
-                title={logoutLoading ? "Logging out…" : "Log out"}
-                loading={logoutLoading}
-                onPress={handleLogout}
-                style={{ marginTop: 8 }}
-              />
-            </View>
-          ) : (
-            <View style={{ gap: 12 }}>
-              <ThemedText type="title">Log in</ThemedText>
-              <ThemedText>
-                Log in to manage your profile.
-              </ThemedText>
-
-              <ThemedText type="defaultSemiBold">Email</ThemedText>
-              <View style={styles.inputRow}>
-                <TextInput
-                  value={email}
-                  onChangeText={setEmail}
-                  placeholder="you@example.com"
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  style={styles.input}
-                  placeholderTextColor="#9aa2a6"
-                  accessible
-                  accessibilityLabel="Email"
-                />
-              </View>
-
-              <ThemedText type="defaultSemiBold">Password</ThemedText>
-              <View style={styles.inputRow}>
-                <TextInput
-                  value={password}
-                  onChangeText={setPassword}
-                  placeholder="Enter your password"
-                  secureTextEntry
-                  style={styles.input}
-                  placeholderTextColor="#9aa2a6"
-                  accessible
-                  accessibilityLabel="Password"
-                />
-              </View>
-
-              {error ? <ThemedText style={styles.error}>{error}</ThemedText> : null}
-              {message ? (
-                <ThemedText style={styles.success}>{message}</ThemedText>
-              ) : null}
-
-              <ThemedButton
-                title={loginLoading ? "Logging in…" : "Log in"}
-                loading={loginLoading}
-                onPress={handleLogin}
-                style={{ marginTop: 8 }}
-              />
-
-              <View style={{ flexDirection: "row", gap: 6 }}>
-                <ThemedText type="default">Don't have an account?</ThemedText>
-                <ThemedText
-                  type="link"
-                  onPress={() => router.push("/signup" as any)}
-                >
-                  Sign up
-                </ThemedText>
-              </View>
             </View>
           )}
-        </ScrollView>
-      </KeyboardAvoidingView>
+
+          {/* Stats */}
+          <View style={styles.statsContainer}>
+            <View style={styles.statItem}>
+              <ThemedText type="title" style={{ fontSize: 24 }}>
+                {stats?.totalListed || 0}
+              </ThemedText>
+              <ThemedText style={{ fontSize: 14, color: "#6b7280" }}>
+                Items shared
+              </ThemedText>
+            </View>
+            <View style={[styles.statDivider, isDark && styles.statDividerDark]} />
+            <View style={styles.statItem}>
+              <ThemedText type="title" style={{ fontSize: 24 }}>
+                {stats?.totalClaimed || 0}
+              </ThemedText>
+              <ThemedText style={{ fontSize: 14, color: "#6b7280" }}>
+                Items claimed
+              </ThemedText>
+            </View>
+            <View style={[styles.statDivider, isDark && styles.statDividerDark]} />
+            <View style={styles.statItem}>
+              <ThemedText type="title" style={{ fontSize: 24 }}>
+                {getMemberSince(profile.createdAt)}
+              </ThemedText>
+              <ThemedText style={{ fontSize: 14, color: "#6b7280" }}>
+                Member since
+              </ThemedText>
+            </View>
+          </View>
+        </View>
+
+        {/* Quick Actions */}
+        <View style={[styles.section, isDark && styles.sectionDark]}>
+          <ThemedText type="subtitle" style={{ marginBottom: 12, paddingHorizontal: 20 }}>
+            Quick Actions
+          </ThemedText>
+          <View style={styles.quickActionsContainer}>
+            <TouchableOpacity
+              style={[styles.actionCard, isDark && styles.actionCardDark]}
+              onPress={() => router.push("/post/post-screen-one" as any)}
+            >
+              <View style={[styles.actionIcon, { backgroundColor: "#EF4444" }]}>
+                <Ionicons name="gift-outline" size={24} color="#fff" />
+              </View>
+              <View style={{ flex: 1 }}>
+                <ThemedText type="defaultSemiBold">Post Item</ThemedText>
+                <ThemedText style={{ fontSize: 12, color: "#6b7280" }}>
+                  Share something new
+                </ThemedText>
+              </View>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.actionCard, isDark && styles.actionCardDark]}
+              onPress={() => router.push("/watchlist" as any)}
+            >
+              <View style={[styles.actionIcon, { backgroundColor: "#3B82F6" }]}>
+                <Ionicons name="calendar-outline" size={24} color="#fff" />
+              </View>
+              <View style={{ flex: 1 }}>
+                <ThemedText type="defaultSemiBold">My Activity</ThemedText>
+                <ThemedText style={{ fontSize: 12, color: "#6b7280" }}>
+                  View history
+                </ThemedText>
+              </View>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {/* Recent Listings */}
+        <View style={[styles.section, isDark && styles.sectionDark]}>
+          <ThemedText type="subtitle" style={{ marginBottom: 12, paddingHorizontal: 20 }}>
+            My Recent Listings
+          </ThemedText>
+          {listings.length > 0 ? (
+            <View style={{ paddingHorizontal: 20, gap: 12 }}>
+              {listings.map((listing: Listing) => (
+                <TouchableOpacity
+                  key={listing.id}
+                  style={[styles.listingCard, isDark && styles.listingCardDark]}
+                  onPress={() => router.push(`/listing/${listing.id}` as any)}
+                >
+                  <View style={styles.listingImage}>
+                    {listing.photoUrls && listing.photoUrls.length > 0 ? (
+                      <Image
+                        source={{ uri: listing.photoUrls[0] }}
+                        style={{ width: "100%", height: "100%", borderRadius: 8 }}
+                      />
+                    ) : (
+                      <View style={styles.placeholderListingImage}>
+                        <Ionicons name="image-outline" size={32} color="#9ca3af" />
+                      </View>
+                    )}
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <ThemedText type="defaultSemiBold">{listing.title}</ThemedText>
+                    <View style={styles.listingStatus}>
+                      <View
+                        style={[
+                          styles.statusBadge,
+                          listing.status === "available"
+                            ? styles.statusActive
+                            : styles.statusClaimed,
+                        ]}
+                      >
+                        <ThemedText
+                          style={{
+                            fontSize: 12,
+                            color:
+                              listing.status === "available" ? "#059669" : "#3B82F6",
+                            fontWeight: "600",
+                          }}
+                        >
+                          {listing.status === "available" ? "Active" : "Claimed"}
+                        </ThemedText>
+                      </View>
+                      <ThemedText style={{ fontSize: 12, color: "#6b7280", marginLeft: 8 }}>
+                        {getTimeAgo(listing.createdAt)}
+                      </ThemedText>
+                    </View>
+                    <ThemedText style={{ fontSize: 12, color: "#6b7280", marginTop: 4 }}>
+                      {listing.views || 0} views · {listing.interested || 0} interested
+                    </ThemedText>
+                  </View>
+                  <Ionicons name="create-outline" size={20} color="#6b7280" />
+                </TouchableOpacity>
+              ))}
+            </View>
+          ) : (
+            <View style={{ alignItems: "center", paddingVertical: 40 }}>
+              <Ionicons name="folder-open-outline" size={48} color="#9ca3af" />
+              <ThemedText style={{ color: "#6b7280", marginTop: 12 }}>
+                No listings yet
+              </ThemedText>
+            </View>
+          )}
+        </View>
+      </ScrollView>
     </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
-  inputRow: {
+  profileHeader: {
+    backgroundColor: "#fff",
+    paddingVertical: 24,
+    paddingHorizontal: 20,
+    alignItems: "center",
+    borderBottomWidth: 1,
+    borderBottomColor: "#e5e7eb",
+  },
+  profileHeaderDark: {
+    backgroundColor: "#1f2937",
+    borderBottomColor: "#374151",
+  },
+  imageContainer: {
+    width: 100,
+    height: 100,
+    borderRadius: 16,
+    overflow: "hidden",
+  },
+  profileImage: {
+    width: "100%",
+    height: "100%",
+  },
+  placeholderImage: {
+    backgroundColor: "#f3f4f6",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  ratingContainer: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#f2f2f4",
-    borderRadius: 14,
-    paddingHorizontal: 12,
-    height: 52,
+    marginTop: 4,
+  },
+  locationContainer: {
+    flexDirection: "row",
+    alignItems: "center",
     marginTop: 8,
   },
-  input: {
-    flex: 1,
-    fontSize: 16,
-    color: "#000",
+  statsContainer: {
+    flexDirection: "row",
+    marginTop: 24,
+    width: "100%",
+    justifyContent: "space-around",
   },
-  error: {
-    color: "#B00020",
+  statItem: {
+    alignItems: "center",
+  },
+  statDivider: {
+    width: 1,
+    backgroundColor: "#e5e7eb",
+  },
+  statDividerDark: {
+    backgroundColor: "#374151",
+  },
+  section: {
+    backgroundColor: "#fff",
+    paddingVertical: 20,
+    marginTop: 12,
+  },
+  sectionDark: {
+    backgroundColor: "#1f2937",
+  },
+  quickActionsContainer: {
+    paddingHorizontal: 20,
+    gap: 12,
+  },
+  actionCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#f9fafb",
+    borderRadius: 12,
+    padding: 16,
+    gap: 16,
+  },
+  actionCardDark: {
+    backgroundColor: "#111827",
+  },
+  actionIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  listingCard: {
+    flexDirection: "row",
+    backgroundColor: "#f9fafb",
+    borderRadius: 12,
+    padding: 12,
+    gap: 12,
+    alignItems: "center",
+  },
+  listingCardDark: {
+    backgroundColor: "#111827",
+  },
+  listingImage: {
+    width: 64,
+    height: 64,
+    borderRadius: 8,
+    overflow: "hidden",
+  },
+  placeholderListingImage: {
+    width: "100%",
+    height: "100%",
+    backgroundColor: "#f3f4f6",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  listingStatus: {
+    flexDirection: "row",
+    alignItems: "center",
     marginTop: 4,
   },
-  success: {
-    color: "#2d6a4f",
-    marginTop: 4,
+  statusBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 4,
+  },
+  statusActive: {
+    backgroundColor: "#d1fae5",
+  },
+  statusClaimed: {
+    backgroundColor: "#dbeafe",
   },
 });
