@@ -276,9 +276,8 @@ export default function Profile() {
             </View>
           </View>
         </View>
-
         {/* Quick Actions */}
-        <View style={[styles.section, isDark && styles.sectionDark]}>
+        <View>
           <ThemedText type="subtitle" style={{ marginBottom: 12, paddingHorizontal: 20 }}>
             Quick Actions
           </ThemedText>
@@ -315,8 +314,11 @@ export default function Profile() {
           </View>
         </View>
 
+        {/* Divider */}
+        <View style={[styles.divider, isDark && styles.dividerDark]} />
+
         {/* Recent Listings */}
-        <View style={[styles.section, isDark && styles.sectionDark]}>
+        <View>
           <ThemedText type="subtitle" style={{ marginBottom: 12, paddingHorizontal: 20 }}>
             My Recent Listings
           </ThemedText>
@@ -398,7 +400,7 @@ const styles = StyleSheet.create({
     borderBottomColor: "#e5e7eb",
   },
   profileHeaderDark: {
-    backgroundColor: "#1f2937",
+    backgroundColor: "#000",
     borderBottomColor: "#374151",
   },
   imageContainer: {
@@ -442,14 +444,7 @@ const styles = StyleSheet.create({
   statDividerDark: {
     backgroundColor: "#374151",
   },
-  section: {
-    backgroundColor: "#fff",
-    paddingVertical: 20,
-    marginTop: 12,
-  },
-  sectionDark: {
-    backgroundColor: "#1f2937",
-  },
+
   quickActionsContainer: {
     paddingHorizontal: 20,
     gap: 12,
@@ -511,5 +506,12 @@ const styles = StyleSheet.create({
   },
   statusClaimed: {
     backgroundColor: "#dbeafe",
+  },
+  divider: {
+    height: 1,
+    backgroundColor: "#e5e7eb",
+  },
+  dividerDark: {
+    backgroundColor: "#374151",
   },
 });
