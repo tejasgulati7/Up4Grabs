@@ -8,6 +8,9 @@ jobs:
   deno-tests:
     name: Run Deno backend tests
     runs-on: ubuntu-latest
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -18,18 +21,13 @@ jobs:
           deno-version: stable
 
       - name: Run backend unit tests (supabase/functions)
-        if: ${{ secrets.SUPABASE_URL && secrets.SUPABASE_PUBLISHABLE_KEY }}
+        if: ${{ env.SUPABASE_URL != '' && env.SUPABASE_PUBLISHABLE_KEY != '' }}
         working-directory: supabase/functions
-        env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
         run: |
           echo "Running Deno tests in supabase/functions/tests"
-          # Explicitly pass the test files so Deno picks up files named like "search-test.ts".
-          # Deno's default test discovery looks for files with the suffix "_test.ts".
           deno test --allow-all ./tests/*.ts
 
       - name: Skip backend tests (missing secrets)
-        if: ${{ ! (secrets.SUPABASE_URL && secrets.SUPABASE_PUBLISHABLE_KEY) }}
+        if: ${{ env.SUPABASE_URL == '' || env.SUPABASE_PUBLISHABLE_KEY == '' }}
         run: |
           echo "SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY repository secret is not set. Skipping backend tests."
