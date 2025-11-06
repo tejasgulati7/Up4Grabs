@@ -1,4 +1,4 @@
-name: Frontend unit tests
+name: Frontend integration tests
 
 on:
     pull_request:
@@ -23,7 +23,7 @@ jobs:
               working-directory: frontend
               run: npm ci --legacy-peer-deps
 
-            - name: Run frontend unit tests
+            - name: Run frontend integration tests
               working-directory: frontend
               run: npm test
 
