@@ -47,7 +47,7 @@ export async function getServiceAnonToken(): Promise<string> {
 
 // Rate limiting helper to avoid hitting Supabase auth limits
 let lastAuthCall = 0;
-const MIN_AUTH_DELAY_MS = 150; // Minimum delay between auth calls (150ms = ~6 requests/sec)
+const MIN_AUTH_DELAY_MS = 1000; // Minimum delay between auth calls (1000ms = 1 request/sec)
 
 async function rateLimit() {
     const now = Date.now();
