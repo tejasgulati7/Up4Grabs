@@ -479,3 +479,92 @@ Deno.test("watchlist: POST non-matching listing does not appear in watchlist ite
         throw error;
     }
 });
+
+// Test 8: POST listing by same user who owns watchlist, verify it doesn't appear in watchlist items
+Deno.test("watchlist: POST listing by watchlist owner does not appear in watchlist items", async () => {
+    try {
+        // Create user A with watchlist
+        const { token: tokenA } = await createAuthUser(client);
+        const watchlistData = {
+            keyword: "own listing exclusion test",
+            category_path: "fr.fr-12",
+            lat: 43.664604,
+            lng: -79.398697,
+            radius_km: 10,
+            attributes: {
+                "attr-1": "val-1"
+            }
+        };
+        const createWatchlistRes = await fetch(base, {
+            method: "POST",
+            headers: { ...authHeader(tokenA), "Content-Type": "application/json" },
+            body: JSON.stringify(watchlistData)
+        });
+        const watchlistBody = await createWatchlistRes.text();
+        if (LOGGING) console.log(`[watchlist: POST own listing exclusion] POST watchlist status: ${createWatchlistRes.status}, body: ${watchlistBody}`);
+        assertEquals(createWatchlistRes.status, 201, `Expected 201, got ${createWatchlistRes.status}. Response: ${watchlistBody}`);
+        
+        // Get watchlist ID
+        const getWatchlistsRes = await fetch(base, {
+            headers: authHeader(tokenA)
+        });
+        const getWatchlistsBody = await getWatchlistsRes.text();
+        const watchlists = JSON.parse(getWatchlistsBody);
+        const watchlistId = watchlists[0].id;
+        if (LOGGING) console.log(`[watchlist: POST own listing exclusion] Using watchlist ID: ${watchlistId}`);
+        
+        // Same user A posts a listing that would match the watchlist criteria
+        const matchingListingData = {
+            title: "My Own Listing",
+            description: "This listing matches my watchlist but should not appear",
+            status: "available",
+            publicCenter: {
+                lat: 43.664604,
+                lng: -79.398697
+            },
+            categoryPath: "fr.fr-12.fr-12-2", // Child category of watchlist category
+            attributes: {
+                "attr-1": "val-1"
+            },
+            condition: "new",
+            photoUrls: [],
+            expiresAt: null
+        };
+        if (LOGGING) console.log(`[watchlist: POST own listing exclusion] POST listing request:`, JSON.stringify(matchingListingData));
+        const createListingRes = await fetch(listingsBase, {
+            method: "POST",
+            headers: { ...authHeader(tokenA), "Content-Type": "application/json" },
+            body: JSON.stringify(matchingListingData)
+        });
+        const listingBody = await createListingRes.text();
+        if (LOGGING) console.log(`[watchlist: POST own listing exclusion] POST listing status: ${createListingRes.status}, body: ${listingBody}`);
+        assertEquals(createListingRes.status, 201, `Expected 201, got ${createListingRes.status}. Response: ${listingBody}`);
+        
+        const createdListing = JSON.parse(listingBody);
+        const listingId = createdListing.id;
+        if (LOGGING) console.log(`[watchlist: POST own listing exclusion] Created listing ID: ${listingId}`);
+        
+        // Wait a moment for the watchlist matching to process (if async)
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        
+        // GET watchlist items with user A to verify the listing does NOT appear (own listings excluded)
+        const getItemsRes = await fetch(`${base}/items/${watchlistId}`, {
+            headers: authHeader(tokenA)
+        });
+        const itemsBody = await getItemsRes.text();
+        if (LOGGING) console.log(`[watchlist: POST own listing exclusion] GET items status: ${getItemsRes.status}`);
+        assertEquals(getItemsRes.status, 200, `Expected 200, got ${getItemsRes.status}. Response: ${itemsBody}`);
+        
+        const items = JSON.parse(itemsBody);
+        if (LOGGING) console.log(`[watchlist: POST own listing exclusion] GET items JSON:`, JSON.stringify(items, null, 2));
+        assert(Array.isArray(items), `Expected array, got ${typeof items}. Response: ${itemsBody}`);
+        
+        // Verify the listing is NOT in the matched items (own listings should be excluded)
+        const foundListing = items.find((item: any) => item.id === listingId);
+        assert(foundListing === undefined, `Expected own listing ${listingId} NOT to be in watchlist items, but it was found. Items: ${JSON.stringify(items.map((i: any) => i.id))}`);
+        if (LOGGING) console.log(`[watchlist: POST own listing exclusion] ✓ Own listing correctly excluded from watchlist items`);
+    } catch (error) {
+        if (LOGGING) console.error(`[watchlist: POST own listing exclusion] Test failed with error:`, error);
+        throw error;
+    }
+});
