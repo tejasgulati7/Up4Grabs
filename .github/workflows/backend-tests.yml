@@ -15,7 +15,7 @@ jobs:
       - name: Setup Deno
         uses: denoland/setup-deno@v1
         with:
-          deno-version: stable
+          deno-version: v1.x
 
       - name: Run backend unit tests (supabase/functions)
         working-directory: supabase/functions
