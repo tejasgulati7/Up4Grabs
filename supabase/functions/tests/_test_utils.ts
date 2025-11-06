@@ -45,7 +45,22 @@ export async function getServiceAnonToken(): Promise<string> {
     return Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? "";
 }
 
+// Rate limiting helper to avoid hitting Supabase auth limits
+let lastAuthCall = 0;
+const MIN_AUTH_DELAY_MS = 150; // Minimum delay between auth calls (150ms = ~6 requests/sec)
+
+async function rateLimit() {
+    const now = Date.now();
+    const timeSinceLastCall = now - lastAuthCall;
+    if (timeSinceLastCall < MIN_AUTH_DELAY_MS) {
+        await new Promise(resolve => setTimeout(resolve, MIN_AUTH_DELAY_MS - timeSinceLastCall));
+    }
+    lastAuthCall = Date.now();
+}
+
 export async function createAuthUser(client: SupabaseClient): Promise<{ userId: string; token: string }> {
+    await rateLimit(); // Add delay to avoid rate limiting
+
     // Use `auth.signUp` to create user - with confirmations disabled, we get a session immediately
     const email = `test_${Date.now()}_${Math.random().toString(36).substring(7)}@example.com`;
     const password = "Passw0rd!Passw0rd!";
