@@ -18,7 +18,6 @@ jobs:
           deno-version: stable
 
       - name: Run backend unit tests (supabase/functions)
-        if: ${{ secrets.SUPABASE_URL && secrets.SUPABASE_PUBLISHABLE_KEY }}
         working-directory: supabase/functions
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -28,8 +27,3 @@ jobs:
           # Explicitly pass the test files so Deno picks up files named like "search-test.ts".
           # Deno's default test discovery looks for files with the suffix "_test.ts".
           deno test --allow-all ./tests/*.ts
-
-      - name: Skip backend tests (missing secrets)
-        if: ${{ ! (secrets.SUPABASE_URL && secrets.SUPABASE_PUBLISHABLE_KEY) }}
-        run: |
-          echo "SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY repository secret is not set. Skipping backend tests."
