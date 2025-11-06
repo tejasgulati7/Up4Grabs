@@ -17,13 +17,27 @@ jobs:
         with:
           deno-version: v1.x
 
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Start Supabase local instance
+        run: |
+          supabase start
+          supabase status
+
       - name: Run backend unit tests (supabase/functions)
         working-directory: supabase/functions
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_URL: http://127.0.0.1:54321
+          SUPABASE_PUBLISHABLE_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0
         run: |
-          echo "Running Deno tests in supabase/functions/tests"
+          echo "Running Deno tests against local Supabase instance"
           # Explicitly pass the test files so Deno picks up files named like "search-test.ts".
           # Deno's default test discovery looks for files with the suffix "_test.ts".
           deno test --allow-all ./tests/*.ts
+
+      - name: Stop Supabase
+        if: always()
+        run: supabase stop
