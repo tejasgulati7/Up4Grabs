@@ -371,8 +371,10 @@ describe("Index (Homepage)", () => {
     });
 
     it("should show loading state initially", () => {
-      const { getByText } = render(<Index />);
-      expect(getByText("Loading...")).toBeTruthy();
+      const { getAllByText } = render(<Index />);
+      const loadingElements = getAllByText("Loading...");
+      // Should have at least one loading element (for nearby or recent listings)
+      expect(loadingElements.length).toBeGreaterThan(0);
     });
 
     it("should handle empty nearby listings", async () => {

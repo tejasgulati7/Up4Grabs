@@ -1,8 +1,9 @@
 module.exports = {
-  setupFilesAfterEnv: ["<rootDir>/jest.setup.js"],
-  testEnvironment: "jsdom",
+  preset: "react-native",
+  setupFiles: ["<rootDir>/jest.setup.js"],
+  setupFilesAfterEnv: ["@testing-library/react-native/extend-expect"],
   transformIgnorePatterns: [
-    "node_modules/(?!(react-native|@react-native|@react-navigation|expo|@expo|expo-router|lucide-react-native)/)",
+    "node_modules/(?!(react-native|@react-native|@react-navigation|expo|@expo|expo-router|lucide-react-native|react-native-reanimated|react-native-gesture-handler|react-native-screens|react-native-safe-area-context|react-native-svg)/)",
   ],
   testMatch: [
     "**/__tests__/**/*.test.[jt]s?(x)",
@@ -18,12 +19,9 @@ module.exports = {
   moduleNameMapper: {
     "^@/(.*)$": "<rootDir>/$1",
     "\\.(jpg|jpeg|png|gif|svg)$": "<rootDir>/__mocks__/fileMock.js",
-    "^react-native$": "react-native-web",
   },
   transform: {
-    "^.+\\.(js|jsx|ts|tsx)$": [
-      "babel-jest",
-      { presets: ["babel-preset-expo"] },
-    ],
+    "^.+\\.(js|jsx|ts|tsx)$": "babel-jest",
   },
+  testEnvironment: "node",
 };
