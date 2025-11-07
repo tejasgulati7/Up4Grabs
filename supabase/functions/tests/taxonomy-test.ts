@@ -71,6 +71,32 @@ Deno.test("taxonomy/categories: GET with category_path -> 200 (array with struct
     }
 });
 
+// Test 3b: GET on /taxonomy/categories with invalid category path should return empty list
+Deno.test("taxonomy/categories: GET with invalid category_path -> 200 (empty array)", async () => {
+    try {
+        const { token } = await createAuthUser(client);
+        const invalidCategoryPath = "invalid.category.path.that.does.not.exist";
+        const res = await fetch(`${base}/categories?category_path=${invalidCategoryPath}`, {
+            headers: authHeader(token)
+        });
+        const bodyText = await res.text();
+        if (LOGGING) console.log(`[taxonomy/categories: GET with invalid category_path] Status: ${res.status}, Response: ${bodyText}`);
+        
+        // Should return 200 with empty array
+        assertEquals(res.status, 200, `Expected 200, got ${res.status}. Response: ${bodyText}`);
+        
+        const data = JSON.parse(bodyText);
+        if (LOGGING) console.log(`[taxonomy/categories: GET with invalid category_path] Response JSON:`, JSON.stringify(data, null, 2));
+        assert(Array.isArray(data), `Expected array, got ${typeof data}. Response: ${bodyText}`);
+        assertEquals(data.length, 0, `Expected empty array, got ${data.length} items. Response: ${bodyText}`);
+        
+        if (LOGGING) console.log(`[taxonomy/categories: GET with invalid category_path] ✓ Correctly returned empty array`);
+    } catch (error) {
+        if (LOGGING) console.error(`[taxonomy/categories: GET with invalid category_path] Test failed with error:`, error);
+        throw error;
+    }
+});
+
 // Test 4: GET on /taxonomy/attributes with no params should error
 Deno.test("taxonomy/attributes: missing attribute_ids -> 400", async () => {
     try {
