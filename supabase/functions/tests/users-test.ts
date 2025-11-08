@@ -14,6 +14,7 @@ Deno.test("users: OPTIONS returns 204 without auth", async () => {
 Deno.test("users: GET without auth -> 401", async () => {
     const res = await fetch(base, { method: "GET" });
     assertEquals(res.status, 401);
+    await res.body?.cancel(); // Consume response to prevent memory leak
 });
 
 Deno.test("users: GET with auth -> 204", async () => {
@@ -25,6 +26,7 @@ Deno.test("users: GET with auth -> 204", async () => {
 Deno.test("users/:id: GET without auth -> 401", async () => {
     const res = await fetch(`${base}/some-user-id`, { method: "GET" });
     assertEquals(res.status, 401);
+    await res.body?.cancel(); // Consume response to prevent memory leak
 });
 
 Deno.test("users/:id: PATCH invalid JSON -> 400", async () => {
@@ -35,6 +37,7 @@ Deno.test("users/:id: PATCH invalid JSON -> 400", async () => {
         body: "not-json"
     });
     assertEquals(res.status, 400);
+    await res.body?.cancel(); // Consume response to prevent memory leak
 });
 
 

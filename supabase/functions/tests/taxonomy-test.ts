@@ -7,11 +7,13 @@ const base = `${url}/functions/v1/taxonomy`;
 Deno.test("taxonomy/categories: GET without auth -> 401", async () => {
     const res = await fetch(`${base}/categories`);
     assertEquals(res.status, 401);
+    await res.body?.cancel(); // Consume response to prevent memory leak
 });
 
 Deno.test("taxonomy/attributes: GET without auth -> 401", async () => {
     const res = await fetch(`${base}/attributes`);
     assertEquals(res.status, 401);
+    await res.body?.cancel(); // Consume response to prevent memory leak
 });
 
 Deno.test("taxonomy/categories: GET with auth -> 200 (array)", async () => {
@@ -28,6 +30,7 @@ Deno.test("taxonomy/attributes: missing attribute_ids -> 400", async () => {
     const { token } = await createAuthUser(client);
     const res = await fetch(`${base}/attributes`, { headers: authHeader(token) });
     assertEquals(res.status, 400);
+    await res.body?.cancel(); // Consume response to prevent memory leak
 });
 
 

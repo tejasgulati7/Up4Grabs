@@ -8,9 +8,6 @@ jobs:
   deno-tests:
     name: Run Deno backend tests
     runs-on: ubuntu-latest
-    env:
-      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-      SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -18,16 +15,42 @@ jobs:
       - name: Setup Deno
         uses: denoland/setup-deno@v2
         with:
-          deno-version: vx.x.x
+          deno-version: v1.x
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Start Supabase local instance
+        run: |
+          supabase start
+          supabase status
+
+      - name: Get local Supabase credentials
+        id: supabase-creds
+        run: |
+          # Extract publishable key from supabase status
+          echo "Running supabase status to extract credentials..."
+          supabase status
+          ANON_KEY=$(supabase status | grep "Publishable key:" | cut -d: -f2 | xargs)
+          echo "Extracted ANON_KEY: $ANON_KEY"
+          echo "SUPABASE_URL=http://127.0.0.1:54321" >> $GITHUB_OUTPUT
+          echo "SUPABASE_PUBLISHABLE_KEY=$ANON_KEY" >> $GITHUB_OUTPUT
 
       - name: Run backend unit tests (supabase/functions)
-        if: ${{ env.SUPABASE_URL != '' && env.SUPABASE_PUBLISHABLE_KEY != '' }}
         working-directory: supabase/functions
+        env:
+          SUPABASE_URL: ${{ steps.supabase-creds.outputs.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ steps.supabase-creds.outputs.SUPABASE_PUBLISHABLE_KEY }}
         run: |
-          echo "Running Deno tests in supabase/functions/tests"
+          echo "Running Deno tests against local Supabase instance"
+          echo "SUPABASE_URL=$SUPABASE_URL"
+          echo "SUPABASE_PUBLISHABLE_KEY=$SUPABASE_PUBLISHABLE_KEY"
+          # Explicitly pass the test files so Deno picks up files named like "search-test.ts".
+          # Deno's default test discovery looks for files with the suffix "_test.ts".
           deno test --allow-all ./tests/*.ts
 
-      - name: Skip backend tests (missing secrets)
-        if: ${{ env.SUPABASE_URL == '' || env.SUPABASE_PUBLISHABLE_KEY == '' }}
-        run: |
-          echo "SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY repository secret is not set. Skipping backend tests."
+      - name: Stop Supabase
+        if: always()
+        run: supabase stop
