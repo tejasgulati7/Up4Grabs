@@ -7,11 +7,13 @@ const base = `${url}/functions/v1/watchlist`;
 Deno.test("watchlist: GET without auth -> 401", async () => {
     const res = await fetch(base);
     assertEquals(res.status, 401);
+    await res.body?.cancel(); // Consume response to prevent memory leak
 });
 
 Deno.test("watchlist/items: GET without auth -> 401", async () => {
     const res = await fetch(`${base}/items`);
     assertEquals(res.status, 401);
+    await res.body?.cancel(); // Consume response to prevent memory leak
 });
 
 Deno.test("watchlist: POST missing keyword -> 500 w/ error message", async () => {
