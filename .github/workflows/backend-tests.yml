@@ -30,8 +30,10 @@ jobs:
       - name: Get local Supabase credentials
         id: supabase-creds
         run: |
-          # Extract anon key from supabase status
-          ANON_KEY=$(supabase status | grep "anon key:" | awk '{print $3}')
+          # Extract anon key from supabase status - run status again to capture output
+          echo "Running supabase status to extract credentials..."
+          supabase status
+          ANON_KEY=$(supabase status | grep "anon key:" | cut -d: -f2 | xargs)
           echo "Extracted ANON_KEY: $ANON_KEY"
           echo "SUPABASE_URL=http://127.0.0.1:54321" >> $GITHUB_OUTPUT
           echo "SUPABASE_PUBLISHABLE_KEY=$ANON_KEY" >> $GITHUB_OUTPUT
