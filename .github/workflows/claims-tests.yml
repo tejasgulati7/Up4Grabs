@@ -1,0 +1,49 @@
+name: Claims endpoint tests
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  claims-tests:
+    name: Run Claims endpoint tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v1.x
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Start Supabase local instance
+        run: |
+          supabase start
+          supabase status
+
+      - name: Get local Supabase credentials
+        id: supabase-creds
+        run: |
+          # Extract publishable key from supabase status
+          ANON_KEY=$(supabase status | grep "Publishable key:" | cut -d: -f2 | xargs)
+          echo "SUPABASE_URL=http://127.0.0.1:54321" >> $GITHUB_OUTPUT
+          echo "SUPABASE_PUBLISHABLE_KEY=$ANON_KEY" >> $GITHUB_OUTPUT
+
+      - name: Run claims tests
+        working-directory: supabase/functions
+        env:
+          SUPABASE_URL: ${{ steps.supabase-creds.outputs.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ steps.supabase-creds.outputs.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          echo "Running claims tests against local Supabase instance"
+          deno test --allow-all ./tests/claims-test.ts
+
+      - name: Stop Supabase
+        if: always()
+        run: supabase stop

@@ -38,18 +38,15 @@ jobs:
           echo "SUPABASE_URL=http://127.0.0.1:54321" >> $GITHUB_OUTPUT
           echo "SUPABASE_PUBLISHABLE_KEY=$ANON_KEY" >> $GITHUB_OUTPUT
 
-      - name: Run backend unit tests (supabase/functions)
+      - name: Run backend unit tests (excluding claims)
         working-directory: supabase/functions
         env:
           SUPABASE_URL: ${{ steps.supabase-creds.outputs.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ steps.supabase-creds.outputs.SUPABASE_PUBLISHABLE_KEY }}
         run: |
-          echo "Running Deno tests against local Supabase instance"
-          echo "SUPABASE_URL=$SUPABASE_URL"
-          echo "SUPABASE_PUBLISHABLE_KEY=$SUPABASE_PUBLISHABLE_KEY"
-          # Explicitly pass the test files so Deno picks up files named like "search-test.ts".
-          # Deno's default test discovery looks for files with the suffix "_test.ts".
-          deno test --allow-all ./tests/*.ts
+          echo "Running Deno tests against local Supabase instance (excluding claims-test.ts)"
+          # Run all tests except claims-test.ts
+          deno test --allow-all ./tests/listings-test.ts ./tests/search-test.ts ./tests/taxonomy-test.ts ./tests/uploads-test.ts ./tests/users-test.ts ./tests/watchlist-test.ts
 
       - name: Stop Supabase
         if: always()
