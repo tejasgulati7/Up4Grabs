@@ -38,6 +38,20 @@ jobs:
           echo "SUPABASE_URL=http://127.0.0.1:54321" >> $GITHUB_OUTPUT
           echo "SUPABASE_PUBLISHABLE_KEY=$ANON_KEY" >> $GITHUB_OUTPUT
 
+      - name: Install Local Postgres Client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+
+      - name: Seed database with frozen taxonomy data
+        env:
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          PGHOST: 127.0.0.1
+          PGPORT: 54322
+          PGDATABASE: postgres
+        run: |
+          psql -f supabase/seed/taxonomy_attributes_rows.sql
+          psql -f supabase/seed/taxonomy_categories_rows.sql
+
       - name: Run backend unit tests (supabase/functions)
         working-directory: supabase/functions
         env:
