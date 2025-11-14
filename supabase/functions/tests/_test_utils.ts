@@ -46,12 +46,10 @@ export async function getServiceAnonToken(): Promise<string> {
 }
 
 export async function createAuthUser(client: SupabaseClient): Promise<{ userId: string; token: string }> {
-    // Use `auth.signUp` followed by `auth.signInWithPassword` to get an access_token when local email auth is enabled.
-    // Fallback: use a custom JWT from service key if needed. For now, we try password sign-up.
-    const email = `test_${Date.now()}@example.com`;
+    // Use `auth.signUp` to create user - with confirmations disabled, we get a session immediately
+    const email = `test_${Date.now()}_${Math.random().toString(36).substring(7)}@example.com`;
     const password = "Passw0rd!Passw0rd!";
-    await client.auth.signUp({ email, password });
-    const { data, error } = await client.auth.signInWithPassword({ email, password });
+    const { data, error } = await client.auth.signUp({ email, password });
     if (error || !data?.session?.access_token || !data.user?.id) {
         throw new Error("Failed to create test user session: " + (error?.message ?? "unknown"));
     }

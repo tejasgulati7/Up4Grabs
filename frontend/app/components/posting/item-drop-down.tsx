@@ -1,51 +1,52 @@
-import React from 'react';
-import { StyleSheet, View } from 'react-native';
-import { ThemedText } from '../../components/themed-text';
-import { ThemedView } from '../../components/themed-view';
-import { Picker } from '@react-native-picker/picker';
+import React, { useCallback, useState, useEffect } from "react";
+import { StyleSheet, View } from "react-native";
+import { ThemedText } from "../../components/themed-text";
+import { ThemedView } from "../../components/themed-view";
+import { Picker } from "@react-native-picker/picker";
 import { useAuth } from "@/lib/auth-context";
-import { useCallback } from 'react';
-import { useState, useEffect } from "react";
+import { Sparkles } from "lucide-react-native";
 
 type Props = {
   label?: string;
   value?: string;
   onChange?: (text: string) => void;
+  showAiSuggested?: boolean;
 };
 
 export default function Dropdown({
   label,
   value,
-  onChange
+  onChange,
+  showAiSuggested = false,
 }: Props) {
   const { auth } = useAuth();
   const [categories, setCategories] = useState<
-  { category_path: string; category_name: string; attributes: string[] }[]
+    { category_path: string; category_name: string; attributes: string[] }[]
   >([]);
 
   const getCategories = useCallback(async () => {
     try {
-      const url = 'https://lkoqfuyydutxtxrxubxd.supabase.co/functions/v1/taxonomy/categories';
+      const url =
+        "https://lkoqfuyydutxtxrxubxd.supabase.co/functions/v1/taxonomy/categories";
       const res = await fetch(url, {
-        method: 'GET',
+        method: "GET",
         headers: {
-          Authorization: `Bearer ${auth.accessToken}`
+          Authorization: `Bearer ${auth.accessToken}`,
         },
       });
 
-      if (!res.ok)
-        {
-          const text = await res.text();
-          throw new Error(`Get categories failed: ${res.status} ${text}`);
-        }
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(`Get categories failed: ${res.status} ${text}`);
+      }
 
       const data = await res.json();
       return data;
     } catch (error) {
-      console.error('Get categories', error);
+      console.error("Get categories", error);
       throw error;
     }
-  } , [auth.accessToken]);
+  }, [auth.accessToken]);
 
   useEffect(() => {
     getCategories()
@@ -61,21 +62,26 @@ export default function Dropdown({
 
   return (
     <ThemedView style={styles.container}>
-      <ThemedText type="subtitle">{label}</ThemedText>
+      <View style={styles.labelContainer}>
+        <ThemedText type="subtitle">{label}</ThemedText>
+        {showAiSuggested && (
+          <View style={styles.aiSuggestedBadge}>
+            <Sparkles size={12} color="#9333ea" strokeWidth={2} />
+            <ThemedText style={styles.aiSuggestedText}>AI suggested</ThemedText>
+          </View>
+        )}
+      </View>
 
       <View style={styles.inputWrapper}>
-        <Picker
-            selectedValue={value}
-            onValueChange={onChange}
-          >
-            {categories.map((category) => (
-              <Picker.Item
+        <Picker selectedValue={value} onValueChange={onChange}>
+          {categories.map((category) => (
+            <Picker.Item
               key={category.category_path}
               label={category.category_name}
               value={category.category_path}
             />
-            ))}
-          </Picker>
+          ))}
+        </Picker>
       </View>
     </ThemedView>
   );
@@ -83,25 +89,44 @@ export default function Dropdown({
 
 const styles = StyleSheet.create({
   container: {
-    width: '100%',
+    width: "100%",
     gap: 8,
+  },
+  labelContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  aiSuggestedBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    // backgroundColor: "#f3e8ff",
+    borderRadius: 12,
+  },
+  aiSuggestedText: {
+    fontSize: 12,
+    color: "#9333ea",
+    fontWeight: "500",
   },
   inputWrapper: {
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#d7dee3',
-    overflow: 'hidden',
+    borderColor: "#d7dee3",
+    overflow: "hidden",
   },
   input: {
     height: 48,
     paddingHorizontal: 16,
     paddingVertical: 8,
     fontSize: 16,
-    backgroundColor: 'transparent',
+    backgroundColor: "transparent",
   },
   inputMultiline: {
     height: 120,
-    textAlignVertical: 'top',
+    textAlignVertical: "top",
     paddingTop: 12,
   },
 });

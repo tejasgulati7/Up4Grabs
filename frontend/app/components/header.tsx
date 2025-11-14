@@ -43,17 +43,20 @@ export default function Header({
           style={[styles.fullWidthDivider, { backgroundColor: borderColor }]}
         />
 
-        <ThemedButton
-          buttonType="circular"
-          icon={icon}
-          onPress={onIconPress}
-          style={styles.backButton}
-        />
-        <ThemedText type="title" style={styles.postTitle}>{title}</ThemedText>
+        {icon && onIconPress && (
+          <ThemedButton
+            buttonType="circular"
+            icon={icon}
+            onPress={onIconPress}
+            style={styles.backButton}
+          />
+        )}
+        <ThemedText type="title" style={styles.postTitle}>
+          {title}
+        </ThemedText>
       </View>
     );
   }
-
 
   // Default Header
   return (
@@ -125,7 +128,7 @@ const styles = StyleSheet.create({
     top: 15,
   },
   postTitle: {
-    textAlign: "center"
+    textAlign: "center",
   },
   subtitle: {
     marginTop: 6,

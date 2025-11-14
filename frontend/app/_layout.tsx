@@ -31,7 +31,12 @@ function BottomNav() {
     "text"
   );
 
-  if (pathname === "/login" || pathname === "/signup" || pathname?.startsWith("/listing/")) return null;
+  if (
+    pathname === "/login" ||
+    pathname === "/signup" ||
+    pathname?.startsWith("/listing/")
+  )
+    return null;
 
   return (
     <View style={styles.safeArea}>
@@ -44,7 +49,7 @@ function BottomNav() {
               key={tab.key}
               style={styles.tab}
               activeOpacity={0.8}
-              onPress={() => router.push(tab.href as any)}
+              onPress={() => router.replace(tab.href as any)}
             >
               <Text
                 style={[
@@ -72,7 +77,10 @@ function BottomNav() {
 
 export default function RootLayout() {
   const pathname = usePathname();
-  const showNav = pathname !== "/login" && pathname !== "/signup" && !pathname?.startsWith("/listing/");
+  const showNav =
+    pathname !== "/login" &&
+    pathname !== "/signup" &&
+    !pathname?.startsWith("/listing/");
   return (
     <AuthProvider>
       <React.Fragment>

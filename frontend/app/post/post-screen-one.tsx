@@ -2,11 +2,8 @@ import { ThemedView } from "../components/themed-view";
 import Header from "../components/header";
 import { ScrollView } from "react-native";
 import PostPageOne from "../components/posting/post-page-one";
-import { useRouter } from "expo-router";
 
 export default function PostOne() {
-    const router = useRouter();
-
   return (
     <ThemedView style={{ flex: 1 }}>
       <ScrollView
@@ -16,19 +13,9 @@ export default function PostOne() {
           gap: 20,
         }}
       >
-        <Header 
-          title="Add Photos"
-          post={true}
-          icon="←"
-          onIconPress={() => router.push("/")}
-
-        />
+        <Header title="Add Photos" post={true} />
         <PostPageOne></PostPageOne>
-
       </ScrollView>
-
-
     </ThemedView>
-    
   );
 }

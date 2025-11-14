@@ -7,6 +7,7 @@ const base = `${url}/functions/v1/search`;
 Deno.test("search: GET without auth -> 401", async () => {
     const res = await fetch(base);
     assertEquals(res.status, 401);
+    await res.body?.cancel(); // Consume response to prevent memory leak
 });
 
 Deno.test("search: GET with auth -> 200 (array)", async () => {

@@ -1,15 +1,15 @@
-import React from 'react';
-import { ScrollView, ActivityIndicator, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ThemedView } from './components/themed-view';
-import { ThemedText } from './components/themed-text';
-import { Card } from './components/home/card';
-import { SearchBar } from './components/home/search-bar';
-import { FilterChipRow } from './components/home/filter-chip-row';
-import { useLocation } from './hooks/use-location';
-import { getDistance, getTimeAgo } from './utils/location';
-import { useSearchState } from './hooks/use-search-state';
-import Header from './components/header';
+import React from "react";
+import { ScrollView, ActivityIndicator, View } from "react-native";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { ThemedView } from "./components/themed-view";
+import { ThemedText } from "./components/themed-text";
+import { Card } from "./components/home/card";
+import { SearchBar } from "./components/home/search-bar";
+import { FilterChipRow } from "./components/home/filter-chip-row";
+import { useLocation } from "./hooks/use-location";
+import { getDistance, getTimeAgo } from "./utils/location";
+import { useSearchState } from "./hooks/use-search-state";
+import Header from "./components/header";
 
 export default function SearchResults() {
   const { query } = useLocalSearchParams<{ query?: string }>();
@@ -49,12 +49,12 @@ export default function SearchResults() {
 
         <ThemedView style={{ marginTop: 12 }}>
           <ThemedText type="subtitle" style={{ marginBottom: 12 }}>
-            {query ? `Results for "${query}"` : 'Free items near you'}
+            {query ? `Results for "${query}"` : "Free items near you"}
           </ThemedText>
           {loading ? (
             <ActivityIndicator size="large" />
           ) : error ? (
-            <ThemedText style={{ color: 'red' }}>{error}</ThemedText>
+            <ThemedText style={{ color: "red" }}>{error}</ThemedText>
           ) : listings && listings.length > 0 ? (
             <View
               style={{
@@ -96,7 +96,7 @@ export default function SearchResults() {
               ))}
             </View>
           ) : (
-            <ThemedText style={{ textAlign: 'center' }}>
+            <ThemedText style={{ textAlign: "center" }}>
               No items found. Try adjusting your search or filters.
             </ThemedText>
           )}

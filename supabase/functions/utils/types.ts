@@ -149,6 +149,59 @@ export class WatchlistEntry {
 		return listings || [];
 	}
 
+	async update(requestData: any, userId: string, supabase: any): Promise<void> {
+		if (this.user_id !== userId) {
+			throw new Error('Unauthorized: You can only update your own watchlist entries');
+		}
+
+		if (requestData.keyword === undefined) {
+			throw new Error('Keyword is required');
+		}
+		if (requestData.category_path === undefined) {
+			throw new Error('Category path is required');
+		}
+		if (requestData.attributes === undefined) {
+			throw new Error('Attributes are required');
+		}
+		if (requestData.radius_km === undefined) {
+			throw new Error('Radius is required');
+		}
+		if (requestData.lat === undefined || requestData.lng === undefined) {
+			throw new Error('Latitude and longitude are required');
+		}
+
+		await validate_category_attributes(requestData.category_path, requestData.attributes, supabase);
+		await validate_attribute_values(requestData.attributes, supabase);
+
+		this.keyword = requestData.keyword;
+		this.category_path = requestData.category_path;
+		this.attributes = requestData.attributes;
+		this.radius_km = requestData.radius_km;
+		this.center = new GeoPoint(requestData.lng, requestData.lat);
+		this.matched_listing_ids = [];
+
+		const updatePayload = this.toPayload();
+		updatePayload.matched_listing_ids = [];
+
+		const { error } = await supabase
+			.from('watchlist_entries')
+			.update(updatePayload)
+			.eq('id', this.id);
+
+		if (error) {
+			throw new Error(error.message);
+		}
+
+		supabase.rpc('get_matched_listings', {
+			p_watchlist_id: this.id,
+			p_user_id: userId
+		}).then(() => {
+			console.log(`Matched listings repopulated for watchlist ${this.id}`);
+		}).catch((error: any) => {
+			console.error(`Failed to repopulate matched listings for watchlist ${this.id}:`, error);
+		});
+	}
+
 	toPayload(): Record<string, any> {
 		return {
 			user_id: this.user_id,
