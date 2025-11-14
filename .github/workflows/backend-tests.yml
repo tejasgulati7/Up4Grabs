@@ -49,8 +49,8 @@ jobs:
           PGPORT: 54322
           PGDATABASE: postgres
         run: |
-          psql -f supabase/seed/taxonomy_attributes_rows.sql
-          psql -f supabase/seed/taxonomy_categories_rows.sql
+          psql -c "\copy taxonomy_attributes FROM 'supabase/seed/taxonomy_attributes.csv' WITH (FORMAT CSV, HEADER true)"
+          psql -c "\copy taxonomy_categories FROM 'supabase/seed/taxonomy_categories.csv' WITH (FORMAT CSV, HEADER true)"
 
       - name: Run backend unit tests (supabase/functions)
         working-directory: supabase/functions
