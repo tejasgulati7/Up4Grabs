@@ -130,7 +130,7 @@ Deno.test("watchlist/items: GET with another user's watchlist id -> error", asyn
 // Test 3: POST /watchlist
 Deno.test("watchlist: POST creates watchlist", async () => {
     try {
-        const { token } = await createAuthUser(client);
+    const { token } = await createAuthUser(client);
         const watchlistData = {
             keyword: "new watchlist",
             category_path: "fr.fr-12",
@@ -142,9 +142,9 @@ Deno.test("watchlist: POST creates watchlist", async () => {
             }
         };
         if (LOGGING) console.log(`[watchlist: POST creates watchlist] Request body:`, JSON.stringify(watchlistData));
-        const res = await fetch(base, {
-            method: "POST",
-            headers: { ...authHeader(token), "Content-Type": "application/json" },
+    const res = await fetch(base, {
+        method: "POST",
+        headers: { ...authHeader(token), "Content-Type": "application/json" },
             body: JSON.stringify(watchlistData)
         });
         const bodyText = await res.text();
@@ -217,7 +217,7 @@ Deno.test("watchlist: GET returns created watchlist", async () => {
 // Test 5: PATCH and then GET again to verify changes
 Deno.test("watchlist: PATCH updates watchlist", async () => {
     try {
-        const { token } = await createAuthUser(client);
+    const { token } = await createAuthUser(client);
         const watchlistData = {
             keyword: "watchlist to update",
             category_path: "fr.fr-12",
@@ -254,10 +254,14 @@ Deno.test("watchlist: PATCH updates watchlist", async () => {
         const watchlistId = watchlists[0].id;
         if (LOGGING) console.log(`[watchlist: PATCH updates watchlist] Using watchlist ID: ${watchlistId}`);
         
-        // PATCH watchlist
+        // PATCH watchlist - update method requires all fields
         const updateData = {
             keyword: "updated watchlist keyword",
-            radius_km: 15
+            category_path: watchlistData.category_path, // Keep original
+            attributes: watchlistData.attributes, // Keep original
+            radius_km: 15,
+            lat: watchlistData.lat, // Keep original
+            lng: watchlistData.lng // Keep original
         };
         if (LOGGING) console.log(`[watchlist: PATCH updates watchlist] PATCH request body:`, JSON.stringify(updateData));
         const patchRes = await fetch(`${base}/${watchlistId}`, {
@@ -269,12 +273,12 @@ Deno.test("watchlist: PATCH updates watchlist", async () => {
         if (LOGGING) console.log(`[watchlist: PATCH updates watchlist] PATCH status: ${patchRes.status}, body: ${patchBody}`);
         
         // If PATCH is not implemented, it should return 405
-        // If implemented, it should return 200
+        // If implemented, it should return 204 (no content) or 200
         if (patchRes.status === 405) {
             // PATCH not implemented yet, test passes
             if (LOGGING) console.log(`[watchlist: PATCH updates watchlist] PATCH not implemented (405), test passes`);
             assertEquals(patchRes.status, 405);
-        } else if (patchRes.status === 200) {
+        } else if (patchRes.status === 204 || patchRes.status === 200) {
             // PATCH is implemented, verify update
             if (LOGGING) console.log(`[watchlist: PATCH updates watchlist] PATCH implemented, verifying update`);
             
@@ -292,7 +296,7 @@ Deno.test("watchlist: PATCH updates watchlist", async () => {
             assertEquals(updatedWatchlist.radius_km, updateData.radius_km, `Expected radius_km ${updateData.radius_km}, got ${updatedWatchlist.radius_km}`);
         } else {
             if (LOGGING) console.error(`[watchlist: PATCH updates watchlist] Unexpected status: ${patchRes.status}, body: ${patchBody}`);
-            throw new Error(`PATCH returned unexpected status ${patchRes.status}. Expected 200 or 405. Response: ${patchBody}`);
+            throw new Error(`PATCH returned unexpected status ${patchRes.status}. Expected 200, 204, or 405. Response: ${patchBody}`);
         }
     } catch (error) {
         if (LOGGING) console.error(`[watchlist: PATCH updates watchlist] Test failed with error:`, error);
