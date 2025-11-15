@@ -8,6 +8,16 @@ export async function handleWatchlistItems(req: Request, userId: string, watchli
 		try {
 			if (watchlistId) {
 				const watchlist = await WatchlistEntry.from_id(watchlistId, supabase);
+				
+				if (watchlist.user_id !== userId) {
+					return new Response(JSON.stringify({
+						error: 'Forbidden: You do not have access to this watchlist'
+					}), {
+						status: 403,
+						headers: JSON_HEADERS
+					});
+				}
+				
 				const matchedListings = await watchlist.get_matched_items(supabase);
 				
 				return new Response(JSON.stringify(matchedListings), {
