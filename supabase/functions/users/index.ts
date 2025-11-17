@@ -6,6 +6,7 @@ import { authenticateUser } from '../utils/auth.ts';
 import { JSON_HEADERS } from '../utils/constants.ts';
 import { handleUsers } from './handlers/users.ts';
 import { handleUserById } from './handlers/user-by-id.ts';
+import { handleUserStats } from './handlers/user-stats.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -31,9 +32,14 @@ Deno.serve(async (req) => {
     const parts = pathname.split('/').filter(Boolean);
     const usersIdx = parts.lastIndexOf('users');
     const id = usersIdx >= 0 ? parts[usersIdx + 1] ?? null : null;
+    const subpath = usersIdx >= 0 ? parts[usersIdx + 2] ?? null : null;
 
     if (!id && pathname.startsWith('/users')) {
       return await handleUsers(req, userId);
+    }
+
+    if (id && subpath === 'stats') {
+      return await handleUserStats(req, userId, id);
     }
 
     if (id) {
