@@ -1,6 +1,6 @@
 import { ThemedView } from "../themed-view";
 import { ThemedText } from "../themed-text";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, View, Platform } from "react-native";
 import { Camera, Upload, Sparkles, CheckCircle2 } from "lucide-react-native";
 import { ThemedButton } from "../themed-button";
 import { useThemeColor } from "../../hooks/use-theme-color";
@@ -8,6 +8,8 @@ import { useRouter } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
 import { useAuth } from "@/lib/auth-context";
 import { useState } from "react";
+import { supabase } from "@/lib/supabase";
+import { decode } from "base64-arraybuffer";
 
 const PostPageOne = () => {
   const colour = useThemeColor({ light: "#000000", dark: "#FFFFFF" }, "text");
@@ -20,56 +22,69 @@ const PostPageOne = () => {
   ) => {
     setIsLoading(true);
 
-    try {
+    try
+    {
       const imageUris: string[] = [];
       const publicUrls: string[] = [];
 
-      // Step 1: Upload images to the new API endpoint
-      for (let i = 0; i < assets.length; i++) {
+      // Step 1: Upload images directly to Supabase Storage
+      for (let i = 0; i < assets.length; i++)
+      {
         const img = assets[i];
         imageUris.push(img.uri);
 
-        // Create FormData for the image
-        const formData = new FormData();
-
-        // Extract filename from URI or use a default
-        const uriParts = img.uri.split("/");
-        const fileName = uriParts[uriParts.length - 1] || `image_${i}.jpg`;
-
-        // @ts-ignore - React Native FormData supports this
-        formData.append("file[]", {
-          uri: img.uri,
-          type: img.mimeType || "image/jpeg",
-          name: fileName,
-        });
-
-        // Upload the image
-        const uploadRes = await fetch(
-          "https://lkoqfuyydutxtxrxubxd.supabase.co/functions/v1/uploads/photos",
-          {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${auth.accessToken}`,
-            },
-            body: formData,
-          }
-        );
-
-        if (!uploadRes.ok) {
-          const text = await uploadRes.text();
-          throw new Error(`Upload failed: ${uploadRes.status} ${text}`);
+        // Convert image to base64
+        let base64 = null;
+        if (img.base64)
+        {
+          base64 = img.base64;
+        } else
+        {
+          // If not present, fetch and convert to base64
+          const response = await fetch(img.uri);
+          const blob = await response.blob();
+          base64 = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(reader.result?.toString().split(",")[1] || "");
+            reader.onerror = reject;
+            reader.readAsDataURL(blob);
+          });
         }
 
-        const uploadData = await uploadRes.json();
-        if (uploadData.files && uploadData.files.length > 0) {
-          publicUrls.push(uploadData.files[0].url);
+        if (typeof base64 === "string")
+        {
+          // decode function and supabase import must be available
+          const buffer = decode(base64);
+          const file = `uploads/${Date.now()}_${i}.png`;
+          const { data, error } = await supabase
+            .storage
+            .from('listing-images')
+            .upload(file, buffer, {
+              contentType: 'image/png'
+            });
+          if (error)
+          {
+            console.error("Image upload error to supabase", error.message, error);
+          }
+          if (data)
+          {
+            const { data: publicUrl } = supabase
+              .storage
+              .from('listing-images')
+              .getPublicUrl(data.path);
+            if (publicUrl)
+            {
+              publicUrls.push(publicUrl.publicUrl);
+            }
+          }
         }
       }
 
       // Step 2: Call AI autofill with the first image URL
       let autofillData = null;
 
-      if (publicUrls.length > 0) {
+      if (publicUrls.length > 0)
+      {
         const autofillRes = await fetch(
           `https://lkoqfuyydutxtxrxubxd.supabase.co/functions/v1/ai-features/autofill?url=${encodeURIComponent(
             publicUrls[0]
@@ -82,9 +97,11 @@ const PostPageOne = () => {
           }
         );
 
-        if (autofillRes.ok) {
+        if (autofillRes.ok)
+        {
           autofillData = await autofillRes.json();
-        } else {
+        } else
+        {
           console.error("AI autofill failed:", await autofillRes.text());
         }
       }
@@ -98,17 +115,20 @@ const PostPageOne = () => {
           autofill: autofillData ? JSON.stringify(autofillData) : undefined,
         },
       });
-    } catch (error) {
+    } catch (error)
+    {
       console.error("Error uploading photos:", error);
       alert("Failed to upload photos. Please try again.");
-    } finally {
+    } finally
+    {
       setIsLoading(false);
     }
   };
 
   const takePhoto = async () => {
     const { status } = await ImagePicker.requestCameraPermissionsAsync();
-    if (status !== "granted") {
+    if (status !== "granted")
+    {
       console.log("Camera permissions denied.");
       alert("Camera permission is required to take photos.");
       return;
@@ -121,19 +141,22 @@ const PostPageOne = () => {
     });
 
     // If user cancels, result.canceled will be true and we just return (stay on screen)
-    if (result.canceled) {
+    if (result.canceled)
+    {
       return;
     }
 
     // If photo was taken, process it
-    if (result.assets && result.assets.length > 0) {
+    if (result.assets && result.assets.length > 0)
+    {
       await uploadAndProcessImages(result.assets);
     }
   };
 
   const selectGallery = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== "granted") {
+    if (status !== "granted")
+    {
       console.log("Gallery permissions denied.");
       return;
     }
@@ -147,18 +170,21 @@ const PostPageOne = () => {
     });
 
     // If user cancels, just return
-    if (result.canceled) {
+    if (result.canceled)
+    {
       return;
     }
 
     // If images were selected, process them
-    if (result.assets && result.assets.length > 0) {
+    if (result.assets && result.assets.length > 0)
+    {
       await uploadAndProcessImages(result.assets);
     }
   };
 
   // Show loading screen while uploading and processing
-  if (isLoading) {
+  if (isLoading)
+  {
     return (
       <ThemedView style={styles.loadingContainer}>
         {/* AI Icon Circle */}
@@ -271,7 +297,7 @@ const styles = StyleSheet.create({
     borderStyle: "dashed",
     padding: 16,
     margin: 20,
-    width: "100%",
+    width: Platform.OS === "web" ? "50%" : "100%",
     height: "58%",
   },
   camera: {
