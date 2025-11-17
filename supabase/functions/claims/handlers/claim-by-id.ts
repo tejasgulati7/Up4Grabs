@@ -172,7 +172,7 @@ export async function handleClaimById(req: Request, id: string, userId: string):
 		if (status === 'accepted') {
 			await supabase
 				.from(LISTINGS)
-				.update({ status: 'claimed' })
+				.update({ status: 'reserved' }) // Fixed: Changed from 'claimed' to 'reserved' (valid status per DB constraint)
 				.eq('id', current.listing_id);
 
 			await supabase
@@ -189,7 +189,7 @@ export async function handleClaimById(req: Request, id: string, userId: string):
 		if (status === 'completed') {
 			await supabase
 				.from(LISTINGS)
-				.update({ status: 'completed' })
+				.update({ status: 'taken' }) // Fixed: Changed from 'completed' to 'taken' (valid status per DB constraint)
 				.eq('id', current.listing_id);
 		}
 

@@ -164,7 +164,7 @@ Deno.test("claims: POST with non-existent listingId -> 404", async () => {
 
 Deno.test("claims: POST on unavailable listing -> 409", async () => {
     const listing = await createTestListing();
-    await updateListingStatus(listing.id, 'claimed');
+    await updateListingStatus(listing.id, 'reserved'); // Changed from 'claimed' to 'reserved' (valid status)
 
     const { token } = await createAuthUser(client);
     const res = await fetch(base, {
@@ -474,7 +474,7 @@ Deno.test("claims/:id: PATCH accept as owner -> 200", async () => {
         .select('status')
         .eq('id', listing.id)
         .single();
-    assertEquals(listingData?.status, "claimed");
+    assertEquals(listingData?.status, "reserved"); // Changed from 'claimed' to 'reserved' (valid status)
 });
 
 Deno.test("claims/:id: PATCH accept as non-owner -> 403", async () => {
@@ -615,7 +615,7 @@ Deno.test("claims/:id: PATCH complete as owner -> 200", async () => {
         .select('status')
         .eq('id', listing.id)
         .single();
-    assertEquals(listingData?.status, "completed");
+    assertEquals(listingData?.status, "taken"); // Changed from 'completed' to 'taken' (valid status)
 });
 
 Deno.test("claims/:id: PATCH complete as claimer -> 200", async () => {
