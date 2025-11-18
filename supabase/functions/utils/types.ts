@@ -202,6 +202,21 @@ export class WatchlistEntry {
 		});
 	}
 
+	async delete(userId: string, supabase: any): Promise<void> {
+		if (this.user_id !== userId) {
+			throw new Error('Unauthorized: You can only delete your own watchlist entries');
+		}
+
+		const { error } = await supabase
+			.from('watchlist_entries')
+			.delete()
+			.eq('id', this.id);
+
+		if (error) {
+			throw new Error(error.message);
+		}
+	}
+
 	toPayload(): Record<string, any> {
 		return {
 			user_id: this.user_id,
