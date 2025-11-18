@@ -401,13 +401,19 @@ async function geminiAutofill(imageUrl: string): Promise<any> {
 			const attributesText = attributesResponse.text();
 			const attributesParsed = JSON.parse(attributesText);
 
-			attributesDict = attributesParsed;
+			const transformedAttributes: Record<string, string> = {};
+			for (const [key, value] of Object.entries(attributesParsed)) {
+				const attributeId = key.split(' - ')[0];
+				const valueId = typeof value === 'string' ? value.split(' - ')[0] : String(value);
+				transformedAttributes[attributeId] = valueId;
+			}
+			attributesDict = transformedAttributes;
 		}
 	}
 
 	return {
 		...firstParsed,
-		category: finalCategory,
+		category: finalCategory.split(' - ')[0],
 		attributes: attributesDict,
 	};
 }
