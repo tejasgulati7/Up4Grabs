@@ -169,6 +169,52 @@ This is an [Expo](https://expo.dev) project created with [`create-expo-app`](htt
 
    You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
 
+## Get started with Backend
+1. First, install the following dependencies based on their installation instructions:
+   - [Docker](https://docs.docker.com/engine/install/)
+   - [Supabase](https://supabase.com/docs/guides/local-development/cli/getting-started?queryGroups=platform&platform=macos)
+   - [PostgreSQL](https://www.postgresql.org/download/)
+
+2. Run the following command from the root of the repo
+   ```
+   supabase start
+   ```
+   This command will take a while to run. After it has run, it should output the following information. This information should be all you need to connect the frontend to the local backend instance.
+   ```
+   API URL: http://127.0.0.1:54321
+   GraphQL URL: http://127.0.0.1:54321/graphql/v1
+   S3 Storage URL: http://127.0.0.1:54321/storage/v1/s3
+   MCP URL: http://127.0.0.1:54321/mcp
+   Database URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+   Studio URL: http://127.0.0.1:54323
+   Mailpit URL: http://127.0.0.1:54324
+   Publishable key: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+   Secret key: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+   S3 Access Key: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+   S3 Secret Key: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+   S3 Region: local
+   ```
+
+3. Run the following command to seed the taxonomy table with the starter values pulled from the Shopify Standard Taxonomy. These values are core to our backend logic.
+   ```
+   export PGUSER=postgres
+   export PGPASSWORD=postgres
+   export PGHOST=127.0.0.1
+   export PGPORT=54322
+   export PGDATABASE=postgres
+   
+   psql -c "\copy taxonomy_attributes FROM 'supabase/seed/taxonomy_attributes_rows.csv' WITH (FORMAT CSV, HEADER true)"
+   psql -c "\copy taxonomy_categories FROM 'supabase/seed/taxonomy_categories_rows.csv' WITH (FORMAT CSV, HEADER true)"
+   ```
+
+4. Verify that the tables were populated. Run the following command and check that the output has some taxonomy information
+   ```
+   PGUSER=postgres PGPASSWORD=postgres PGHOST=127.0.0.1 PGPORT=54322 PGDATABASE=postgres psql <<EOF
+   SELECT * FROM taxonomy_categories LIMIT 5;
+   SELECT * FROM taxonomy_attributes LIMIT 5;
+   EOF
+   ```
+
 ### Notes
 
 - Make sure your emulator/device is running.
