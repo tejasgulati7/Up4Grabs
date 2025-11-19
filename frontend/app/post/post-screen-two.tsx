@@ -10,6 +10,7 @@ import ThemedButton from "../components/themed-button";
 import ThemedText from "../components/themed-text";
 import { useAuth } from "@/lib/auth-context";
 import { CheckCircle } from "lucide-react-native";
+import AddressAutocomplete from "../components/posting/address-autocomplete";
 
 export default function PostTwo() {
   const router = useRouter();
@@ -43,51 +44,30 @@ export default function PostTwo() {
   const [category, setCategory] = useState(autofillData?.category || "");
   const [condition, setCondition] = useState(autofillData?.condition || "");
   const [pickup, setPickup] = useState("");
-  const [postalCode, setPostalCode] = useState("");
-  const [postalCodeError, setPostalCodeError] = useState<string | null>(null);
+  const [address, setAddress] = useState("");
+  const [locationCoords, setLocationCoords] = useState<{
+    lat: number;
+    lng: number;
+  } | null>(null);
   const [urls, setUrls] = useState<string[]>(initialUrls);
 
-  // Location is now obtained from postal code via geocoder API when posting
+  const handleAddressSelect = (
+    selectedAddress: string,
+    lat: number,
+    lon: number
+  ) => {
+    setAddress(selectedAddress);
+    setLocationCoords({ lat, lng: lon });
+  };
 
   const createPosting = async () => {
-    // Clear any previous postal code error
-    setPostalCodeError(null);
-
-    // Get location from postal code using geocoder API
+    // Get location coordinates from address selection
     let lat: number | null = null;
     let lng: number | null = null;
 
-    if (postalCode.trim()) {
-      try {
-        const geoRes = await fetch(
-          `https://geocoder.ca/?locate=${encodeURIComponent(postalCode)}&json=1`
-        );
-        const geoJson = await geoRes.json();
-
-        // Check if geocoder returned an error
-        if (geoJson?.error) {
-          setPostalCodeError("Postal code is invalid");
-          return;
-        }
-
-        const latStr = geoJson?.latt;
-        const lngStr = geoJson?.longt;
-        const parsedLat = typeof latStr === "string" ? parseFloat(latStr) : NaN;
-        const parsedLng = typeof lngStr === "string" ? parseFloat(lngStr) : NaN;
-
-        if (Number.isFinite(parsedLat) && Number.isFinite(parsedLng)) {
-          lat = parsedLat;
-          lng = parsedLng;
-        } else {
-          console.error("Could not resolve postal code to coordinates");
-          setPostalCodeError("Postal code is invalid");
-          return;
-        }
-      } catch (error) {
-        console.error("Error fetching geocoder data:", error);
-        setPostalCodeError("Failed to verify postal code. Please try again.");
-        return;
-      }
+    if (locationCoords) {
+      lat = locationCoords.lat;
+      lng = locationCoords.lng;
     }
 
     const body = {
@@ -215,26 +195,13 @@ export default function PostTwo() {
             multiline={true}
             onChangeText={setPickup}
           />
-          <ItemDetailsRow
-            label="Postal Code"
-            placeholder="e.g. M5V 3L9"
-            value={postalCode}
-            onChangeText={setPostalCode}
+          <AddressAutocomplete
+            label="Address"
+            value={address}
+            onAddressSelect={handleAddressSelect}
+            placeholder="Enter your address"
           />
         </ThemedView>
-
-        {postalCodeError && (
-          <ThemedText
-            style={{
-              fontSize: 14,
-              color: "#B00020",
-              textAlign: "center",
-              marginTop: 10,
-            }}
-          >
-            {postalCodeError}
-          </ThemedText>
-        )}
 
         <ThemedButton
           title="Post Item"
