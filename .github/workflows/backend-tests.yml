@@ -63,7 +63,20 @@ jobs:
           echo "SUPABASE_PUBLISHABLE_KEY=$SUPABASE_PUBLISHABLE_KEY"
           # Explicitly pass the test files so Deno picks up files named like "search-test.ts".
           # Deno's default test discovery looks for files with the suffix "_test.ts".
-          deno test --allow-all ./tests/*.ts
+          deno test --allow-all --coverage=coverage ./tests/*.ts
+
+      - name: Generate coverage report
+        working-directory: supabase/functions
+        run: |
+          deno coverage coverage --lcov --output=coverage.lcov
+          deno coverage coverage --detailed
+
+      - name: Upload coverage report
+        uses: codecov/codecov-action@v4
+        with:
+          files: ./supabase/functions/coverage.lcov
+          flags: backend
+          name: backend-coverage
 
       - name: Stop Supabase
         if: always()
