@@ -58,27 +58,29 @@ export default function Profile() {
   const [listings, setListings] = React.useState<Listing[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [userId, setUserId] = React.useState<string | null>(null);
+  const [authChecked, setAuthChecked] = React.useState(false);
 
   // Get user ID from auth
   React.useEffect(() => {
     let mounted = true;
     const getUserId = async () => {
-      try
-      {
+      try {
         const {
           data: { user },
         } = await supabase.auth.getUser();
         if (!mounted) return;
-        if (user?.id)
-        {
+        if (user?.id) {
           setUserId(user.id);
+        } else {
+          setLoading(false);
         }
-      } catch (error)
-      {
+        setAuthChecked(true);
+      } catch (error) {
         console.error("Error getting user:", error);
-      } finally
-      {
-        if (mounted) setLoading(false);
+        if (mounted) {
+          setAuthChecked(true);
+          setLoading(false);
+        }
       }
     };
     getUserId();
@@ -93,67 +95,54 @@ export default function Profile() {
 
     let mounted = true;
     const fetchUserData = async () => {
-      try
-      {
-        // Fetch user profile
-        const profileResponse = await fetch(
-          `${SUPABASE_URL}/functions/v1/users/${userId}`,
-          {
-            method: "GET",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${auth.accessToken}`,
-            },
+      try {
+        const [profileResponse, statsResponse, listingsResponse] =
+          await Promise.all([
+            fetch(`${SUPABASE_URL}/functions/v1/users/${userId}`, {
+              method: "GET",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${auth.accessToken}`,
+              },
+            }),
+            fetch(`${SUPABASE_URL}/functions/v1/users/${userId}/stats`, {
+              method: "GET",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${auth.accessToken}`,
+              },
+            }),
+            fetch(`${SUPABASE_URL}/functions/v1/listings?ownerId=${userId}`, {
+              method: "GET",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${auth.accessToken}`,
+              },
+            }),
+          ]);
+
+        if (mounted) {
+          if (profileResponse.ok) {
+            const profileData = await profileResponse.json();
+            setProfile(profileData);
           }
-        );
 
-        if (profileResponse.ok && mounted)
-        {
-          const profileData = await profileResponse.json();
-          setProfile(profileData);
-        }
-
-        // Fetch user stats
-        const statsResponse = await fetch(
-          `${SUPABASE_URL}/functions/v1/users/${userId}/stats`,
-          {
-            method: "GET",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${auth.accessToken}`,
-            },
+          if (statsResponse.ok) {
+            const statsData = await statsResponse.json();
+            setStats(statsData);
           }
-        );
 
-        if (statsResponse.ok && mounted)
-        {
-          const statsData = await statsResponse.json();
-          setStats(statsData);
-        }
-
-        // Fetch user listings
-        const listingsResponse = await fetch(
-          `${SUPABASE_URL}/functions/v1/listings?ownerId=${userId}`,
-          {
-            method: "GET",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${auth.accessToken}`,
-            },
-          }
-        );
-
-        if (listingsResponse.ok && mounted)
-        {
-          const listingsData = await listingsResponse.json();
-          if (Array.isArray(listingsData))
-          {
-            setListings(listingsData.slice(0, 10)); // Show only first 10
+          if (listingsResponse.ok) {
+            const listingsData = await listingsResponse.json();
+            if (Array.isArray(listingsData)) {
+              setListings(listingsData.slice(0, 10));
+            }
           }
         }
-      } catch (error)
-      {
+      } catch (error) {
         console.error("Error fetching user data:", error);
+      } finally {
+        if (mounted) setLoading(false);
       }
     };
 
@@ -163,23 +152,33 @@ export default function Profile() {
     };
   }, [userId, auth.accessToken]);
 
-  if (loading)
-  {
+  if (loading || !authChecked) {
     return (
-      <ThemedView style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-        <ActivityIndicator size="large" />
+      <ThemedView
+        style={{ flex: 1, alignItems: "center", justifyContent: "center" }}
+      >
+        <ActivityIndicator size="large" color="#FA2B36" />
         <ThemedText style={{ marginTop: 12 }}>Loading profile...</ThemedText>
       </ThemedView>
     );
   }
 
-  if (!userId || !profile)
-  {
+  if (!userId || !profile) {
     return (
       <ThemedView style={{ flex: 1 }}>
         <Header title="Profile" />
-        <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 20 }}>
-          <ThemedText type="subtitle" style={{ marginBottom: 12, textAlign: "center" }}>
+        <View
+          style={{
+            flex: 1,
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 20,
+          }}
+        >
+          <ThemedText
+            type="subtitle"
+            style={{ marginBottom: 12, textAlign: "center" }}
+          >
             Please log in to view your profile
           </ThemedText>
           <TouchableOpacity
@@ -210,11 +209,16 @@ export default function Profile() {
         }}
       >
         <Header title="Profile" />
-        <View style={[styles.profileHeader, isDark && styles.profileHeaderDark]}>
+        <View
+          style={[styles.profileHeader, isDark && styles.profileHeaderDark]}
+        >
           {/* Profile Image */}
           <View style={styles.imageContainer}>
             {profile.photoUrl ? (
-              <Image source={{ uri: profile.photoUrl }} style={styles.profileImage} />
+              <Image
+                source={{ uri: profile.photoUrl }}
+                style={styles.profileImage}
+              />
             ) : (
               <View style={[styles.profileImage, styles.placeholderImage]}>
                 <Ionicons name="image-outline" size={48} color="#9ca3af" />
@@ -233,7 +237,9 @@ export default function Profile() {
             <ThemedText style={{ fontSize: 16, marginLeft: 4 }}>
               {profile.ratingAvg.toFixed(1)}
             </ThemedText>
-            <ThemedText style={{ fontSize: 16, color: "#6b7280", marginLeft: 4 }}>
+            <ThemedText
+              style={{ fontSize: 16, color: "#6b7280", marginLeft: 4 }}
+            >
               · {profile.ratingCount} reviews
             </ThemedText>
           </View>
@@ -242,7 +248,9 @@ export default function Profile() {
           {profile.city && (
             <View style={styles.locationContainer}>
               <Ionicons name="location-outline" size={16} color="#6b7280" />
-              <ThemedText style={{ fontSize: 14, color: "#6b7280", marginLeft: 4 }}>
+              <ThemedText
+                style={{ fontSize: 14, color: "#6b7280", marginLeft: 4 }}
+              >
                 {profile.city}
               </ThemedText>
             </View>
@@ -258,7 +266,9 @@ export default function Profile() {
                 Items shared
               </ThemedText>
             </View>
-            <View style={[styles.statDivider, isDark && styles.statDividerDark]} />
+            <View
+              style={[styles.statDivider, isDark && styles.statDividerDark]}
+            />
             <View style={styles.statItem}>
               <ThemedText type="title" style={{ fontSize: 24 }}>
                 {stats?.totalClaimed || 0}
@@ -267,7 +277,9 @@ export default function Profile() {
                 Items claimed
               </ThemedText>
             </View>
-            <View style={[styles.statDivider, isDark && styles.statDividerDark]} />
+            <View
+              style={[styles.statDivider, isDark && styles.statDividerDark]}
+            />
             <View style={styles.statItem}>
               <ThemedText type="title" style={{ fontSize: 24 }}>
                 {getMemberSince(profile.createdAt)}
@@ -280,7 +292,10 @@ export default function Profile() {
         </View>
         {/* Quick Actions */}
         <View>
-          <ThemedText type="subtitle" style={{ marginBottom: 12, paddingHorizontal: 20 }}>
+          <ThemedText
+            type="subtitle"
+            style={{ marginBottom: 12, paddingHorizontal: 20 }}
+          >
             Quick Actions
           </ThemedText>
           <View style={styles.quickActionsContainer}>
@@ -321,7 +336,10 @@ export default function Profile() {
 
         {/* Recent Listings */}
         <View>
-          <ThemedText type="subtitle" style={{ marginBottom: 12, paddingHorizontal: 20 }}>
+          <ThemedText
+            type="subtitle"
+            style={{ marginBottom: 12, paddingHorizontal: 20 }}
+          >
             My Recent Listings
           </ThemedText>
           {listings.length > 0 ? (

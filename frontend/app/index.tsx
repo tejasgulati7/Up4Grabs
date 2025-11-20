@@ -74,27 +74,21 @@ export default function Index() {
     // app opens on login
     let mounted = true;
     const checkAuth = async () => {
-      try
-      {
+      try {
         const {
           data: { session },
         } = await supabase.auth.getSession();
         if (!mounted) return;
-        if (!session)
-        {
-          try
-          {
+        if (!session) {
+          try {
             const t = setTimeout(() => router.replace("/login" as any), 0);
             return () => clearTimeout(t);
-          } catch (e)
-          {
+          } catch (e) {
             console.warn("router.replace failed:", e);
           }
-        } else
-        {
+        } else {
         }
-      } catch (err)
-      {
+      } catch (err) {
         console.warn("failed to get supabase session:", err);
       }
     };
@@ -108,11 +102,9 @@ export default function Index() {
 
   useEffect(() => {
     const getLocation = async () => {
-      try
-      {
+      try {
         const { status } = await Location.requestForegroundPermissionsAsync();
-        if (status !== "granted")
-        {
+        if (status !== "granted") {
           console.log("Location permission denied");
           return;
         }
@@ -122,8 +114,7 @@ export default function Index() {
           latitude: location.coords.latitude,
           longitude: location.coords.longitude,
         });
-      } catch (error)
-      {
+      } catch (error) {
         console.error("Error getting location:", error);
       }
     };
@@ -135,8 +126,7 @@ export default function Index() {
 
   useEffect(() => {
     const fetchNearbyListings = async () => {
-      if (!auth.accessToken)
-      {
+      if (!auth.accessToken) {
         setLoadingNearby(false);
         return;
       }
@@ -144,7 +134,7 @@ export default function Index() {
       // Only fetch if auth token actually changed or filter changed, not just re-hydrated
       const tokenChanged = lastAuthToken.current !== auth.accessToken;
       const filterChanged = lastFilter.current !== selectedFilter;
-      
+
       if (!tokenChanged && !filterChanged && hasLoadedNearby.current) {
         return; // Skip unnecessary refetch
       }
@@ -152,11 +142,9 @@ export default function Index() {
       lastAuthToken.current = auth.accessToken;
       lastFilter.current = selectedFilter;
       setLoadingNearby(true);
-      
-      try
-      {
-        if (selectedFilter === "all")
-        {
+
+      try {
+        if (selectedFilter === "all") {
           // Use nearby endpoint for "all" category
           const response = await fetch(
             `${SUPABASE_URL}/functions/v1/listings/nearby/`,
@@ -167,27 +155,24 @@ export default function Index() {
             }
           );
           const data = await response.json();
-          if (Array.isArray(data))
-          {
+          if (Array.isArray(data)) {
             setNearbyListings(data);
-          } else
-          {
+          } else {
             console.error("Nearby listings response is not an array:", data);
             setNearbyListings([]);
           }
-        } else
-        {
+        } else {
           // Use search endpoint for specific categories
           const searchResults = await search({
             category_path: selectedFilter,
-            q: ""
+            q: "",
           });
           // Convert search results to match our Listing type
-          const convertedResults = searchResults.map(result => ({
+          const convertedResults = searchResults.map((result) => ({
             ...result,
-            ownerId: result.ownerId || '',
-            status: result.status || 'available',
-            condition: result.condition || 'unknown',
+            ownerId: result.ownerId || "",
+            status: result.status || "available",
+            condition: result.condition || "unknown",
             photoUrls: Array.isArray(result.photoUrls) ? result.photoUrls : [],
             expiresAt: result.expiresAt || null,
             attributes: result.attributes || {},
@@ -196,12 +181,10 @@ export default function Index() {
           setNearbyListings(convertedResults);
         }
         hasLoadedNearby.current = true;
-      } catch (error)
-      {
+      } catch (error) {
         console.error("Error fetching listings:", error);
         setNearbyListings([]);
-      } finally
-      {
+      } finally {
         setLoadingNearby(false);
       }
     };
@@ -211,8 +194,7 @@ export default function Index() {
 
   useEffect(() => {
     const fetchRecentListings = async () => {
-      if (!auth.accessToken)
-      {
+      if (!auth.accessToken) {
         setLoadingRecent(false);
         return;
       }
@@ -223,8 +205,7 @@ export default function Index() {
       }
 
       setLoadingRecent(true);
-      try
-      {
+      try {
         const response = await fetch(
           `${SUPABASE_URL}/functions/v1/listings/recent/`,
           {
@@ -234,21 +215,17 @@ export default function Index() {
           }
         );
         const data = await response.json();
-        if (Array.isArray(data))
-        {
+        if (Array.isArray(data)) {
           setRecentListings(data);
-        } else
-        {
+        } else {
           console.error("Recent listings response is not an array:", data);
           setRecentListings([]);
         }
         hasLoadedRecent.current = true;
-      } catch (error)
-      {
+      } catch (error) {
         console.error("Error fetching recent listings:", error);
         setRecentListings([]);
-      } finally
-      {
+      } finally {
         setLoadingRecent(false);
       }
     };
@@ -266,7 +243,7 @@ export default function Index() {
       ];
 
       // Check if we already have all the needed owners
-      const missingOwnerIds = ownerIds.filter(id => !owners[id]);
+      const missingOwnerIds = ownerIds.filter((id) => !owners[id]);
       if (missingOwnerIds.length === 0 && hasLoadedOwners.current) {
         return; // Skip if we already have all owners
       }
@@ -275,8 +252,7 @@ export default function Index() {
 
       await Promise.all(
         missingOwnerIds.map(async (ownerId) => {
-          try
-          {
+          try {
             const response = await fetch(
               `${SUPABASE_URL}/functions/v1/users/${ownerId}`,
               {
@@ -287,8 +263,7 @@ export default function Index() {
             );
             const data = await response.json();
             fetchedOwners[ownerId] = data;
-          } catch (error)
-          {
+          } catch (error) {
             console.error(`Error fetching owner ${ownerId}:`, error);
           }
         })
@@ -304,34 +279,47 @@ export default function Index() {
   // Manual refresh function for pull-to-refresh
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    
+
     // Reset all loading flags to allow fresh data fetch
     hasLoadedNearby.current = false;
     hasLoadedRecent.current = false;
     hasLoadedOwners.current = false;
-    
+
     // Reset owners state
     setOwners({});
-    
+
     // Trigger fresh data fetch by updating the auth token ref
     // This will cause the useEffect hooks to run again
     lastAuthToken.current = null;
-    
+
     setRefreshing(false);
   }, []);
 
   return (
     <ThemedView style={{ flex: 1 }}>
-      <View style={{ paddingHorizontal: 20, paddingTop: 20, marginBottom: 12 }}>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{
+          padding: 20,
+          paddingTop: 20,
+          paddingBottom: 40,
+          gap: 20,
+        }}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
+        bounces={false}
+        overScrollMode="never"
+      >
         <Header
           title="Up4Grabs"
           icon="+"
           onIconPress={() => router.push("/post/post-screen-one")}
         />
-        <View style={{ marginTop: 15 }}>
+        <View>
           <SearchBar />
         </View>
-        <View style={{ marginTop: 15 }}>
+        <View>
           <FilterChipRow
             items={[
               { id: "all", title: "All", icon: "🏠" },
@@ -343,19 +331,6 @@ export default function Index() {
             onSelect={(id) => setSelectedFilter(id)}
           />
         </View>
-      </View>
-
-      <ScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={{
-          padding: 20,
-          paddingTop: 10,
-          gap: 15,
-        }}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-        }
-      >
         <ThemedView>
           <ThemedText type="subtitle" style={{ marginBottom: 12 }}>
             Free items near you
@@ -368,7 +343,6 @@ export default function Index() {
                 flexDirection: "row",
                 flexWrap: "wrap",
                 gap: 12,
-                marginHorizontal: -6,
               }}
             >
               {nearbyListings.map((listing) => (
