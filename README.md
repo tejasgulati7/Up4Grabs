@@ -72,15 +72,15 @@ You can view the complete list of user stories and their implementation status i
    User Story: As a claimer, I want to see a list of items recently posted near me in order to easily find what’s available in my neighborhood.
 
    Description:
-   Claimers can explore listings around their location using Near Me and Recently Posted feeds. Each item card shows a photo, title, and time since posted.
+   Claimers can explore listings around their location using Near Me and Recently Posted feeds. Each item card shows a photo, title, distance (when available), and time since posted.
 
    Key Features:
    - Real-time "Free items near you" and “Recently posted” sections
    - Auto-updates when new listings are posted nearby
 
 <p align="center">
-  <img src="frontend\assets\screenshots\home1.png" alt="Home1" width="25%"/>
-  <img src="frontend\assets\screenshots\home2.png" alt="Home2" width="25%"/>
+  <img src="frontend/assets/screenshots/home1.png" alt="Home screen (nearby listings)" width="25%"/>
+  <img src="frontend/assets/screenshots/home2.png" alt="Home screen (recent listings)" width="25%"/>
 </p>
 
 3. [Search and Filter Listings](https://github.com/csc301-2025-f/project-6-Up4Grabs/issues/6#issue-3460931435)
@@ -130,95 +130,19 @@ You can view the complete list of user stories and their implementation status i
    - Secure login and signup flow
    - User session persistence
 
-## Development requirements
+## Project structure and setup
 
-### Prerequisites
+This repository includes both the mobile app and the backend:
 
-- Operating System: macOS, Windows, or Linux
-- Node.js v18+ and npm (or Yarn)
-- Git (for version control)
-- Expo (https://docs.expo.dev/get-started/set-up-your-environment/?platform=android&device=simulated&mode=development-build&buildEnv=local)
-- React Native CLI
-- Android Studio (https://developer.android.com/studio) or Xcode (only on Mac)
+- **Frontend (Expo / React Native)** – see `frontend/README.md` for environment setup, running the app, and tests.
+- **Backend (Supabase)** – see `supabase/readme.md` for database schema, local Supabase CLI setup, and API / edge function documentation.
 
-### Setup
+At a high level you will need:
 
-## Get started with Front-End
+- Node.js 18+ and npm for the frontend
+- A Supabase project (local via CLI or hosted) for the backend
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
 
-0. Clone the repository:
-   ```bash
-   git clone https://github.com/CSC301/<project-6-Up4Grabs>.git
-   cd <frontend>
-   ```
-1. Install dependencies
-   ```bash
-   npm ci
-   ```
-2. Start the app
-   ```bash
-   npx expo start
-   ```
-3. In the output, you'll find options to open the app in a
-
-   - [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-   - [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-   - [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-   - [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-   You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get started with Backend
-1. First, install the following dependencies based on their installation instructions:
-   - [Docker](https://docs.docker.com/engine/install/)
-   - [Supabase](https://supabase.com/docs/guides/local-development/cli/getting-started?queryGroups=platform&platform=macos)
-   - [PostgreSQL](https://www.postgresql.org/download/)
-
-2. Run the following command from the root of the repo
-   ```
-   supabase start
-   ```
-   This command will take a while to run. After it has run, it should output the following information. This information should be all you need to connect the frontend to the local backend instance.
-   ```
-   API URL: http://127.0.0.1:54321
-   GraphQL URL: http://127.0.0.1:54321/graphql/v1
-   S3 Storage URL: http://127.0.0.1:54321/storage/v1/s3
-   MCP URL: http://127.0.0.1:54321/mcp
-   Database URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
-   Studio URL: http://127.0.0.1:54323
-   Mailpit URL: http://127.0.0.1:54324
-   Publishable key: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-   Secret key: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-   S3 Access Key: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-   S3 Secret Key: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-   S3 Region: local
-   ```
-
-3. Run the following command to seed the taxonomy table with the starter values pulled from the Shopify Standard Taxonomy. These values are core to our backend logic.
-   ```
-   export PGUSER=postgres
-   export PGPASSWORD=postgres
-   export PGHOST=127.0.0.1
-   export PGPORT=54322
-   export PGDATABASE=postgres
-   
-   psql -c "\copy taxonomy_attributes FROM 'supabase/seed/taxonomy_attributes_rows.csv' WITH (FORMAT CSV, HEADER true)"
-   psql -c "\copy taxonomy_categories FROM 'supabase/seed/taxonomy_categories_rows.csv' WITH (FORMAT CSV, HEADER true)"
-   ```
-
-4. Verify that the tables were populated. Run the following command and check that the output has some taxonomy information
-   ```
-   PGUSER=postgres PGPASSWORD=postgres PGHOST=127.0.0.1 PGPORT=54322 PGDATABASE=postgres psql <<EOF
-   SELECT * FROM taxonomy_categories LIMIT 5;
-   SELECT * FROM taxonomy_attributes LIMIT 5;
-   EOF
-   ```
-
-### Notes
-
-- Make sure your emulator/device is running.
-- For more info, see the official React Native docs: https://reactnative.dev/docs/environment-setup
 
 ## Deployment and Github Workflow
 
