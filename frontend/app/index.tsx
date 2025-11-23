@@ -317,7 +317,7 @@ export default function Index() {
           onIconPress={() => router.push("/post/post-screen-one")}
         />
         <View>
-          <SearchBar />
+          <SearchBar messaging={false}/>
         </View>
         <View>
           <FilterChipRow

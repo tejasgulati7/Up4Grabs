@@ -4,7 +4,7 @@ import Header from "./components/header";
 import { SearchBar } from "./components/home/search-bar";
 import { ScrollView, View, ActivityIndicator } from "react-native";
 import MessageBlock from "./components/messages/message-block";
-import { useRouter } from "expo-router";
+import { useRouter, useLocalSearchParams } from "expo-router";
 import supabase, { SUPABASE_URL } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth-context";
 import { useState, useEffect } from "react";
@@ -19,6 +19,7 @@ type chatFullInfo = {
   ownerName: string;
   ownerImage: number | string;
   timeOfLastMessage: string;
+  lastMessage: string;
 };
 
 
@@ -29,6 +30,7 @@ export default function Messages() {
   const [userId, setUserId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [authChecked, setAuthChecked] = useState(false);
+  const { query } = useLocalSearchParams<{ query?: string }>();
 
   useEffect(() => {
     let mounted = true;
@@ -107,6 +109,17 @@ export default function Messages() {
             
             const ownerInfo = await owner.json();
 
+            const messages = await fetch(
+              `${SUPABASE_URL}/functions/v1/messaging/conversations/${chat.id}/messages`,
+              {
+                headers: {
+                  Authorization: `Bearer ${auth.accessToken}`,
+                },
+                method: "GET"
+              }
+            );
+            const dataMessages = await messages.json();
+
             return {
               id: chat.id,
               ownerId: ownerId,
@@ -115,11 +128,15 @@ export default function Messages() {
               listingImage: listing.photoUrls?.[0] ?? null,
               ownerName: ownerInfo.displayName,
               ownerImage: ownerInfo.photoUrl ?? null,
-              timeOfLastMessage: chat.last_message_at
+              timeOfLastMessage: chat.last_message_at,
+              lastMessage: dataMessages[dataMessages.length - 1]?.text ?? null
             }
           })
         );
-       setChats(chatInfo);
+
+      const filterChatInfo = query ? chatInfo.filter(chat => chat.ownerName?.toLowerCase().includes(String(query).toLowerCase())) : chatInfo;
+
+       setChats(filterChatInfo);
       } catch (error) {
         console.error("Error getting message chats:", error);
       } finally {
@@ -155,15 +172,14 @@ export default function Messages() {
       >
         <Header title="Messages" />
         <ThemedView
-          style={{ flex: 1, alignItems: "center", justifyContent: "center" }}
+          style={{ flex: 1, alignItems: "center" }}
         >
-          <View style={{ marginTop: 15 }}>
+          <View style={{ marginTop: 15, width: "100%"}}>
             <View style={{ marginBottom: 20 }}>
-            <SearchBar />
+            <SearchBar messaging={true}/>
             </View>
-            
-
-            {chats.map((chat) => (
+            {chats.length > 0 ? 
+            (chats.map((chat) => (
               <MessageBlock
                 key={chat.id}
                 imageProfile={chat.ownerImage}
@@ -171,7 +187,7 @@ export default function Messages() {
                 name={chat.ownerName}
                 title={chat.listingTitle}
                 timeAgo={getTimeAgo(chat.timeOfLastMessage)}
-                lastMessage="Yeah I'll be there!"
+                lastMessage={chat.lastMessage}
                 
                 onPress={() => router.push({
                   pathname: "/components/messages/message-chat",
@@ -186,7 +202,8 @@ export default function Messages() {
                   },
                 })}
                 />
-            ))}
+            ))) : query ? <ThemedText style={{textAlign: "center", marginTop: 20}}>{"No user matches the search"}</ThemedText> 
+            : <ThemedText style={{textAlign: "center", marginTop: 20}}>{"Start a chat with a user to see chats here"}</ThemedText>}
             
           </View>
         </ThemedView>

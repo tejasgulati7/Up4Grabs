@@ -8,6 +8,8 @@ import { useAuth } from "@/lib/auth-context";
 import { useState, useEffect, useRef } from "react";
 import { SUPABASE_URL } from "@/lib/supabase";
 import { useThemeColor } from "../../hooks/use-theme-color";
+import { LinearGradient } from "expo-linear-gradient";
+import { Ionicons } from "@expo/vector-icons";
 
 type messageInfo = {
   id: string;
@@ -16,6 +18,27 @@ type messageInfo = {
   photoUrl: number | string;
   senderId: string;
   text: string;
+};
+
+type aiMessageInfo = {
+  senderId: string,
+  message: string
+}
+
+type Listing = {
+  id: string;
+  ownerId: string;
+  title: string;
+  description: string;
+  status: string;
+  createdAt: string;
+  condition: string;
+  photoUrls: string[];
+  expiresAt: string | null;
+  attributes: Record<string, string>;
+  categoryPath: string;
+  publicCenter: string;
+  preciseLocation: string | null;
 };
 
 export function MessageChat() {
@@ -30,11 +53,13 @@ export function MessageChat() {
     const listingImage = params.listingImage ? params.listingImage : require("@/assets/images/icon.png");
     const ownerName = params.ownerName;
     const ownerImage = params.ownerImage ? params.ownerImage : require("@/assets/images/icon.png");
+    const chatbot = params.chatbot ? params.chatbot : null;
 
     const [messages, setMessages] = useState<messageInfo[]>([]);
     const [loading, setLoading] = useState(true);
     const [inputText, setInputText] = useState("");
-    const backgroundColor = useThemeColor({}, 'background');
+    const [aiResponse, setAiResponse] = useState<aiMessageInfo[]>([]);
+    const [listing, setListing] = useState<Listing>();
     const scrollView = useRef<ScrollView>(null);
 
     const sendMessage = async (message: string) => {
@@ -62,6 +87,36 @@ export function MessageChat() {
         console.log("Error sending message ", error)
       }
     }
+
+    const sendAIMessage = async (message: string) => {
+      try {
+        setAiResponse(prev => [...prev, { senderId: "me", message: message}]);
+        setInputText("")
+        const response = await fetch(
+          `${SUPABASE_URL}/functions/v1/chatbot/${listingId}`,
+          {
+            headers: {
+              Authorization: `Bearer ${auth.accessToken}`,
+              "Content-Type": "application/json"
+            },
+            method: "POST",
+            body: JSON.stringify({
+              message: message,
+            })
+          }
+        );
+        const data = await response.json();
+        if (response.ok) {
+          setAiResponse(prev => [...prev, { senderId: "ai", message: data.reply}]);
+          return;
+        } else {
+          console.log("Error in sending a message, bad response", response)
+        }
+
+      } catch (error) {
+        console.log("Error sending message to the AI", error)
+      }
+    }
   
     const reloadMessage = async () => {
       try {
@@ -84,6 +139,36 @@ export function MessageChat() {
     }
 
     useEffect(() => {
+
+      const getListing = async () => {
+        try {
+          const listingInfo = await fetch(
+            `${SUPABASE_URL}/functions/v1/listings/${listingId}`,
+            {
+              headers: {
+                Authorization: `Bearer ${auth.accessToken}`,
+              },
+              method: "GET"
+            }
+          );
+  
+          const data = await listingInfo.json();
+
+          setListing(data);
+  
+        } catch (error) {
+          console.error("Error getting listing", error);
+        }
+      }
+
+
+    });
+
+    useEffect(() => {
+      if (chatbot) {
+        return;
+      }
+
       const inter = setInterval(() => {
         reloadMessage();
       }, 2500);
@@ -92,6 +177,11 @@ export function MessageChat() {
     }, []);
 
     useEffect(() => {
+      if (chatbot) {
+        setLoading(false);
+        return;
+      }
+
       let mounted = true;
       const getMessages = async () => {
         if (!auth.accessToken) {
@@ -126,13 +216,14 @@ export function MessageChat() {
       mounted = false;
     };
 
-    }, [auth.accessToken]);
+    }, [auth.accessToken, chatbot]);
 
     useEffect(() => {
       if (scrollView.current) {
         scrollView.current.scrollToEnd({ animated: true });
       }
     })
+
 
     if (loading) {
       return (
@@ -146,6 +237,105 @@ export function MessageChat() {
     }
     
 
+  if (chatbot) {
+    return (
+      <KeyboardAvoidingView style={{flex: 1, backgroundColor: "#111"}} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+        <ThemedView style={styles.container}>
+              <ThemedView style={styles.header}>
+                  <View style={styles.right}>
+                      <ThemedButton
+                              buttonType="circular"
+                              icon="←"
+                              onPress={() => router.back()}
+                          />
+                  </View>
+  
+                  
+                  {/* <Image source={ownerImage as any} style={styles.imageProfile} /> */}
+                  <LinearGradient
+                    colors={["#8B5CF6", "#EC4899"]}
+                    start={{ x:0, y:0 }}
+                    end={{ x:1, y:1 }}
+                    style={styles.aiProfile}
+                    >    
+                        <Ionicons name="sparkles-outline" size={24} color="#FFF" />
+                    </LinearGradient>
+                  <View style={styles.detailColumn}>
+                      <ThemedText type="defaultSemiBold" numberOfLines={2}>{"Up4Grabs AI"}</ThemedText>
+                  </View>
+              </ThemedView>
+  
+              <ThemedView style={styles.card}>
+                  <Image source={listingImage as any} style={styles.itemImage} />
+                  <View style={{ flex: 1 }}>
+                      <ThemedText style={styles.title}>{listingTitle}</ThemedText>
+                      <ThemedText style={styles.posterText}>{"Free Item"}</ThemedText>
+                  </View>
+                  <TouchableOpacity 
+                    onPress={() => {
+                      router.push({
+                        pathname: `/listing/${listingId}` as any,
+                        params: {
+                          listingData: JSON.stringify(listing),
+                        },
+                      });
+                    }}
+                    >
+                      <ThemedText style={styles.view}>View item</ThemedText>
+                  </TouchableOpacity>
+  
+              </ThemedView>
+  
+              <ScrollView
+              style={{ flex: 1 }}
+              contentContainerStyle={{
+                gap: 20,
+              }}
+              ref={scrollView}
+            >
+              <ThemedView style={{alignItems:"center"}}>
+                {aiResponse.length === 0 ?
+                <ThemedText style={styles.placeholderText}>{`Start chatting with our AI`}</ThemedText> :
+                (aiResponse.map((message, index) => (
+                    <View
+                    key={index}
+                    style = {{
+                      alignSelf: message.senderId === "ai" ? "flex-start" : "flex-end",
+                      backgroundColor: message.senderId === "ai" ? "#2a2a2a" : "#FA2B36",
+                      padding: 10,
+                      borderRadius: 12,
+                      maxWidth: "75%",
+                      marginBottom: 10
+                    }}>
+                      <ThemedText style={{ color: "white" }}>{message.message}</ThemedText>
+                    </View>
+                )))
+                }
+              </ThemedView>
+  
+        </ScrollView>
+        <ThemedView style={styles.inputCard}>
+            <TextInput
+            placeholder="Your message here"
+            placeholderTextColor="#888"
+            style={styles.inputText}
+            value={inputText}
+            onChangeText={setInputText}/>
+            <ThemedButton
+              buttonType="circular"
+              icon="➤"
+              onPress={async () => {
+                if (!inputText.trim()) return;
+              await sendAIMessage(inputText.trim())
+              }}
+            />
+        </ThemedView> 
+      </ThemedView> 
+        
+      </KeyboardAvoidingView>
+      
+    );
+  }
 
   return (
     <KeyboardAvoidingView style={{flex: 1, backgroundColor: "#111"}} behavior={Platform.OS === "ios" ? "padding" : "height"}>
@@ -155,7 +345,7 @@ export function MessageChat() {
                     <ThemedButton
                             buttonType="circular"
                             icon="←"
-                            onPress={() => router.push("/messages")}
+                            onPress={() => router.back()}
                         />
                 </View>
 
@@ -175,14 +365,14 @@ export function MessageChat() {
                     <ThemedText style={styles.posterText}>{"Free Item"}</ThemedText>
                 </View>
                 <TouchableOpacity 
-                  // onPress={() => {
-                  //   router.push({
-                  //     pathname: `/listing/${listingId}` as any,
-                  //     params: {
-                  //       listingData: JSON.stringify(listing),
-                  //     },
-                  //   });
-                  // }}
+                  onPress={() => {
+                    router.push({
+                      pathname: `/listing/${listingId}` as any,
+                      params: {
+                        listingData: JSON.stringify(listing),
+                      },
+                    });
+                  }}
                   >
                     <ThemedText style={styles.view}>View item</ThemedText>
                 </TouchableOpacity>
@@ -199,7 +389,6 @@ export function MessageChat() {
             <ThemedView style={{alignItems:"center"}}>
               {messages.length === 0 ?
               <ThemedText style={styles.placeholderText}>{`Start chatting with ${ownerName}`}</ThemedText> :
-              // <ThemedText>{"hi"}</ThemedText>
               (messages.map((message) => (
                   <View
                   key={message.id}
@@ -318,6 +507,15 @@ const styles = StyleSheet.create({
     height: 45,
     borderRadius: 25,
     marginLeft: 19
+  },
+  aiProfile: {
+    marginRight: 10,
+    width: 45,
+    height: 45,
+    borderRadius: 25,
+    marginLeft: 19,
+    alignItems: "center",
+    justifyContent: "center"
   },
   itemImage: {
     width: 60,

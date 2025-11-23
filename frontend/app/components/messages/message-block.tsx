@@ -67,7 +67,7 @@ export function MessageBlock({
           
           {lastMessage ? (
               <ThemedText style={styles.messageText}>{lastMessage}</ThemedText>
-            ) : null}
+            ) : <ThemedText style={styles.messageText}>{"No messages yet!"}</ThemedText>}
           
         </View>
       </View>

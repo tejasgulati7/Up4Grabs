@@ -7,11 +7,13 @@ import { ThemedView } from "../themed-view";
 type SearchBarProps = {
   onSearchResults?: (results: any[]) => void;
   disableNavigation?: boolean;
+  messaging: boolean;
 };
 
 export function SearchBar({
   onSearchResults,
   disableNavigation,
+  messaging
 }: SearchBarProps) {
   const router = useRouter();
   const [query, setQuery] = useState('');
@@ -19,7 +21,11 @@ export function SearchBar({
 
   const handleSubmit = () => {
     if (!query.trim()) return;
-    router.push(`/search-results?query=${encodeURIComponent(query.trim())}`);
+    if (messaging) {
+      router.push(`/messages?query=${encodeURIComponent(query.trim())}`); 
+    } else {
+      router.push(`/search-results?query=${encodeURIComponent(query.trim())}`);
+    }
   };
 
   const clearSearch = () => {
