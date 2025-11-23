@@ -637,6 +637,26 @@ No body required.
 
 If a conversation already exists the endpoint returns `200` with the same shape.
 
+### Get conversation `GET /messaging/conversations/{conversationId}`
+
+**Request**
+
+`GET /functions/v1/messaging/conversations/b7b5d4ec-7b5e-4d02-9e73-66a8ab320001`
+
+**Response 200**
+
+```json
+{
+  "id": "b7b5d4ec-7b5e-4d02-9e73-66a8ab320001",
+  "listing_id": "f9c7f9c0-7a4b-4c8b-9f1e-2b55a5c8b001",
+  "participantIds": [
+    "6fbcf2a1-8a5c-4c2d-9d55-9a9b01fd0001",
+    "8b5fa3b9-7cd3-41b8-8f41-9f0f6c1e0001"
+  ],
+  "last_message_at": "2025-01-05T10:10:00.000Z"
+}
+```
+
 ### List messages `GET /messaging/conversations/{conversationId}/messages`
 
 **Request**
