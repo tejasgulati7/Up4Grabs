@@ -1,0 +1,370 @@
+import { StyleSheet, ScrollView, View, TouchableOpacity, ActivityIndicator, TextInput, Platform, KeyboardAvoidingView } from "react-native";
+import { Image } from "expo-image";
+import { ThemedText } from "../themed-text";
+import ThemedView from "../themed-view";
+import ThemedButton from "../themed-button";
+import { useRouter, useLocalSearchParams } from "expo-router";
+import { useAuth } from "@/lib/auth-context";
+import { useState, useEffect, useRef } from "react";
+import { SUPABASE_URL } from "@/lib/supabase";
+import { useThemeColor } from "../../hooks/use-theme-color";
+
+type messageInfo = {
+  id: string;
+  conversationId: string;
+  createdAt: string;
+  photoUrl: number | string;
+  senderId: string;
+  text: string;
+};
+
+export function MessageChat() {
+    const router = useRouter();
+    const { auth } = useAuth();
+    const params = useLocalSearchParams();
+
+    const id = params.id;
+    const ownerId = params.ownerId;
+    const listingId = params.listingId;
+    const listingTitle = params.listingTitle;
+    const listingImage = params.listingImage ? params.listingImage : require("@/assets/images/icon.png");
+    const ownerName = params.ownerName;
+    const ownerImage = params.ownerImage ? params.ownerImage : require("@/assets/images/icon.png");
+
+    const [messages, setMessages] = useState<messageInfo[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [inputText, setInputText] = useState("");
+    const backgroundColor = useThemeColor({}, 'background');
+    const scrollView = useRef<ScrollView>(null);
+
+    const sendMessage = async (message: string) => {
+      try {
+        const response = await fetch(
+          `${SUPABASE_URL}/functions/v1/messaging/conversations/${id}/messages`,
+          {
+            headers: {
+              Authorization: `Bearer ${auth.accessToken}`,
+            },
+            method: "POST",
+            body: JSON.stringify({
+              text: message,
+              photo_url: null,
+            })
+          }
+        );
+        if (response.ok) {
+          return;
+        } else {
+          console.log("Error in sending a message, bad response", response)
+        }
+
+      } catch (error) {
+        console.log("Error sending message ", error)
+      }
+    }
+  
+    const reloadMessage = async () => {
+      try {
+        const response = await fetch(
+          `${SUPABASE_URL}/functions/v1/messaging/conversations/${id}/messages`,
+          {
+            headers: {
+              Authorization: `Bearer ${auth.accessToken}`,
+            },
+            method: "GET"
+          }
+        );
+        const data = await response.json();
+
+        setMessages(data);
+
+      } catch (error) {
+        console.error("Error getting messages:", error);
+      }
+    }
+
+    useEffect(() => {
+      const inter = setInterval(() => {
+        reloadMessage();
+      }, 2500);
+
+      return () => clearInterval(inter);
+    }, []);
+
+    useEffect(() => {
+      let mounted = true;
+      const getMessages = async () => {
+        if (!auth.accessToken) {
+          return;
+        }
+
+        try {
+          const response = await fetch(
+            `${SUPABASE_URL}/functions/v1/messaging/conversations/${id}/messages`,
+            {
+              headers: {
+                Authorization: `Bearer ${auth.accessToken}`,
+              },
+              method: "GET"
+            }
+          );
+          const data = await response.json();
+
+          setMessages(data);
+
+        } catch (error) {
+          console.error("Error getting messages:", error);
+        } finally {
+          if (mounted) setLoading(false);
+        }
+
+
+      } 
+      getMessages();
+      console.log(messages);
+      return () => {
+      mounted = false;
+    };
+
+    }, [auth.accessToken]);
+
+    useEffect(() => {
+      if (scrollView.current) {
+        scrollView.current.scrollToEnd({ animated: true });
+      }
+    })
+
+    if (loading) {
+      return (
+        <ThemedView
+          style={{ flex: 1, alignItems: "center", justifyContent: "center" }}
+        >
+          <ActivityIndicator size="large" color="#FA2B36" />
+          <ThemedText style={{ marginTop: 12 }}>Loading messages...</ThemedText>
+        </ThemedView>
+      );
+    }
+    
+
+
+  return (
+    <KeyboardAvoidingView style={{flex: 1, backgroundColor: "#111"}} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+      <ThemedView style={styles.container}>
+            <ThemedView style={styles.header}>
+                <View style={styles.right}>
+                    <ThemedButton
+                            buttonType="circular"
+                            icon="←"
+                            onPress={() => router.push("/messages")}
+                        />
+                </View>
+
+                
+                <Image source={ownerImage as any} style={styles.imageProfile} />
+                <View style={styles.detailColumn}>
+                    <ThemedText type="defaultSemiBold" numberOfLines={2}>{ownerName}</ThemedText>
+                    <ThemedText style={styles.posterText}>{"Active Now"}</ThemedText>
+                </View>
+
+            </ThemedView>
+
+            <ThemedView style={styles.card}>
+                <Image source={listingImage as any} style={styles.itemImage} />
+                <View style={{ flex: 1 }}>
+                    <ThemedText style={styles.title}>{listingTitle}</ThemedText>
+                    <ThemedText style={styles.posterText}>{"Free Item"}</ThemedText>
+                </View>
+                <TouchableOpacity 
+                  // onPress={() => {
+                  //   router.push({
+                  //     pathname: `/listing/${listingId}` as any,
+                  //     params: {
+                  //       listingData: JSON.stringify(listing),
+                  //     },
+                  //   });
+                  // }}
+                  >
+                    <ThemedText style={styles.view}>View item</ThemedText>
+                </TouchableOpacity>
+
+            </ThemedView>
+
+            <ScrollView
+            style={{ flex: 1 }}
+            contentContainerStyle={{
+              gap: 20,
+            }}
+            ref={scrollView}
+          >
+            <ThemedView style={{alignItems:"center"}}>
+              {messages.length === 0 ?
+              <ThemedText style={styles.placeholderText}>{`Start chatting with ${ownerName}`}</ThemedText> :
+              // <ThemedText>{"hi"}</ThemedText>
+              (messages.map((message) => (
+                  <View
+                  key={message.id}
+                  style = {{
+                    alignSelf: message.senderId === ownerId ? "flex-start" : "flex-end",
+                    backgroundColor: message.senderId === ownerId ? "#2a2a2a" : "#FA2B36",
+                    padding: 10,
+                    borderRadius: 12,
+                    maxWidth: "75%",
+                    marginBottom: 10
+                  }}>
+                    <ThemedText style={{ color: "white" }}>{message.text}</ThemedText>
+                  </View>
+              )))
+              }
+            </ThemedView>
+
+      </ScrollView>
+      <ThemedView style={styles.inputCard}>
+          <TextInput
+          placeholder="Your message here"
+          placeholderTextColor="#888"
+          style={styles.inputText}
+          value={inputText}
+          onChangeText={setInputText}/>
+          <ThemedButton
+            buttonType="circular"
+            icon="➤"
+            onPress={async () => {
+              if (!inputText.trim()) return;
+            await sendMessage(inputText.trim())
+            setInputText("")
+            reloadMessage()}}
+          />
+      </ThemedView> 
+    </ThemedView> 
+      
+    </KeyboardAvoidingView>
+    
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    paddingTop: 40,
+    gap: 20,
+  },
+  inputCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    padding: 12,
+    backgroundColor: "#111",
+    borderTopWidth: 1,
+    borderColor: "#222",
+  },
+  inputText: {
+    flex: 1,
+    backgroundColor: "#2a2a2a",
+    borderRadius: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    color: "white",
+    marginRight: 15
+  },
+  view: {
+    fontSize: 14,
+    marginLeft: -2,
+    color: "#FA2B36"
+  },
+  header: {
+    alignItems: "center",
+    flexDirection: "row",
+    padding: 10
+  },
+  right: {
+    marginLeft: 12,
+  },
+  left: {
+    marginRight: 12,
+  },
+  title: {
+    fontSize: 15,
+  },
+  card: {
+    overflow: "hidden",
+    flexDirection: "row",
+    alignItems: "center",
+    borderRadius: 12,
+    borderColor: "#B0B0B0",
+    padding: 14,
+    marginBottom: 8,
+    marginHorizontal: 16,
+    backgroundColor: "#1a1a1a",
+  },
+  messageText: {
+    fontSize: 15,
+    marginTop: 8
+  },
+  imageContainer: {
+    width: "30%",
+    height: 110,
+  },
+  image: {
+    width: "100%",
+    height: "100%",
+    borderRadius: 18,
+  },
+  imageProfile: {
+    marginRight: 10,
+    width: 45,
+    height: 45,
+    borderRadius: 25,
+    marginLeft: 19
+  },
+  itemImage: {
+    width: 60,
+    height: 60,
+    borderRadius: 10,
+    marginRight: 12
+  },
+  favButton: {
+    position: "absolute",
+    top: 8,
+    left: 8,
+  },
+  star: {
+    fontSize: 10,
+    lineHeight: 12,
+    marginLeft: 10,
+    marginTop: 5,
+    marginRight: -3,
+  },
+  info: {
+    marginTop: 10,
+  },
+  chatName: {
+    marginBottom: 5,
+  },
+  detailColumn: {
+    flexDirection: "column",
+  },
+  rowStyle: {
+    flexDirection: "row",
+    marginTop: 2,
+  },
+  meta: {
+    fontSize: 14,
+    color: "#6b6b6b",
+    marginTop: -2,
+  },
+  posterText: {
+    fontSize: 14,
+    color: "#6b6b6b",
+    marginTop: -5
+  },
+  placeholderText: {
+    fontSize: 18,
+    color: "#6b6b6b",
+    marginTop: -5
+  },
+});
+
+export default MessageChat;
