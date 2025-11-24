@@ -208,7 +208,17 @@ export default function Profile() {
           gap: 20,
         }}
       >
-        <Header title="Profile" />
+        <Header
+          title="Profile"
+          icon={
+            <Ionicons
+              name="settings-outline"
+              size={24}
+              color={isDark ? "#fff" : "#000"}
+            />
+          }
+          onIconPress={() => router.push("/profile/settings" as any)}
+        />
         <View
           style={[styles.profileHeader, isDark && styles.profileHeaderDark]}
         >
