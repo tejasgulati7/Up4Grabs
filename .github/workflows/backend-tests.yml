@@ -69,16 +69,7 @@ jobs:
         if: always()
         working-directory: supabase/functions
         run: |
-          deno coverage coverage --lcov --output=coverage.lcov
           deno coverage coverage --detailed
-
-      - name: Upload coverage report
-        if: always()
-        uses: codecov/codecov-action@v4
-        with:
-          files: ./supabase/functions/coverage.lcov
-          flags: backend
-          name: backend-coverage
 
       - name: Stop Supabase
         if: always()
