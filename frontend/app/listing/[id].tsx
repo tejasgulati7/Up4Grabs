@@ -305,6 +305,34 @@ export default function ListingDetail() {
     }
   };
 
+  const startChat = async () => {
+    if (!auth.accessToken) {
+      setLoadingListing(false);
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        `${SUPABASE_URL}/functions/v1/messaging/conversations/${id}`,
+        {
+          headers: {
+            Authorization: `Bearer ${auth.accessToken}`,
+          },
+          method: "POST"
+        }
+      );
+
+      if (response.ok) {
+        return;
+      } else {
+        console.log("Error in sending a message, bad response", response)
+      }
+     
+    } catch (error) {
+      console.error("Error starting a chat with owner:", error);
+    } 
+  };
+
   const headerOpacity = scrollY.interpolate({
     inputRange: [0, 150],
     outputRange: [0, 1],
@@ -548,6 +576,7 @@ export default function ListingDetail() {
               backgroundColor: "#fff9e6",
               padding: 12,
               borderRadius: 10,
+              marginBottom: 20
             }}
           >
             <ThemedText type="defaultSemiBold" style={{ marginBottom: 6 }}>
@@ -558,6 +587,13 @@ export default function ListingDetail() {
               personal information until you meet in person.
             </ThemedText>
           </View>
+         
+        <ThemedButton
+          buttonType="primary"
+          title={"Message owner"}
+          onPress={startChat}
+        />
+      
         </ThemedView>
       </Animated.ScrollView>
 
