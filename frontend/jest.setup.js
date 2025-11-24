@@ -30,7 +30,7 @@ jest.mock("react-native-reanimated", () => {
 
   return {
     default: {
-      call: () => {},
+      call: () => { },
     },
     useSharedValue: jest.fn((val) => ({ value: val })),
     useAnimatedStyle: jest.fn((cb) => cb()),
@@ -76,6 +76,11 @@ jest.mock("react-native-gesture-handler", () => {
     Directions: {},
   };
 });
+
+// Mock @react-native-async-storage/async-storage
+jest.mock("@react-native-async-storage/async-storage", () =>
+  require("@react-native-async-storage/async-storage/jest/async-storage-mock")
+);
 
 // Mock console methods to reduce noise
 global.console = {
