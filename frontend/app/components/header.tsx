@@ -9,8 +9,10 @@ export type HeaderProps = {
   // Has optional subtitle and button
   title: string;
   subtitle?: string;
-  icon?: string;
+  icon?: string | React.ReactNode;
   onIconPress?: () => void;
+  notificationIcon?: React.ReactNode;
+  onNotificationPress?: () => void;
   style?: ViewStyle;
   post?: boolean;
 };
@@ -20,6 +22,8 @@ export default function Header({
   subtitle,
   icon,
   onIconPress,
+  notificationIcon,
+  onNotificationPress,
   style,
   post,
 }: HeaderProps) {
@@ -127,7 +131,7 @@ export default function Header({
         style={[styles.fullWidthDivider, { backgroundColor: borderColor }]}
       />
       
-      {icon === "back" ? renderRightButton() : <View style={styles.leftPlaceholder} />}
+      {icon === "back" && renderRightButton()}
       
       <View style={styles.left}>
         <ThemedText type="title">{title}</ThemedText>
@@ -143,7 +147,19 @@ export default function Header({
         ) : null}
       </View>
 
-      {icon !== "back" && renderRightButton()}
+      {icon !== "back" && (
+        <View style={styles.rightContainer}>
+          {notificationIcon && onNotificationPress && (
+            <ThemedButton
+              buttonType="circular"
+              icon={notificationIcon}
+              onPress={onNotificationPress}
+              style={{ marginRight: 8 }}
+            />
+          )}
+          {renderRightButton()}
+        </View>
+      )}
     </View>
   );
 }
@@ -172,10 +188,6 @@ const styles = StyleSheet.create({
   leftButton: {
     marginRight: 12,
   },
-  leftPlaceholder: {
-    width: 40,
-    height: 40,
-  },
   backButton: {
     position: "absolute",
     left: 12,
@@ -189,6 +201,11 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   right: {
+    marginLeft: 12,
+  },
+  rightContainer: {
+    flexDirection: "row",
+    alignItems: "center",
     marginLeft: 12,
   },
   rightPlaceholder: {
