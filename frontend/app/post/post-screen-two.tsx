@@ -110,9 +110,6 @@ export default function PostTwo() {
 
     router.push("/post/post-screen-three");
   };
-  useEffect(() => {
-    console.log("category", category);
-  }, [category]);
 
   return (
     <ThemedView style={{ flex: 1 }}>

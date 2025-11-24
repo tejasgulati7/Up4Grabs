@@ -93,7 +93,6 @@ const PostPageOne = () => {
 
         if (autofillRes.ok) {
           autofillData = await autofillRes.json();
-          console.log("autofillData", autofillData);
         } else {
           console.error("AI autofill failed:", await autofillRes.text());
         }
