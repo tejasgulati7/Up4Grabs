@@ -5,10 +5,10 @@ import {
   StyleSheet,
   Pressable,
   Modal,
-  Dimensions,
   Image,
   useColorScheme,
   ActivityIndicator,
+  useWindowDimensions,
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ThemedView } from "./components/themed-view";
@@ -21,8 +21,6 @@ import { useLocation } from "./hooks/use-location";
 import { Card } from "./components/home/card";
 import { useRouter } from "expo-router";
 import { getDistance, getTimeAgo } from "./utils/location";
-
-const { width } = Dimensions.get("window");
 
 const TAXONOMY_CACHE_KEY = "taxonomy_cache";
 const CACHE_EXPIRY_MS = 24 * 60 * 60 * 1000;
@@ -72,6 +70,7 @@ type WatchlistEntry = {
 
 export default function Watchlist() {
   const { auth } = useAuth();
+  const { width } = useWindowDimensions();
   const [watching, setWatching] = useState<Set<string>>(new Set());
   const [watchlistItems, setWatchlistItems] = useState<WatchlistItem[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
@@ -1016,6 +1015,7 @@ export default function Watchlist() {
                                 item.photoUrls && item.photoUrls.length > 0
                                   ? { uri: item.photoUrls[0] }
                                   : undefined;
+                              const cardWidth = Math.min(160, width * 0.4);
 
                               return (
                                 <Card
@@ -1035,7 +1035,7 @@ export default function Watchlist() {
                                       },
                                     });
                                   }}
-                                  style={styles.itemCard}
+                                  style={{ ...styles.itemCard, width: cardWidth }}
                                 />
                               );
                             })}
@@ -1373,19 +1373,17 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   grid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
+    flexDirection: "column",
     gap: 8,
-    justifyContent: "space-between",
   },
   tile: {
-    width: (width - 20 * 2 - 8) / 2 - 4,
+    width: "100%",
     minHeight: 85,
     backgroundColor: "transparent",
     borderWidth: 2,
     borderColor: "#e9e9e9",
     borderRadius: 12,
-    padding: 8,
+    padding: 12,
     marginBottom: 8,
     flexDirection: "row",
     alignItems: "flex-start",
@@ -1421,9 +1419,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   tileSubtitle: {
-    marginTop: 1,
-    fontSize: 11,
-    lineHeight: 14,
+    marginTop: 4,
+    fontSize: 13,
+    lineHeight: 18,
   },
   checkmark: {
     width: 18,
@@ -1501,7 +1499,6 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   itemCard: {
-    width: 160,
     marginRight: 12,
   },
   thumbnail: {
