@@ -306,6 +306,10 @@ export default function ListingDetail() {
   };
 
   const startChat = async () => {
+    if (!listing) {
+      return;
+    }
+
     if (!auth.accessToken) {
       setLoadingListing(false);
       return;
@@ -323,6 +327,19 @@ export default function ListingDetail() {
       );
 
       if (response.ok) {
+        const conversation = await response.json();
+        router.push({
+          pathname: "/components/messages/message-chat",
+          params: {
+            id: conversation.id,
+            ownerId: listing.ownerId,
+            listingId: listing.id,
+            listingTitle: listing.title,
+            listingImage: listing.photoUrls?.[0] ?? "",
+            ownerName: owner?.displayName ?? "User",
+            ownerImage: owner?.photoUrl ?? "",
+          },
+        });
         return;
       } else {
         console.log("Error in sending a message, bad response", response)

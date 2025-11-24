@@ -63,10 +63,10 @@ export default function Messages() {
   useEffect(() => {
     let mounted = true;
     const getMessageChats = async () => {
-      if (!auth.accessToken) {
+      if (!auth.accessToken || !userId) {
         return;
       }
-    
+
       try {
         const response = await fetch(
           `${SUPABASE_URL}/functions/v1/messaging/conversations`,
@@ -74,11 +74,11 @@ export default function Messages() {
             headers: {
               Authorization: `Bearer ${auth.accessToken}`,
             },
-            method: "GET"
+            method: "GET",
           }
         );
         const data = await response.json();
-        
+
         const chatInfo: chatFullInfo[] = await Promise.all(
           data.map(async (chat: any) => {
             const listingInfo = await fetch(
@@ -87,27 +87,27 @@ export default function Messages() {
                 headers: {
                   Authorization: `Bearer ${auth.accessToken}`,
                 },
-                method: "GET"
+                method: "GET",
               }
             );
 
             const listing = await listingInfo.json();
 
-            const ownerId = chat.participantIds.find(
-              (id: String) => id !== userId 
-            )
+            const otherParticipantId = chat.participantIds.find(
+              (id: string) => id !== userId
+            );
 
-            const owner = await fetch(
-              `${SUPABASE_URL}/functions/v1/users/${ownerId}`,
+            const otherParticipant = await fetch(
+              `${SUPABASE_URL}/functions/v1/users/${otherParticipantId}`,
               {
                 headers: {
                   Authorization: `Bearer ${auth.accessToken}`,
                 },
-                method: "GET"
+                method: "GET",
               }
             );
-            
-            const ownerInfo = await owner.json();
+
+            const otherInfo = await otherParticipant.json();
 
             const messages = await fetch(
               `${SUPABASE_URL}/functions/v1/messaging/conversations/${chat.id}/messages`,
@@ -115,39 +115,48 @@ export default function Messages() {
                 headers: {
                   Authorization: `Bearer ${auth.accessToken}`,
                 },
-                method: "GET"
+                method: "GET",
               }
             );
             const dataMessages = await messages.json();
 
             return {
               id: chat.id,
-              ownerId: ownerId,
+              ownerId: otherParticipantId,
               listingId: chat.listing_id,
               listingTitle: listing.title,
               listingImage: listing.photoUrls?.[0] ?? null,
-              ownerName: ownerInfo.displayName,
-              ownerImage: ownerInfo.photoUrl ?? null,
+              ownerName: otherInfo.displayName,
+              ownerImage: otherInfo.photoUrl ?? null,
               timeOfLastMessage: chat.last_message_at,
-              lastMessage: dataMessages[dataMessages.length - 1]?.text ?? null
-            }
+              lastMessage: dataMessages[dataMessages.length - 1]?.text ?? null,
+            };
           })
         );
 
-      const filterChatInfo = query ? chatInfo.filter(chat => chat.ownerName?.toLowerCase().includes(String(query).toLowerCase())) : chatInfo;
+        const filterChatInfo = query
+          ? chatInfo.filter((chat) =>
+              chat.ownerName
+                ?.toLowerCase()
+                .includes(String(query).toLowerCase())
+            )
+          : chatInfo;
 
-       setChats(filterChatInfo);
+        if (mounted) {
+          setChats(filterChatInfo);
+        }
       } catch (error) {
         console.error("Error getting message chats:", error);
       } finally {
         if (mounted) setLoading(false);
       }
-    }
+    };
+
     getMessageChats();
     return () => {
       mounted = false;
     };
-  }, [auth.accessToken]);
+  }, [auth.accessToken, userId, query]);
 
   if (loading || !authChecked) {
     return (

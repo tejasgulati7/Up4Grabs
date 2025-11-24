@@ -62,6 +62,16 @@ export function MessageChat() {
     const [listing, setListing] = useState<Listing>();
     const scrollView = useRef<ScrollView>(null);
 
+    const normalizeMessages = (raw: any[]): messageInfo[] =>
+      raw.map((m) => ({
+        id: m.id,
+        conversationId: m.conversation_id,
+        createdAt: m.created_at,
+        photoUrl: m.photo_url,
+        senderId: m.sender_id,
+        text: m.text,
+      }));
+
     const sendMessage = async (message: string) => {
       try {
         const response = await fetch(
@@ -130,13 +140,23 @@ export function MessageChat() {
           }
         );
         const data = await response.json();
-
-        setMessages(data);
+        setMessages(normalizeMessages(data));
 
       } catch (error) {
         console.error("Error getting messages:", error);
       }
     }
+
+    const handleSendMessage = async () => {
+      if (!inputText.trim()) return;
+      if (chatbot) {
+        await sendAIMessage(inputText.trim());
+      } else {
+        await sendMessage(inputText.trim());
+        reloadMessage();
+      }
+      setInputText("");
+    };
 
     useEffect(() => {
 
@@ -199,8 +219,7 @@ export function MessageChat() {
             }
           );
           const data = await response.json();
-
-          setMessages(data);
+          setMessages(normalizeMessages(data));
 
         } catch (error) {
           console.error("Error getting messages:", error);
@@ -267,8 +286,8 @@ export function MessageChat() {
   
               <ThemedView style={styles.card}>
                   <Image source={listingImage as any} style={styles.itemImage} />
-                  <View style={{ flex: 1 }}>
-                      <ThemedText style={styles.title}>{listingTitle}</ThemedText>
+                  <View style={{ flex: 1, flexShrink: 1, minWidth: 0, marginRight: 12 }}>
+                      <ThemedText style={styles.title} numberOfLines={2}>{listingTitle}</ThemedText>
                       <ThemedText style={styles.posterText}>{"Free Item"}</ThemedText>
                   </View>
                   <TouchableOpacity 
@@ -293,24 +312,32 @@ export function MessageChat() {
               }}
               ref={scrollView}
             >
-              <ThemedView style={{alignItems:"center"}}>
-                {aiResponse.length === 0 ?
-                <ThemedText style={styles.placeholderText}>{`Start chatting with our AI`}</ThemedText> :
-                (aiResponse.map((message, index) => (
+              <ThemedView style={{ alignItems: "center" }}>
+                {aiResponse.length === 0 ? (
+                  <ThemedText style={styles.placeholderText}>{`Start chatting with our AI`}</ThemedText>
+                ) : (
+                  aiResponse.map((message, index) => (
                     <View
-                    key={index}
-                    style = {{
-                      alignSelf: message.senderId === "ai" ? "flex-start" : "flex-end",
-                      backgroundColor: message.senderId === "ai" ? "#2a2a2a" : "#FA2B36",
-                      padding: 10,
+                      key={index}
+                      style={{
+                      alignSelf:
+                        message.senderId === "ai" ? "flex-start" : "flex-end",
+                      backgroundColor:
+                        message.senderId === "ai" ? "#2a2a2a" : "#FA2B36",
+                      paddingHorizontal: 14,
+                      paddingVertical: 10,
                       borderRadius: 12,
                       maxWidth: "75%",
-                      marginBottom: 10
-                    }}>
-                      <ThemedText style={{ color: "white" }}>{message.message}</ThemedText>
+                      marginBottom: 10,
+                      marginHorizontal: 12,
+                      }}
+                    >
+                      <ThemedText style={{ color: "white" }}>
+                        {message.message}
+                      </ThemedText>
                     </View>
-                )))
-                }
+                  ))
+                )}
               </ThemedView>
   
         </ScrollView>
@@ -320,14 +347,14 @@ export function MessageChat() {
             placeholderTextColor="#888"
             style={styles.inputText}
             value={inputText}
-            onChangeText={setInputText}/>
+            onChangeText={setInputText}
+            onSubmitEditing={handleSendMessage}
+            returnKeyType="send"
+            />
             <ThemedButton
               buttonType="circular"
               icon="➤"
-              onPress={async () => {
-                if (!inputText.trim()) return;
-              await sendAIMessage(inputText.trim())
-              }}
+              onPress={handleSendMessage}
             />
         </ThemedView> 
       </ThemedView> 
@@ -360,8 +387,8 @@ export function MessageChat() {
 
             <ThemedView style={styles.card}>
                 <Image source={listingImage as any} style={styles.itemImage} />
-                <View style={{ flex: 1 }}>
-                    <ThemedText style={styles.title}>{listingTitle}</ThemedText>
+                <View style={{ flex: 1, flexShrink: 1, minWidth: 0, marginRight: 12 }}>
+                    <ThemedText style={styles.title} numberOfLines={2}>{listingTitle}</ThemedText>
                     <ThemedText style={styles.posterText}>{"Free Item"}</ThemedText>
                 </View>
                 <TouchableOpacity 
@@ -387,23 +414,31 @@ export function MessageChat() {
             ref={scrollView}
           >
             <ThemedView style={{alignItems:"center"}}>
-              {messages.length === 0 ?
-              <ThemedText style={styles.placeholderText}>{`Start chatting with ${ownerName}`}</ThemedText> :
-              (messages.map((message) => (
+              {messages.length === 0 ? (
+                <ThemedText style={styles.placeholderText}>{`Start chatting with ${ownerName}`}</ThemedText>
+              ) : (
+                messages.map((message) => (
                   <View
-                  key={message.id}
-                  style = {{
-                    alignSelf: message.senderId === ownerId ? "flex-start" : "flex-end",
-                    backgroundColor: message.senderId === ownerId ? "#2a2a2a" : "#FA2B36",
-                    padding: 10,
-                    borderRadius: 12,
-                    maxWidth: "75%",
-                    marginBottom: 10
-                  }}>
-                    <ThemedText style={{ color: "white" }}>{message.text}</ThemedText>
+                    key={message.id}
+                    style={{
+                      alignSelf:
+                        message.senderId === ownerId ? "flex-start" : "flex-end",
+                      backgroundColor:
+                        message.senderId === ownerId ? "#2a2a2a" : "#FA2B36",
+                      paddingHorizontal: 14,
+                      paddingVertical: 10,
+                      borderRadius: 12,
+                      maxWidth: "75%",
+                      marginBottom: 10,
+                      marginHorizontal: 12,
+                    }}
+                  >
+                    <ThemedText style={{ color: "white" }}>
+                      {message.text}
+                    </ThemedText>
                   </View>
-              )))
-              }
+                ))
+              )}
             </ThemedView>
 
       </ScrollView>
@@ -413,15 +448,14 @@ export function MessageChat() {
           placeholderTextColor="#888"
           style={styles.inputText}
           value={inputText}
-          onChangeText={setInputText}/>
+          onChangeText={setInputText}
+          onSubmitEditing={handleSendMessage}
+          returnKeyType="send"
+          />
           <ThemedButton
             buttonType="circular"
             icon="➤"
-            onPress={async () => {
-              if (!inputText.trim()) return;
-            await sendMessage(inputText.trim())
-            setInputText("")
-            reloadMessage()}}
+            onPress={handleSendMessage}
           />
       </ThemedView> 
     </ThemedView> 
