@@ -12,6 +12,7 @@ import {
 import { ThemedView } from "./components/themed-view";
 import { ThemedText } from "./components/themed-text";
 import ThemedButton from "./components/themed-button";
+import AddressAutocomplete from "./components/posting/address-autocomplete";
 import { useRouter } from "expo-router";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/auth-context";
@@ -31,6 +32,10 @@ export default function Signup() {
   const [displayName, setDisplayName] = useState("");
   const [loading, setLoading] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [manualCoordinates, setManualCoordinates] = useState<{
+    lat: number;
+    lng: number;
+  } | null>(null);
 
   // Auto-fill city when location with city is available
   useEffect(() => {
@@ -49,14 +54,17 @@ export default function Signup() {
         return;
       }
 
-      if (!location) {
-        setFormError("Location is required. Please enable location services.");
+      // Use detected location if available, otherwise use manually selected coordinates
+      const lat = location?.latitude ?? manualCoordinates?.lat ?? 0;
+      const lng = location?.longitude ?? manualCoordinates?.lng ?? 0;
+
+      if (lat === 0 && lng === 0) {
+        setFormError(
+          "Please select your city from the dropdown to set your location."
+        );
         setLoading(false);
         return;
       }
-
-      const lat = location.latitude;
-      const lng = location.longitude;
 
       const { data, error } = await supabase.auth.signUp({
         email,
@@ -167,24 +175,24 @@ export default function Signup() {
             {!location?.city && (
               <>
                 <ThemedText type="defaultSemiBold">City</ThemedText>
-                <View style={styles.inputRow}>
-                  <ThemedText style={styles.inputIcon}>📍</ThemedText>
-                  <TextInput
-                    value={city}
-                    onChangeText={setCity}
-                    placeholder="Your city"
-                    style={styles.input}
-                    placeholderTextColor="#9aa2a6"
-                    accessible
-                    accessibilityLabel="City"
-                  />
-                </View>
+                <AddressAutocomplete
+                  value={city}
+                  placeholder="Search for your city"
+                  disableDarkMode={true}
+                  onAddressSelect={(address, lat, lon) => {
+                    // Extract city name from the address
+                    const cityName = address.split(",")[0].trim();
+                    setCity(cityName);
+                    setManualCoordinates({ lat, lng: lon });
+                  }}
+                />
               </>
             )}
 
             {locationError && (
               <ThemedText style={styles.locationError}>
-                ⚠️ {locationError}. Please enter your city manually above.
+                ⚠️ {locationError}. Please search and select your city from the
+                dropdown above.
               </ThemedText>
             )}
             {locationLoading && (
@@ -244,7 +252,7 @@ export default function Signup() {
                 !password ||
                 !city ||
                 !displayName ||
-                !location
+                (!location && !manualCoordinates)
               }
               onPress={handleSignup}
               style={styles.loginButton}

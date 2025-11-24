@@ -7,6 +7,7 @@ import {
   Pressable,
   ActivityIndicator,
   useColorScheme,
+  Text,
 } from "react-native";
 import { ThemedText } from "../themed-text";
 import { ThemedView } from "../themed-view";
@@ -36,6 +37,7 @@ type Props = {
   value?: string;
   onAddressSelect?: (address: string, lat: number, lon: number) => void;
   placeholder?: string;
+  disableDarkMode?: boolean;
 };
 
 export default function AddressAutocomplete({
@@ -43,9 +45,10 @@ export default function AddressAutocomplete({
   value = "",
   onAddressSelect,
   placeholder = "Enter your address",
+  disableDarkMode = false,
 }: Props) {
   const colorScheme = useColorScheme();
-  const isDark = colorScheme === "dark";
+  const isDark = !disableDarkMode && colorScheme === "dark";
 
   const [inputValue, setInputValue] = useState(value);
   const [suggestions, setSuggestions] = useState<AddressSuggestion[]>([]);
@@ -185,9 +188,15 @@ export default function AddressAutocomplete({
                 ]}
                 onPress={() => handleSelectAddress(item)}
               >
-                <ThemedText style={styles.suggestionText}>
-                  {formatAddress(item)}
-                </ThemedText>
+                {disableDarkMode ? (
+                  <Text style={[styles.suggestionText, { color: "#000" }]}>
+                    {formatAddress(item)}
+                  </Text>
+                ) : (
+                  <ThemedText style={styles.suggestionText}>
+                    {formatAddress(item)}
+                  </ThemedText>
+                )}
               </Pressable>
             )}
           />
