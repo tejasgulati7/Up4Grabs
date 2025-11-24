@@ -46,6 +46,32 @@ type Owner = {
   publicCenter: string;
 };
 
+const CATEGORIES = [
+  { id: "aa", title: "Apparel & Accessories", icon: "👕" },
+  { id: "el", title: "Electronics", icon: "📱" },
+  { id: "fr", title: "Furniture", icon: "🪑" },
+  { id: "hg", title: "Home & Garden", icon: "🏡" },
+  { id: "sg", title: "Sporting Goods", icon: "⚽" },
+  { id: "tg", title: "Toys & Games", icon: "🎮" },
+  { id: "bt", title: "Baby & Toddler", icon: "👶" },
+  { id: "ap", title: "Animals & Pet Supplies", icon: "🐾" },
+  { id: "hb", title: "Health & Beauty", icon: "💄" },
+  { id: "co", title: "Cameras & Optics", icon: "📷" },
+  { id: "me", title: "Media", icon: "📚" },
+  { id: "ae", title: "Arts & Entertainment", icon: "🎨" },
+  { id: "bi", title: "Business & Industrial", icon: "🏭" },
+  { id: "ha", title: "Hardware", icon: "🔧" },
+  { id: "os", title: "Office Supplies", icon: "📎" },
+  { id: "lb", title: "Luggage & Bags", icon: "🎒" },
+  { id: "vp", title: "Vehicles & Parts", icon: "🚗" },
+  { id: "fb", title: "Food, Beverages & Tobacco", icon: "🍔" },
+  { id: "so", title: "Software", icon: "💻" },
+  { id: "rc", title: "Religious & Ceremonial", icon: "🕯️" },
+  { id: "se", title: "Services", icon: "🛠️" },
+  { id: "bu", title: "Bundles", icon: "📦" },
+  { id: "gc", title: "Gift Cards", icon: "🎁" },
+];
+
 export default function Index() {
   const [selectedFilter, setSelectedFilter] = useState<string | undefined>(
     "all"
@@ -99,6 +125,7 @@ export default function Index() {
       mounted = false;
     };
   }, [router]);
+
 
   useEffect(() => {
     const getLocation = async () => {
@@ -156,7 +183,11 @@ export default function Index() {
           );
           const data = await response.json();
           if (Array.isArray(data)) {
-            setNearbyListings(data);
+            // Sort by createdAt descending (most recent first)
+            const sortedData = data.sort((a, b) => 
+              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+            );
+            setNearbyListings(sortedData);
           } else {
             console.error("Nearby listings response is not an array:", data);
             setNearbyListings([]);
@@ -178,7 +209,11 @@ export default function Index() {
             attributes: result.attributes || {},
             preciseLocation: result.preciseLocation || null,
           })) as Listing[];
-          setNearbyListings(convertedResults);
+          // Sort by createdAt descending (most recent first)
+          const sortedResults = convertedResults.sort((a, b) => 
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+          );
+          setNearbyListings(sortedResults);
         }
         hasLoadedNearby.current = true;
       } catch (error) {
@@ -323,9 +358,7 @@ export default function Index() {
           <FilterChipRow
             items={[
               { id: "all", title: "All", icon: "🏠" },
-              { id: "fr", title: "Furniture", icon: "🪑" },
-              { id: "el", title: "Electronics", icon: "📱" },
-              { id: "aa", title: "Clothing", icon: "👕" },
+              ...CATEGORIES,
             ]}
             selectedId={selectedFilter}
             onSelect={(id) => setSelectedFilter(id)}
@@ -356,7 +389,6 @@ export default function Index() {
                   title={listing.title}
                   distance={getDistance(listing.publicCenter, userLocation)}
                   timeAgo={getTimeAgo(listing.createdAt)}
-                  favorite={false}
                   onPress={() => {
                     router.push({
                       pathname: `/listing/${listing.id}` as any,
@@ -365,9 +397,6 @@ export default function Index() {
                       },
                     });
                   }}
-                  onFavoritePress={(next) =>
-                    console.log("favorite now", listing.id, next)
-                  }
                   style={{
                     width: "48%",
                     minWidth: "48%",
@@ -401,18 +430,12 @@ export default function Index() {
                     title={listing.title}
                     location={getDistance(listing.publicCenter, userLocation)}
                     timeAgo={getTimeAgo(listing.createdAt)}
-                    favorite={false}
                     posterImage={
                       owner?.photoUrl
                         ? { uri: owner.photoUrl }
                         : require("../assets/images/icon.png")
                     }
                     posterName={owner?.displayName || "Loading..."}
-                    posterRating={
-                      owner?.ratingCount >= 0
-                        ? owner.ratingAvg.toFixed(1)
-                        : undefined
-                    }
                     onPress={() => {
                       router.push({
                         pathname: `/listing/${listing.id}` as any,
@@ -422,9 +445,6 @@ export default function Index() {
                         },
                       });
                     }}
-                    onFavoritePress={(next) =>
-                      console.log("favorite now", listing.id, next)
-                    }
                   />
                 );
               })}

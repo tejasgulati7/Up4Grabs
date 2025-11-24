@@ -21,6 +21,14 @@ export async function getListingsWithDistance(userCoords, radiusKm) {
         }
     });
 
+    // Collect all unique attribute IDs
+    const attributeIds = new Set();
+    listings.forEach(listing => {
+        if (listing.attributes && typeof listing.attributes === 'object') {
+            Object.keys(listing.attributes).forEach(attrId => attributeIds.add(attrId));
+        }
+    });
+
     let categoryMap = new Map();
     if (categoryPaths.size > 0) {
         const { data: categories, error: catError } = await supabase
@@ -31,6 +39,23 @@ export async function getListingsWithDistance(userCoords, radiusKm) {
         if (!catError && categories) {
             categories.forEach(cat => {
                 categoryMap.set(cat.category_path, cat.category_name);
+            });
+        }
+    }
+
+    let attributeMap = new Map();
+    if (attributeIds.size > 0) {
+        const { data: attributes, error: attrError } = await supabase
+            .from('taxonomy_attributes')
+            .select('attribute_id, attribute_name, values')
+            .in('attribute_id', Array.from(attributeIds));
+
+        if (!attrError && attributes) {
+            attributes.forEach(attr => {
+                attributeMap.set(attr.attribute_id, {
+                    name: attr.attribute_name,
+                    values: attr.values || []
+                });
             });
         }
     }
@@ -53,15 +78,37 @@ export async function getListingsWithDistance(userCoords, radiusKm) {
                 categoryPathText = names.join(' > ');
             }
         }
+
+        let attributesText = {};
+        if (listing.attributes && typeof listing.attributes === 'object') {
+            Object.keys(listing.attributes).forEach(attrId => {
+                const attrInfo = attributeMap.get(attrId);
+                if (attrInfo) {
+                    const valueId = listing.attributes[attrId];
+                    let valueName = valueId;
+                    
+                    if (Array.isArray(attrInfo.values)) {
+                        const valueObj = attrInfo.values.find((v: any) => v.value_id === valueId);
+                        if (valueObj && valueObj.name) {
+                            valueName = valueObj.name;
+                        }
+                    }
+                    
+                    attributesText[attrInfo.name] = valueName;
+                }
+            });
+        }
         
         if (!coords) return {
         ...listing,
         categoryPathText,
+        attributesText,
         distance: null
         };
         return {
         ...listing,
         categoryPathText,
+        attributesText,
         distance: haversineDistance(userCoords, coords)
         };
     });

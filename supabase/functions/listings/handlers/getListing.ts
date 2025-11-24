@@ -43,17 +43,48 @@ export async function getListing(listingId: string) {
         }
     }
 
+    // Get attributes text
+    let attributesText = {};
+    if (data.attributes && typeof data.attributes === 'object') {
+        const attributeIds = Object.keys(data.attributes);
+        
+        if (attributeIds.length > 0) {
+            const { data: attributes, error: attrError } = await supabase
+                .from('taxonomy_attributes')
+                .select('attribute_id, attribute_name, values')
+                .in('attribute_id', attributeIds);
+
+            if (!attrError && attributes) {
+                attributes.forEach(attr => {
+                    const valueId = data.attributes[attr.attribute_id];
+                    if (!valueId) return;
+
+                    // Find the value name from the values jsonb array
+                    let valueName = valueId;
+                    if (attr.values && Array.isArray(attr.values)) {
+                        const valueObj = attr.values.find((v: any) => v.value_id === valueId);
+                        if (valueObj && valueObj.name) {
+                            valueName = valueObj.name;
+                        }
+                    }
+
+                    attributesText[attr.attribute_name] = valueName;
+                });
+            }
+        }
+    }
+
     if (data.photoUrls && Array.isArray(data.photoUrls) && data.photoUrls.length > 0) {
         try {
             const maybeEnhanced = await Promise.all(
                 data.photoUrls.map(async (url: string) => (await getEnhancedImageIfCached(url)) ?? url)
             );
-            return { ...data, photoUrls: maybeEnhanced, categoryPathText };
+            return { ...data, photoUrls: maybeEnhanced, categoryPathText, attributesText };
         } catch (err) {
             console.error('Failed to check cached enhanced images:', err);
-            return { ...data, categoryPathText };
+            return { ...data, categoryPathText, attributesText };
         }
     }
 
-    return { ...data, categoryPathText };
+    return { ...data, categoryPathText, attributesText };
 }

@@ -1,5 +1,6 @@
 import React from "react";
 import { View, StyleSheet, type ViewStyle } from "react-native";
+import { useRouter } from "expo-router";
 import useThemeColor from "../hooks/use-theme-color";
 import { ThemedText } from "./themed-text";
 import ThemedButton from "./themed-button";
@@ -26,6 +27,7 @@ export default function Header({
     { light: "#e6e6e6", dark: "#1f2a33" },
     "card"
   );
+  const router = useRouter();
 
   // Post Header
   if (post) {
@@ -58,6 +60,58 @@ export default function Header({
     );
   }
 
+  // Handle different icon types
+  const renderRightButton = () => {
+    if (!icon) return <View style={styles.rightPlaceholder} />;
+
+    if (icon === "back") {
+      return (
+        <View style={styles.leftButton}>
+          <ThemedButton
+            buttonType="circular"
+            icon="←"
+            onPress={onIconPress || (() => router.back())}
+          />
+        </View>
+      );
+    }
+
+    if (icon === "categories") {
+      return (
+        <View style={styles.right}>
+          <ThemedButton
+            buttonType="primary"
+            title="Categories"
+            onPress={onIconPress || (() => router.push("/watchlist-categories" as any))}
+            style={{
+              backgroundColor: "#3b82f6",
+              paddingHorizontal: 16,
+              paddingVertical: 8,
+              minHeight: 40,
+            }}
+          />
+        </View>
+      );
+    }
+
+    // Default (e.g., "+")
+    return (
+      <View style={styles.right}>
+        <ThemedButton
+          buttonType="primary"
+          title={`Post Item ${icon}`}
+          onPress={onIconPress}
+          style={{
+            backgroundColor: "#3b82f6",
+            paddingHorizontal: 16,
+            paddingVertical: 8,
+            minHeight: 40,
+          }}
+        />
+      </View>
+    );
+  };
+
   // Default Header
   return (
     <View
@@ -72,6 +126,9 @@ export default function Header({
       <View
         style={[styles.fullWidthDivider, { backgroundColor: borderColor }]}
       />
+      
+      {icon === "back" ? renderRightButton() : <View style={styles.leftPlaceholder} />}
+      
       <View style={styles.left}>
         <ThemedText type="title">{title}</ThemedText>
         {subtitle ? (
@@ -86,17 +143,7 @@ export default function Header({
         ) : null}
       </View>
 
-      {icon && onIconPress ? (
-        <View style={styles.right}>
-          <ThemedButton
-            buttonType="circular"
-            icon={icon}
-            onPress={onIconPress}
-          />
-        </View>
-      ) : (
-        <View style={styles.rightPlaceholder} />
-      )}
+      {icon !== "back" && renderRightButton()}
     </View>
   );
 }
@@ -121,6 +168,13 @@ const styles = StyleSheet.create({
   left: {
     flex: 1,
     flexDirection: "column",
+  },
+  leftButton: {
+    marginRight: 12,
+  },
+  leftPlaceholder: {
+    width: 40,
+    height: 40,
   },
   backButton: {
     position: "absolute",

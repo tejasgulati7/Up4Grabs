@@ -9,9 +9,7 @@ export type CardProps = {
   title: string;
   distance?: string;
   timeAgo?: string;
-  favorite?: boolean;
   onPress?: () => void;
-  onFavoritePress?: (next: boolean) => void;
   style?: ViewStyle;
 };
 
@@ -20,9 +18,7 @@ export function Card({
   title,
   distance,
   timeAgo,
-  favorite = false,
   onPress,
-  onFavoritePress,
   style,
 }: CardProps) {
   return (
@@ -30,13 +26,6 @@ export function Card({
       <View style={styles.card}>
         <View style={styles.imageContainer}>
           <Image source={image as any} style={styles.image} />
-          <ThemedButton
-            buttonType="favorite"
-            favorite={favorite}
-            onFavoriteChange={onFavoritePress}
-            style={styles.favButton}
-            hitSlop={8}
-          />
         </View>
 
         <View style={styles.info}>

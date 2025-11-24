@@ -25,6 +25,7 @@ type Listing = {
   photoUrls: string[];
   expiresAt: string | null;
   attributes: Record<string, string>;
+  attributesText?: Record<string, string>;
   categoryPath: string;
   categoryPathText?: string;
   publicCenter: string;
@@ -545,11 +546,8 @@ export default function ListingDetail() {
             {listing.title}
           </ThemedText>
 
-          <ThemedText style={{ color: "#6b6b6b", marginBottom: 4 }}>
-            {listing.categoryPathText || listing.categoryPath}
-          </ThemedText>
           <ThemedText style={{ color: "#6b6b6b", marginBottom: 20 }}>
-            Condition: {listing.condition}
+            {listing.categoryPathText || listing.categoryPath}
           </ThemedText>
 
           {owner && (
@@ -588,6 +586,53 @@ export default function ListingDetail() {
               <ThemedText style={{ fontSize: 16 }}>
                 {listing.description}
               </ThemedText>
+            </View>
+          )}
+
+          <View style={{ marginBottom: 20 }}>
+            <ThemedText type="subtitle" style={{ marginBottom: 12 }}>
+              Condition
+            </ThemedText>
+            <View
+              style={{
+                alignSelf: "flex-start",
+                backgroundColor: "#10b981",
+                paddingHorizontal: 16,
+                paddingVertical: 10,
+                borderRadius: 12,
+              }}
+            >
+              <ThemedText style={{ color: "#ffffff", fontSize: 16, fontWeight: "700" }}>
+                {listing.condition}
+              </ThemedText>
+            </View>
+          </View>
+
+          {listing.attributesText && Object.keys(listing.attributesText).length > 0 && (
+            <View style={{ marginBottom: 20 }}>
+              <ThemedText type="subtitle" style={{ marginBottom: 12 }}>
+                Product details
+              </ThemedText>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
+                {Object.entries(listing.attributesText).map(([key, value]) => (
+                  <View
+                    key={key}
+                    style={{
+                      width: "48%",
+                      backgroundColor: "#2c2c2c",
+                      padding: 10,
+                      borderRadius: 8,
+                    }}
+                  >
+                    <ThemedText style={{ color: "#9ca3af", fontSize: 12, marginBottom: 2 }}>
+                      {key}
+                    </ThemedText>
+                    <ThemedText style={{ color: "#ffffff", fontSize: 14, fontWeight: "600" }}>
+                      {value}
+                    </ThemedText>
+                  </View>
+                ))}
+              </View>
             </View>
           )}
 
