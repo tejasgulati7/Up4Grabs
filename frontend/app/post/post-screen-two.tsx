@@ -2,9 +2,9 @@ import { ThemedView } from "../components/themed-view";
 import Header from "../components/header";
 import { ScrollView, StyleSheet, View } from "react-native";
 import ItemDetailsRow from "../components/posting/item-details-row";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import UploadPhotoRow from "../components/posting/upload-photo-row";
-import Dropdown from "../components/posting/item-drop-down";
+import CascadingCategoryDropdown from "../components/posting/cascading-category-dropdown";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import ThemedButton from "../components/themed-button";
 import ThemedText from "../components/themed-text";
@@ -110,6 +110,9 @@ export default function PostTwo() {
 
     router.push("/post/post-screen-three");
   };
+  useEffect(() => {
+    console.log("category", category);
+  }, [category]);
 
   return (
     <ThemedView style={{ flex: 1 }}>
@@ -161,14 +164,7 @@ export default function PostTwo() {
             onChangeText={setTitle}
             showAiSuggested={!!autofillData?.title}
           />
-          {/* <ItemDetailsRow
-            label="Category"
-            placeholder="e.g. Furniture"
-            value={category}
-            onChangeText={setCategory}
-          /> */}
-          <Dropdown
-            label="Category"
+          <CascadingCategoryDropdown
             value={category}
             onChange={setCategory}
             showAiSuggested={!!autofillData?.category}

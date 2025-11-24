@@ -22,58 +22,53 @@ const PostPageOne = () => {
   ) => {
     setIsLoading(true);
 
-    try
-    {
+    try {
       const imageUris: string[] = [];
       const publicUrls: string[] = [];
 
       // Step 1: Upload images directly to Supabase Storage
-      for (let i = 0; i < assets.length; i++)
-      {
+      for (let i = 0; i < assets.length; i++) {
         const img = assets[i];
         imageUris.push(img.uri);
 
         // Convert image to base64
         let base64 = null;
-        if (img.base64)
-        {
+        if (img.base64) {
           base64 = img.base64;
-        } else
-        {
+        } else {
           // If not present, fetch and convert to base64
           const response = await fetch(img.uri);
           const blob = await response.blob();
           base64 = await new Promise((resolve, reject) => {
             const reader = new FileReader();
-            reader.onloadend = () => resolve(reader.result?.toString().split(",")[1] || "");
+            reader.onloadend = () =>
+              resolve(reader.result?.toString().split(",")[1] || "");
             reader.onerror = reject;
             reader.readAsDataURL(blob);
           });
         }
 
-        if (typeof base64 === "string")
-        {
+        if (typeof base64 === "string") {
           // decode function and supabase import must be available
           const buffer = decode(base64);
           const file = `uploads/${Date.now()}_${i}.png`;
-          const { data, error } = await supabase
-            .storage
-            .from('listing-images')
+          const { data, error } = await supabase.storage
+            .from("listing-images")
             .upload(file, buffer, {
-              contentType: 'image/png'
+              contentType: "image/png",
             });
-          if (error)
-          {
-            console.error("Image upload error to supabase", error.message, error);
+          if (error) {
+            console.error(
+              "Image upload error to supabase",
+              error.message,
+              error
+            );
           }
-          if (data)
-          {
-            const { data: publicUrl } = supabase
-              .storage
-              .from('listing-images')
+          if (data) {
+            const { data: publicUrl } = supabase.storage
+              .from("listing-images")
               .getPublicUrl(data.path);
-            if (publicUrl)
-            {
+            if (publicUrl) {
               publicUrls.push(publicUrl.publicUrl);
             }
           }
@@ -83,8 +78,7 @@ const PostPageOne = () => {
       // Step 2: Call AI autofill with the first image URL
       let autofillData = null;
 
-      if (publicUrls.length > 0)
-      {
+      if (publicUrls.length > 0) {
         const autofillRes = await fetch(
           `https://lkoqfuyydutxtxrxubxd.supabase.co/functions/v1/ai-features/autofill?url=${encodeURIComponent(
             publicUrls[0]
@@ -97,11 +91,10 @@ const PostPageOne = () => {
           }
         );
 
-        if (autofillRes.ok)
-        {
+        if (autofillRes.ok) {
           autofillData = await autofillRes.json();
-        } else
-        {
+          console.log("autofillData", autofillData);
+        } else {
           console.error("AI autofill failed:", await autofillRes.text());
         }
       }
@@ -115,20 +108,17 @@ const PostPageOne = () => {
           autofill: autofillData ? JSON.stringify(autofillData) : undefined,
         },
       });
-    } catch (error)
-    {
+    } catch (error) {
       console.error("Error uploading photos:", error);
       alert("Failed to upload photos. Please try again.");
-    } finally
-    {
+    } finally {
       setIsLoading(false);
     }
   };
 
   const takePhoto = async () => {
     const { status } = await ImagePicker.requestCameraPermissionsAsync();
-    if (status !== "granted")
-    {
+    if (status !== "granted") {
       console.log("Camera permissions denied.");
       alert("Camera permission is required to take photos.");
       return;
@@ -141,22 +131,19 @@ const PostPageOne = () => {
     });
 
     // If user cancels, result.canceled will be true and we just return (stay on screen)
-    if (result.canceled)
-    {
+    if (result.canceled) {
       return;
     }
 
     // If photo was taken, process it
-    if (result.assets && result.assets.length > 0)
-    {
+    if (result.assets && result.assets.length > 0) {
       await uploadAndProcessImages(result.assets);
     }
   };
 
   const selectGallery = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== "granted")
-    {
+    if (status !== "granted") {
       console.log("Gallery permissions denied.");
       return;
     }
@@ -170,21 +157,18 @@ const PostPageOne = () => {
     });
 
     // If user cancels, just return
-    if (result.canceled)
-    {
+    if (result.canceled) {
       return;
     }
 
     // If images were selected, process them
-    if (result.assets && result.assets.length > 0)
-    {
+    if (result.assets && result.assets.length > 0) {
       await uploadAndProcessImages(result.assets);
     }
   };
 
   // Show loading screen while uploading and processing
-  if (isLoading)
-  {
+  if (isLoading) {
     return (
       <ThemedView style={styles.loadingContainer}>
         {/* AI Icon Circle */}
