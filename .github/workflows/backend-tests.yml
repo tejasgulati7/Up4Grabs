@@ -82,14 +82,14 @@ jobs:
         if: always()
         working-directory: supabase/functions
         run: |
-          deno coverage coverage --html=coverage-report
+          deno coverage coverage --html > coverage-report.html
 
       - name: Upload coverage HTML report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: coverage-report
-          path: supabase/functions/coverage-report/
+          path: supabase/functions/coverage-report.html
 
       - name: Stop Supabase
         if: always()
