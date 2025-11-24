@@ -1,19 +1,21 @@
 import { Card } from "./components/home/card";
 import { HorizontalCard } from "./components/home/horizontal-card";
 import { ThemedText } from "./components/themed-text";
-import { ScrollView, View, RefreshControl } from "react-native";
+import { ScrollView, View, RefreshControl, useColorScheme, StyleSheet } from "react-native";
 import { ThemedView } from "./components/themed-view";
 import { SearchBar } from "./components/home/search-bar";
 import { FilterChipRow } from "./components/home/filter-chip-row";
 import { useSearchListings } from "./hooks/use-search-listings";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { supabase, SUPABASE_URL } from "../lib/supabase";
+import { Ionicons } from "@expo/vector-icons";
 
 import Header from "./components/header";
 import { useAuth } from "../lib/auth-context";
 import { useRouter } from "expo-router";
 import * as Location from "expo-location";
 import { getDistance, getTimeAgo } from "./utils/location";
+import { useNotifications } from "./hooks/use-notifications";
 
 interface BaseListing {
   id: string | number;
@@ -88,6 +90,23 @@ export default function Index() {
   } | null>(null);
   const { auth } = useAuth();
   const router = useRouter();
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === "dark";
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+
+  // Get notifications for badge
+  const { unreadCount } = useNotifications(currentUserId);
+
+  // Get current user ID
+  useEffect(() => {
+    const getUserId = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user?.id) {
+        setCurrentUserId(user.id);
+      }
+    };
+    getUserId();
+  }, []);
 
   // Refs to track if data has been loaded and prevent unnecessary refetches
   const hasLoadedNearby = useRef(false);
@@ -350,6 +369,23 @@ export default function Index() {
           title="Up4Grabs"
           icon="+"
           onIconPress={() => router.push("/post/post-screen-one")}
+          notificationIcon={
+            <View>
+              <Ionicons
+                name="notifications-outline"
+                size={24}
+                color={isDark ? "#fff" : "#000"}
+              />
+              {unreadCount > 0 && (
+                <View style={indexStyles.badge}>
+                  <ThemedText style={indexStyles.badgeText}>
+                    {unreadCount > 9 ? '9+' : unreadCount}
+                  </ThemedText>
+                </View>
+              )}
+            </View>
+          }
+          onNotificationPress={() => router.push("/notifications" as any)}
         />
         <View>
           <SearchBar messaging={false}/>
@@ -457,3 +493,23 @@ export default function Index() {
     </ThemedView>
   );
 }
+
+const indexStyles = StyleSheet.create({
+  badge: {
+    position: 'absolute',
+    top: -6,
+    right: -6,
+    backgroundColor: '#ef4444',
+    borderRadius: 10,
+    minWidth: 20,
+    height: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 4,
+  },
+  badgeText: {
+    color: '#fff',
+    fontSize: 11,
+    fontWeight: '700',
+  },
+});
