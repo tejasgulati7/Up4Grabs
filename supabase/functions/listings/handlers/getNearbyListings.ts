@@ -9,14 +9,59 @@ export async function getUserCoords(userId) {
 export async function getListingsWithDistance(userCoords, radiusKm) {
     const { data: listings, error } = await supabase.from('Listing').select('*');
     if (error) throw error;
+    
+    // Collect all unique category paths
+    const categoryPaths = new Set();
+    listings.forEach(listing => {
+        if (listing.categoryPath) {
+            const parts = listing.categoryPath.split('.');
+            for (let i = 1; i <= parts.length; i++) {
+                categoryPaths.add(parts.slice(0, i).join('.'));
+            }
+        }
+    });
+
+    let categoryMap = new Map();
+    if (categoryPaths.size > 0) {
+        const { data: categories, error: catError } = await supabase
+            .from('taxonomy_categories')
+            .select('category_path, category_name')
+            .in('category_path', Array.from(categoryPaths));
+
+        if (!catError && categories) {
+            categories.forEach(cat => {
+                categoryMap.set(cat.category_path, cat.category_name);
+            });
+        }
+    }
+    
     const withDistance = listings.map((listing)=>{
         const coords = GeoPoint.fromWKB(listing.publicCenter);
+        
+        let categoryPathText = listing.categoryPath;
+        if (listing.categoryPath && categoryMap.size > 0) {
+            const parts = listing.categoryPath.split('.');
+            const names = [];
+            for (let i = 1; i <= parts.length; i++) {
+                const path = parts.slice(0, i).join('.');
+                const name = categoryMap.get(path);
+                if (name) {
+                    names.push(name);
+                }
+            }
+            if (names.length > 0) {
+                categoryPathText = names.join(' > ');
+            }
+        }
+        
         if (!coords) return {
         ...listing,
+        categoryPathText,
         distance: null
         };
         return {
         ...listing,
+        categoryPathText,
         distance: haversineDistance(userCoords, coords)
         };
     });

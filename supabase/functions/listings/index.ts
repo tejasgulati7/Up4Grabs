@@ -5,6 +5,7 @@ import { getListingsByOwner } from './handlers/getListingsByOwner.ts';
 import { getUserCoords, getListingsWithDistance } from './handlers/getNearbyListings.ts';
 import { getRecentListings } from './handlers/getRecentListings.ts';
 import { updateListing } from './handlers/updateListing.ts';
+import { deleteListing } from './handlers/deleteListing.ts';
 import { authenticateUser } from '../utils/auth.ts';
 import { JSON_HEADERS } from '../utils/constants.ts';
 Deno.serve(async (req) => {
@@ -38,6 +39,17 @@ Deno.serve(async (req) => {
             const body = await req.json();
             const updated = await updateListing(listingId, userId, body);
             return new Response(JSON.stringify(updated), {
+                status: 200,
+                headers: JSON_HEADERS
+            });
+        }
+        if (method === 'DELETE' && path[0] === 'listings' && path.length === 2) {
+            const authResult = await authenticateUser(req);
+            if (authResult instanceof Response) return authResult;
+            const { userId } = authResult;
+            const listingId = path[1];
+            const result = await deleteListing(listingId, userId);
+            return new Response(JSON.stringify(result), {
                 status: 200,
                 headers: JSON_HEADERS
             });
