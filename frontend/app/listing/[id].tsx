@@ -11,6 +11,7 @@ import { getDistance, getTimeAgo } from "../utils/location";
 import { useAuth } from "../../lib/auth-context";
 import { SUPABASE_URL, supabase } from "../../lib/supabase";
 import { useThemeColor } from "../hooks/use-theme-color";
+import { LinearGradient } from "expo-linear-gradient";
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 
@@ -334,6 +335,29 @@ export default function ListingDetail() {
     } 
   };
 
+  const startChatBot = async () => {
+    if (!auth.accessToken) {
+      setLoadingListing(false);
+      return;
+    }
+
+    if (owner && listing) {
+      router.push({
+        pathname: "/components/messages/message-chat",
+        params: {
+          id: null,
+          ownerId: null,
+          listingId: listing.id,
+          listingTitle: listing.title,
+          listingImage: listing.photoUrls.length > 0 ? listing.photoUrls[0] : null,
+          ownerName: null,
+          ownerImage: null,
+          chatbot: "true",
+        },
+      })
+    }  
+  };
+
   const handleDeleteListing = () => {
     if (!listing?.id || !auth.accessToken) {
       return;
@@ -492,6 +516,37 @@ export default function ListingDetail() {
         >
           <Ionicons name="arrow-back" size={24} color="#000" />
         </Pressable>
+
+        <LinearGradient
+        colors={["#8B5CF6", "#EC4899"]}
+        start={{ x:0, y:0 }}
+        end={{ x:1, y:1 }}
+        style={{
+          position: "absolute",
+          top: 50,
+          right: 20,
+          width: 40,
+          height: 40,
+          borderRadius: 20,
+          justifyContent: "center",
+          alignItems: "center",
+        }}
+        >    
+          <Pressable
+            onPress={() => startChatBot()}
+            style={{
+              width: "100%",
+              height: "100%",
+              justifyContent: "center",
+              alignItems: "center",
+              borderRadius: 20,
+              backgroundColor: "transparent",
+            }}
+          >
+            <Ionicons name="sparkles-outline" size={24} color="#FFF" />
+          </Pressable>
+        </LinearGradient>
+
       </View>
 
         <Animated.View
