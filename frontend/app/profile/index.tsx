@@ -315,6 +315,21 @@ export default function Profile() {
                 </ThemedText>
               </View>
             </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.actionCard, isDark && styles.actionCardDark]}
+              onPress={() => router.push("/my-listings" as any)}
+            >
+              <View style={[styles.actionIcon, { backgroundColor: "#8B5CF6" }]}>
+                <Ionicons name="list-outline" size={24} color="#fff" />
+              </View>
+              <View style={{ flex: 1 }}>
+                <ThemedText type="defaultSemiBold">My Listings</ThemedText>
+                <ThemedText style={{ fontSize: 12, color: "#6b7280" }}>
+                  Manage your posted items
+                </ThemedText>
+              </View>
+            </TouchableOpacity>
           </View>
         </View>
 
