@@ -1,4 +1,4 @@
-import { StyleSheet, Pressable, View, type ViewStyle } from "react-native";
+import { StyleSheet, Pressable, View, type ViewStyle, Platform } from "react-native";
 import { Image } from "expo-image";
 
 import { ThemedText } from "../themed-text";
@@ -89,8 +89,11 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
   },
   imageContainer: {
-    width: "30%",
-    height: 110,
+    // Even smaller and square on web; original size on mobile
+    width: Platform.OS === "web" ? "14%" : "30%",
+    maxWidth: Platform.OS === "web" ? 140 : undefined,
+    height: Platform.OS === "web" ? undefined : 110,
+    aspectRatio: Platform.OS === "web" ? 1 : undefined,
   },
   image: {
     width: "100%",
@@ -115,6 +118,8 @@ const styles = StyleSheet.create({
     marginRight: -3,
   },
   info: {
+    // Ensure text area occupies remaining space and is wider than the image
+    flex: 1,
     padding: 12,
     marginTop: -9,
   },

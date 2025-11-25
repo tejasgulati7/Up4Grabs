@@ -1,4 +1,4 @@
-import { StyleSheet, Pressable, View, type ViewStyle } from "react-native";
+import { StyleSheet, Pressable, View, type ViewStyle, Platform } from "react-native";
 import { Image } from "expo-image";
 
 import { ThemedText } from "../themed-text";
@@ -25,10 +25,12 @@ export function Card({
   onFavoritePress,
   style,
 }: CardProps) {
+  // Platform-aware image sizing: square on web, fixed height on mobile
+  const imageSizeStyle = Platform.OS === "web" ? { aspectRatio: 1 } : { height: 140 };
   return (
     <Pressable onPress={onPress} style={[styles.container, style]}>
       <View style={styles.card}>
-        <View style={styles.imageContainer}>
+        <View style={[styles.imageContainer, imageSizeStyle]}>
           <Image source={image as any} style={styles.image} />
           <ThemedButton
             buttonType="favorite"
@@ -71,7 +73,7 @@ const styles = StyleSheet.create({
   },
   imageContainer: {
     width: "100%",
-    height: 140,
+    // height applied conditionally above
   },
   image: {
     width: "100%",

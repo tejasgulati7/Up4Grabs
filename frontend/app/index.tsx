@@ -1,7 +1,7 @@
 import { Card } from "./components/home/card";
 import { HorizontalCard } from "./components/home/horizontal-card";
 import { ThemedText } from "./components/themed-text";
-import { ScrollView, View, RefreshControl } from "react-native";
+import { ScrollView, View, RefreshControl, Platform } from "react-native";
 import { ThemedView } from "./components/themed-view";
 import { SearchBar } from "./components/home/search-bar";
 import { FilterChipRow } from "./components/home/filter-chip-row";
@@ -74,21 +74,27 @@ export default function Index() {
     // app opens on login
     let mounted = true;
     const checkAuth = async () => {
-      try {
+      try
+      {
         const {
           data: { session },
         } = await supabase.auth.getSession();
         if (!mounted) return;
-        if (!session) {
-          try {
+        if (!session)
+        {
+          try
+          {
             const t = setTimeout(() => router.replace("/login" as any), 0);
             return () => clearTimeout(t);
-          } catch (e) {
+          } catch (e)
+          {
             console.warn("router.replace failed:", e);
           }
-        } else {
+        } else
+        {
         }
-      } catch (err) {
+      } catch (err)
+      {
         console.warn("failed to get supabase session:", err);
       }
     };
@@ -102,9 +108,11 @@ export default function Index() {
 
   useEffect(() => {
     const getLocation = async () => {
-      try {
+      try
+      {
         const { status } = await Location.requestForegroundPermissionsAsync();
-        if (status !== "granted") {
+        if (status !== "granted")
+        {
           console.log("Location permission denied");
           return;
         }
@@ -114,7 +122,8 @@ export default function Index() {
           latitude: location.coords.latitude,
           longitude: location.coords.longitude,
         });
-      } catch (error) {
+      } catch (error)
+      {
         console.error("Error getting location:", error);
       }
     };
@@ -126,7 +135,8 @@ export default function Index() {
 
   useEffect(() => {
     const fetchNearbyListings = async () => {
-      if (!auth.accessToken) {
+      if (!auth.accessToken)
+      {
         setLoadingNearby(false);
         return;
       }
@@ -135,7 +145,8 @@ export default function Index() {
       const tokenChanged = lastAuthToken.current !== auth.accessToken;
       const filterChanged = lastFilter.current !== selectedFilter;
 
-      if (!tokenChanged && !filterChanged && hasLoadedNearby.current) {
+      if (!tokenChanged && !filterChanged && hasLoadedNearby.current)
+      {
         return; // Skip unnecessary refetch
       }
 
@@ -143,8 +154,10 @@ export default function Index() {
       lastFilter.current = selectedFilter;
       setLoadingNearby(true);
 
-      try {
-        if (selectedFilter === "all") {
+      try
+      {
+        if (selectedFilter === "all")
+        {
           // Use nearby endpoint for "all" category
           const response = await fetch(
             `${SUPABASE_URL}/functions/v1/listings/nearby/`,
@@ -155,13 +168,16 @@ export default function Index() {
             }
           );
           const data = await response.json();
-          if (Array.isArray(data)) {
+          if (Array.isArray(data))
+          {
             setNearbyListings(data);
-          } else {
+          } else
+          {
             console.error("Nearby listings response is not an array:", data);
             setNearbyListings([]);
           }
-        } else {
+        } else
+        {
           // Use search endpoint for specific categories
           const searchResults = await search({
             category_path: selectedFilter,
@@ -181,10 +197,12 @@ export default function Index() {
           setNearbyListings(convertedResults);
         }
         hasLoadedNearby.current = true;
-      } catch (error) {
+      } catch (error)
+      {
         console.error("Error fetching listings:", error);
         setNearbyListings([]);
-      } finally {
+      } finally
+      {
         setLoadingNearby(false);
       }
     };
@@ -194,18 +212,21 @@ export default function Index() {
 
   useEffect(() => {
     const fetchRecentListings = async () => {
-      if (!auth.accessToken) {
+      if (!auth.accessToken)
+      {
         setLoadingRecent(false);
         return;
       }
 
       // Only fetch if we haven't loaded yet or if it's been more than 5 minutes
-      if (hasLoadedRecent.current) {
+      if (hasLoadedRecent.current)
+      {
         return; // Skip unnecessary refetch
       }
 
       setLoadingRecent(true);
-      try {
+      try
+      {
         const response = await fetch(
           `${SUPABASE_URL}/functions/v1/listings/recent/`,
           {
@@ -215,17 +236,21 @@ export default function Index() {
           }
         );
         const data = await response.json();
-        if (Array.isArray(data)) {
+        if (Array.isArray(data))
+        {
           setRecentListings(data);
-        } else {
+        } else
+        {
           console.error("Recent listings response is not an array:", data);
           setRecentListings([]);
         }
         hasLoadedRecent.current = true;
-      } catch (error) {
+      } catch (error)
+      {
         console.error("Error fetching recent listings:", error);
         setRecentListings([]);
-      } finally {
+      } finally
+      {
         setLoadingRecent(false);
       }
     };
@@ -244,7 +269,8 @@ export default function Index() {
 
       // Check if we already have all the needed owners
       const missingOwnerIds = ownerIds.filter((id) => !owners[id]);
-      if (missingOwnerIds.length === 0 && hasLoadedOwners.current) {
+      if (missingOwnerIds.length === 0 && hasLoadedOwners.current)
+      {
         return; // Skip if we already have all owners
       }
 
@@ -252,7 +278,8 @@ export default function Index() {
 
       await Promise.all(
         missingOwnerIds.map(async (ownerId) => {
-          try {
+          try
+          {
             const response = await fetch(
               `${SUPABASE_URL}/functions/v1/users/${ownerId}`,
               {
@@ -263,7 +290,8 @@ export default function Index() {
             );
             const data = await response.json();
             fetchedOwners[ownerId] = data;
-          } catch (error) {
+          } catch (error)
+          {
             console.error(`Error fetching owner ${ownerId}:`, error);
           }
         })
@@ -317,7 +345,7 @@ export default function Index() {
           onIconPress={() => router.push("/post/post-screen-one")}
         />
         <View>
-          <SearchBar messaging={false}/>
+          <SearchBar messaging={false} />
         </View>
         <View>
           <FilterChipRow
@@ -343,6 +371,8 @@ export default function Index() {
                 flexDirection: "row",
                 flexWrap: "wrap",
                 gap: 12,
+                // slight negative margins help balance gap spacing at edges on web
+                marginHorizontal: Platform.OS === "web" ? -6 : 0,
               }}
             >
               {nearbyListings.map((listing) => (
@@ -369,9 +399,10 @@ export default function Index() {
                     console.log("favorite now", listing.id, next)
                   }
                   style={{
-                    width: "48%",
-                    minWidth: "48%",
-                    maxWidth: "48%",
+                    // 4 columns on web (~24% each), keep 2 columns on mobile
+                    width: Platform.OS === "web" ? "24%" : "48%",
+                    minWidth: Platform.OS === "web" ? "24%" : "48%",
+                    maxWidth: Platform.OS === "web" ? "24%" : "48%",
                   }}
                 />
               ))}

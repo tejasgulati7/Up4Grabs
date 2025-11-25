@@ -1,5 +1,5 @@
 import React from "react";
-import { ScrollView, ActivityIndicator, View } from "react-native";
+import { ScrollView, ActivityIndicator, View, Platform } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { ThemedView } from "./components/themed-view";
 import { ThemedText } from "./components/themed-text";
@@ -61,7 +61,7 @@ export default function SearchResults() {
                 flexDirection: "row",
                 flexWrap: "wrap",
                 gap: 12,
-                marginHorizontal: -6,
+                marginHorizontal: Platform.OS === "web" ? -6 : 0,
               }}
             >
               {listings.map((listing) => (
@@ -88,9 +88,10 @@ export default function SearchResults() {
                     console.log("favorite now", listing.id, next)
                   }
                   style={{
-                    width: "48%",
-                    minWidth: "48%",
-                    maxWidth: "48%",
+                    // 4 columns on web (~24% each), keep 2 columns on mobile
+                    width: Platform.OS === "web" ? "24%" : "48%",
+                    minWidth: Platform.OS === "web" ? "24%" : "48%",
+                    maxWidth: Platform.OS === "web" ? "24%" : "48%",
                   }}
                 />
               ))}

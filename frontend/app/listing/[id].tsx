@@ -1,4 +1,4 @@
-import { View, Pressable, Animated, Alert } from "react-native";
+import { View, Pressable, Animated, Alert, Platform } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState, useEffect, useRef } from "react";
 import { ThemedView } from "../components/themed-view";
@@ -65,6 +65,8 @@ export default function ListingDetail() {
   } | null>(null);
   const scrollY = useRef(new Animated.Value(0)).current;
 
+  const IMAGE_HEIGHT = Platform.OS === "web" ? 420 : 300;
+
   // Theme colors
   const backgroundColor = useThemeColor({}, 'background');
   const borderColor = useThemeColor({ light: '#e6e6e6', dark: '#333' }, 'border');
@@ -74,23 +76,27 @@ export default function ListingDetail() {
 
   // Check auth and redirect to login if not authenticated
   useEffect(() => {
-    if (!auth.accessToken) {
+    if (!auth.accessToken)
+    {
       router.replace("/login" as any);
     }
   }, [auth.accessToken, router]);
 
   useEffect(() => {
     const getLocation = async () => {
-      try {
+      try
+      {
         const { status } = await Location.requestForegroundPermissionsAsync();
-        if (status === "granted") {
+        if (status === "granted")
+        {
           const location = await Location.getCurrentPositionAsync({});
           setUserLocation({
             latitude: location.coords.latitude,
             longitude: location.coords.longitude,
           });
         }
-      } catch (error) {
+      } catch (error)
+      {
         console.error("Error getting location:", error);
       }
     };
@@ -99,24 +105,29 @@ export default function ListingDetail() {
   }, []);
 
   useEffect(() => {
-    if (listingData && typeof listingData === "string") {
-      try {
+    if (listingData && typeof listingData === "string")
+    {
+      try
+      {
         const parsedListing = JSON.parse(listingData);
         setListing(parsedListing);
         setLoadingListing(false);
         return;
-      } catch (error) {
+      } catch (error)
+      {
         console.error("Error parsing listing data:", error);
       }
     }
 
     const fetchListing = async () => {
-      if (!auth.accessToken) {
+      if (!auth.accessToken)
+      {
         setLoadingListing(false);
         return;
       }
 
-      try {
+      try
+      {
         const response = await fetch(
           `${SUPABASE_URL}/functions/v1/listings/${id}`,
           {
@@ -127,46 +138,56 @@ export default function ListingDetail() {
         );
         const data = await response.json();
         setListing(data);
-      } catch (error) {
+      } catch (error)
+      {
         console.error("Error fetching listing:", error);
-      } finally {
+      } finally
+      {
         setLoadingListing(false);
       }
     };
 
-    if (id) {
+    if (id)
+    {
       fetchListing();
     }
   }, [id, listingData, auth.accessToken]);
 
   useEffect(() => {
-    if (ownerData && typeof ownerData === "string") {
-      try {
+    if (ownerData && typeof ownerData === "string")
+    {
+      try
+      {
         const parsedOwner = JSON.parse(ownerData);
         setOwner(parsedOwner);
         setLoadingOwner(false);
         return;
-      } catch (error) {
+      } catch (error)
+      {
         console.error("Error parsing owner data:", error);
       }
     }
 
     const fetchOwner = async () => {
-      if (!listing) {
+      if (!listing)
+      {
         return;
       }
 
-      if (!listing.ownerId) {
+      if (!listing.ownerId)
+      {
         setLoadingOwner(false);
         return;
       }
 
-      if (!auth.accessToken) {
+      if (!auth.accessToken)
+      {
         setLoadingOwner(false);
         return;
       }
 
-      try {
+      try
+      {
         const response = await fetch(
           `${SUPABASE_URL}/functions/v1/users/${listing.ownerId}`,
           {
@@ -177,9 +198,11 @@ export default function ListingDetail() {
         );
         const data = await response.json();
         setOwner(data);
-      } catch (error) {
+      } catch (error)
+      {
         console.error("Error fetching owner:", error);
-      } finally {
+      } finally
+      {
         setLoadingOwner(false);
       }
     };
@@ -189,18 +212,22 @@ export default function ListingDetail() {
 
   useEffect(() => {
     const fetchCategory = async () => {
-      if (!listing) {
+      if (!listing)
+      {
         return;
       }
-      if (!listing.categoryPath) {
+      if (!listing.categoryPath)
+      {
         setLoadingCategory(false);
         return;
       }
-      if (!auth.accessToken) {
+      if (!auth.accessToken)
+      {
         setLoadingCategory(false);
         return;
       }
-      try {
+      try
+      {
         const parts = listing.categoryPath.split(".");
         const parentPath = parts.slice(0, 2).join(".");
 
@@ -217,12 +244,15 @@ export default function ListingDetail() {
           (cat) => cat.category_path === listing.categoryPath
         );
 
-        if (category) {
+        if (category)
+        {
           setCategoryName(category.category_name);
         }
-      } catch (error) {
+      } catch (error)
+      {
         console.error("Error fetching category:", error);
-      } finally {
+      } finally
+      {
         setLoadingCategory(false);
       }
     };
@@ -232,17 +262,20 @@ export default function ListingDetail() {
 
   useEffect(() => {
     const checkIfClaimed = async () => {
-      if (!listing?.id) {
+      if (!listing?.id)
+      {
         setCheckingClaim(false);
         return;
       }
 
-      if (!auth.accessToken) {
+      if (!auth.accessToken)
+      {
         setCheckingClaim(false);
         return;
       }
 
-      try {
+      try
+      {
         const response = await fetch(
           `${SUPABASE_URL}/functions/v1/claims?as=claimer&listing_id=${listing.id}`,
           {
@@ -254,12 +287,15 @@ export default function ListingDetail() {
         const data = await response.json();
 
         // Check if there are any claims for this listing
-        if (data.claims && data.claims.length > 0) {
+        if (data.claims && data.claims.length > 0)
+        {
           setAlreadyClaimed(true);
         }
-      } catch (error) {
+      } catch (error)
+      {
         console.error("Error checking claim status:", error);
-      } finally {
+      } finally
+      {
         setCheckingClaim(false);
       }
     };
@@ -271,7 +307,8 @@ export default function ListingDetail() {
     if (!listing?.id || !auth.accessToken) return;
 
     setClaimingProduct(true);
-    try {
+    try
+    {
       const response = await fetch(`${SUPABASE_URL}/functions/v1/claims`, {
         method: "POST",
         headers: {
@@ -283,39 +320,46 @@ export default function ListingDetail() {
         }),
       });
 
-      if (response.ok) {
+      if (response.ok)
+      {
         setAlreadyClaimed(true);
         Alert.alert("Success!", "Your claim has been submitted successfully.", [
           {
             text: "OK",
           },
         ]);
-      } else {
+      } else
+      {
         const error = await response.json();
         Alert.alert(
           "Error",
           error.message || "Failed to claim product. Please try again."
         );
       }
-    } catch (error) {
+    } catch (error)
+    {
       console.error("Error claiming product:", error);
       Alert.alert("Error", "Failed to claim product. Please try again.");
-    } finally {
+    } finally
+    {
       setClaimingProduct(false);
     }
   };
 
   const startChat = async () => {
-    if (!listing) {
+    if (!listing)
+    {
       return;
     }
 
-    if (!auth.accessToken) {
+    if (!auth.accessToken)
+    {
       setLoadingListing(false);
       return;
     }
 
-    try {
+    try
+    {
       const response = await fetch(
         `${SUPABASE_URL}/functions/v1/messaging/conversations/${id}`,
         {
@@ -326,7 +370,8 @@ export default function ListingDetail() {
         }
       );
 
-      if (response.ok) {
+      if (response.ok)
+      {
         const conversation = await response.json();
         router.push({
           pathname: "/components/messages/message-chat",
@@ -341,13 +386,15 @@ export default function ListingDetail() {
           },
         });
         return;
-      } else {
+      } else
+      {
         console.log("Error in sending a message, bad response", response)
       }
-     
-    } catch (error) {
+
+    } catch (error)
+    {
       console.error("Error starting a chat with owner:", error);
-    } 
+    }
   };
 
   const headerOpacity = scrollY.interpolate({
@@ -356,7 +403,8 @@ export default function ListingDetail() {
     extrapolate: "clamp",
   });
 
-  if (isLoading) {
+  if (isLoading)
+  {
     return (
       <ThemedView
         style={{ flex: 1, justifyContent: "center", alignItems: "center" }}
@@ -366,7 +414,8 @@ export default function ListingDetail() {
     );
   }
 
-  if (!listing) {
+  if (!listing)
+  {
     return (
       <ThemedView
         style={{ flex: 1, justifyContent: "center", alignItems: "center" }}
@@ -384,7 +433,7 @@ export default function ListingDetail() {
           top: 0,
           left: 0,
           right: 0,
-          height: 300,
+          height: IMAGE_HEIGHT,
           zIndex: 10,
         }}
       >
@@ -421,7 +470,7 @@ export default function ListingDetail() {
         </Pressable>
       </View>
 
-        <Animated.View
+      <Animated.View
         style={{
           position: "absolute",
           top: 0,
@@ -448,7 +497,7 @@ export default function ListingDetail() {
       <Animated.ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{
-          paddingTop: 300,
+          paddingTop: IMAGE_HEIGHT,
           paddingBottom: 120,
         }}
         onScroll={Animated.event(
@@ -604,13 +653,13 @@ export default function ListingDetail() {
               personal information until you meet in person.
             </ThemedText>
           </View>
-         
-        <ThemedButton
-          buttonType="primary"
-          title={"Message owner"}
-          onPress={startChat}
-        />
-      
+
+          <ThemedButton
+            buttonType="primary"
+            title={"Message owner"}
+            onPress={startChat}
+          />
+
         </ThemedView>
       </Animated.ScrollView>
 
@@ -640,8 +689,8 @@ export default function ListingDetail() {
             alreadyClaimed
               ? "Already claimed"
               : claimingProduct
-              ? "Claiming..."
-              : "Claim product"
+                ? "Claiming..."
+                : "Claim product"
           }
           onPress={handleClaimProduct}
           disabled={claimingProduct || alreadyClaimed}
