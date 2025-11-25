@@ -135,7 +135,7 @@ export default function Profile() {
           if (listingsResponse.ok) {
             const listingsData = await listingsResponse.json();
             if (Array.isArray(listingsData)) {
-              setListings(listingsData.slice(0, 10));
+              setListings(listingsData.slice(0, 2));
             }
           }
         }
@@ -327,7 +327,7 @@ export default function Profile() {
             type="subtitle"
             style={{ marginBottom: 12, paddingHorizontal: 20 }}
           >
-            My Recent Listings
+            Recent Listings
           </ThemedText>
           {listings.length > 0 ? (
             <View style={{ paddingHorizontal: 20, gap: 12 }}>
@@ -339,6 +339,15 @@ export default function Profile() {
                   onPress={() => router.push(`/listing/${listing.id}` as any)}
                 />
               ))}
+              <TouchableOpacity
+                onPress={() => router.push("/my-listings" as any)}
+                style={styles.seeMoreButton}
+              >
+                <ThemedText style={styles.seeMoreText}>
+                  See all listings
+                </ThemedText>
+                <Ionicons name="arrow-forward" size={16} color="#3B82F6" />
+              </TouchableOpacity>
             </View>
           ) : (
             <EmptyListings />
@@ -427,5 +436,17 @@ const styles = StyleSheet.create({
   },
   dividerDark: {
     backgroundColor: "#374151",
+  },
+  seeMoreButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 12,
+    gap: 6,
+  },
+  seeMoreText: {
+    color: "#3B82F6",
+    fontSize: 14,
+    fontWeight: "600",
   },
 });
