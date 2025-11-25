@@ -11,6 +11,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import useThemeColor from "./hooks/use-theme-color";
 import { AuthProvider } from "../lib/auth-context";
+import { ThemeProvider } from "../lib/theme-context";
 
 const TABS = [
   {
@@ -81,11 +82,11 @@ function BottomNav() {
           backgroundColor: bgColor,
           borderTopColor: borderColor,
           borderTopWidth: 1,
-          paddingBottom: insets.bottom,
+          height: 70 + insets.bottom, // Height includes safe area
         },
       ]}
     >
-      <View style={styles.container}>
+      <View style={[styles.container, { height: 70 }]}>
         {TABS.map((tab) => {
           const active =
             pathname === tab.href || (tab.href === "/" && pathname === "");
@@ -118,7 +119,7 @@ function BottomNav() {
   );
 }
 
-export default function RootLayout() {
+function AppContent() {
   const pathname = usePathname();
   const insets = useSafeAreaInsets();
   const showNav =
@@ -126,7 +127,8 @@ export default function RootLayout() {
     pathname !== "/signup" &&
     !pathname?.startsWith("/listing/");
 
-  const TAB_BAR_HEIGHT = 70 + (insets.bottom > 0 ? insets.bottom : 20);
+  // Match the actual tab bar height (content + safe area) so there's no extra gap
+  const TAB_BAR_HEIGHT = 70 + insets.bottom;
 
   const rootBg = useThemeColor({ light: "#ffffff", dark: "#000000" }, "background");
 
@@ -171,6 +173,14 @@ export default function RootLayout() {
   );
 }
 
+export default function RootLayout() {
+  return (
+    <ThemeProvider>
+      <AppContent />
+    </ThemeProvider>
+  );
+}
+
 const styles = StyleSheet.create({
   containerWrapper: {
     position: "absolute",
@@ -189,7 +199,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-around",
     alignItems: "center",
-    height: 70,
+    // height is set via style prop
   },
   tab: {
     flex: 1,
