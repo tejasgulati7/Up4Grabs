@@ -218,14 +218,16 @@ export default function MyListings() {
                   </View>
                 </TouchableOpacity>
 
-                {/* Delete Button */}
-                <ThemedButton
-                  buttonType="primary"
-                  title={deletingListingId === listing.id ? "Deleting..." : "Delete Listing"}
-                  onPress={() => handleDeleteListing(listing.id)}
-                  disabled={deletingListingId !== null}
-                  style={{ backgroundColor: "#dc2626", marginTop: 12 }}
-                />
+                {/* Delete Button - only show for available listings */}
+                {listing.status === "available" && (
+                  <ThemedButton
+                    buttonType="primary"
+                    title={deletingListingId === listing.id ? "Deleting..." : "Delete Listing"}
+                    onPress={() => handleDeleteListing(listing.id)}
+                    disabled={deletingListingId !== null}
+                    style={{ backgroundColor: "#dc2626", marginTop: 12 }}
+                  />
+                )}
               </View>
             ))}
           </View>
