@@ -7,6 +7,7 @@ export type Notification = {
   text: string;
   created_at: string;
   read: boolean;
+  listing_id: string | null;
 };
 
 export function useNotifications(userId: string | null) {

@@ -55,9 +55,18 @@ export default function ListingDetail() {
   const [loadingOwner, setLoadingOwner] = useState(true);
   const [claimingProduct, setClaimingProduct] = useState(false);
   const [alreadyClaimed, setAlreadyClaimed] = useState(false);
+  const [claimAccepted, setClaimAccepted] = useState(false);
   const [checkingClaim, setCheckingClaim] = useState(true);
+  const [hasAcceptedClaim, setHasAcceptedClaim] = useState(false);
+  const [userClaimId, setUserClaimId] = useState<string | null>(null);
+  const [cancellingClaim, setCancellingClaim] = useState(false);
   const [deletingListing, setDeletingListing] = useState(false);
   const [deleteConfirmVisible, setDeleteConfirmVisible] = useState(false);
+  const [claims, setClaims] = useState<any[]>([]);
+  const [loadingClaims, setLoadingClaims] = useState(true);
+  const [acceptingClaimId, setAcceptingClaimId] = useState<string | null>(null);
+  const [totalClaimCount, setTotalClaimCount] = useState(0);
+  const [acceptedClaim, setAcceptedClaim] = useState<any | null>(null);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [userLocation, setUserLocation] = useState<{
     latitude: number;
@@ -238,10 +247,47 @@ export default function ListingDetail() {
         );
         const data = await response.json();
 
-        // Check if there are any claims for this listing
-        if (data.claims && data.claims.length > 0) {
+        // Check if the current user has a pending claim for this listing
+        const pendingClaim = data.claims?.find(
+          (claim: any) => claim.status === 'pending'
+        );
+        if (pendingClaim) {
           setAlreadyClaimed(true);
+          setUserClaimId(pendingClaim.id);
         }
+
+        // Check if the current user has an accepted claim for this listing
+        const acceptedClaim = data.claims?.find(
+          (claim: any) => claim.status === 'accepted'
+        );
+        if (acceptedClaim) {
+          setClaimAccepted(true);
+          setUserClaimId(acceptedClaim.id);
+        }
+
+        // Fetch total claim count for this listing (all pending claims)
+        const totalResponse = await fetch(
+          `${SUPABASE_URL}/functions/v1/claims?listing_id=${listing.id}&status=pending`,
+          {
+            headers: {
+              Authorization: `Bearer ${auth.accessToken}`,
+            },
+          }
+        );
+        const totalData = await totalResponse.json();
+        setTotalClaimCount(totalData.count || 0);
+
+        // Check if there's any accepted claim for this listing (from anyone)
+        const acceptedResponse = await fetch(
+          `${SUPABASE_URL}/functions/v1/claims?listing_id=${listing.id}&status=accepted`,
+          {
+            headers: {
+              Authorization: `Bearer ${auth.accessToken}`,
+            },
+          }
+        );
+        const acceptedData = await acceptedResponse.json();
+        setHasAcceptedClaim(acceptedData.claims && acceptedData.claims.length > 0);
       } catch (error) {
         console.error("Error checking claim status:", error);
       } finally {
@@ -251,6 +297,98 @@ export default function ListingDetail() {
 
     checkIfClaimed();
   }, [listing?.id, auth.accessToken]);
+
+  // Fetch claims for owners
+  useEffect(() => {
+    const fetchClaims = async () => {
+      if (!listing?.id || !auth.accessToken || !isOwner) {
+        return;
+      }
+
+      setLoadingClaims(true);
+      try {
+        // Fetch pending claims
+        const response = await fetch(
+          `${SUPABASE_URL}/functions/v1/claims?as=owner&listing_id=${listing.id}&status=pending`,
+          {
+            headers: {
+              Authorization: `Bearer ${auth.accessToken}`,
+            },
+          }
+        );
+        const data = await response.json();
+
+        // Fetch user profiles for each claimer
+        const claimsWithProfiles = await Promise.all(
+          (data.claims || []).map(async (claim: any) => {
+            try {
+              const userResponse = await fetch(
+                `${SUPABASE_URL}/functions/v1/users/${claim.claimer_id}`,
+                {
+                  headers: {
+                    Authorization: `Bearer ${auth.accessToken}`,
+                  },
+                }
+              );
+              if (userResponse.ok) {
+                const userData = await userResponse.json();
+                return { ...claim, claimer: userData };
+              }
+            } catch (err) {
+              console.error("Error fetching claimer profile:", err);
+            }
+            return claim;
+          })
+        );
+
+        setClaims(claimsWithProfiles);
+
+        // Fetch accepted claim if any
+        const acceptedResponse = await fetch(
+          `${SUPABASE_URL}/functions/v1/claims?as=owner&listing_id=${listing.id}&status=accepted`,
+          {
+            headers: {
+              Authorization: `Bearer ${auth.accessToken}`,
+            },
+          }
+        );
+        const acceptedData = await acceptedResponse.json();
+
+        if (acceptedData.claims && acceptedData.claims.length > 0) {
+          const acceptedClaimData = acceptedData.claims[0];
+
+          // Fetch claimer profile for accepted claim
+          try {
+            const userResponse = await fetch(
+              `${SUPABASE_URL}/functions/v1/users/${acceptedClaimData.claimer_id}`,
+              {
+                headers: {
+                  Authorization: `Bearer ${auth.accessToken}`,
+                },
+              }
+            );
+            if (userResponse.ok) {
+              const userData = await userResponse.json();
+              setAcceptedClaim({ ...acceptedClaimData, claimer: userData });
+            } else {
+              setAcceptedClaim(acceptedClaimData);
+            }
+          } catch (err) {
+            console.error("Error fetching accepted claimer profile:", err);
+            setAcceptedClaim(acceptedClaimData);
+          }
+        } else {
+          setAcceptedClaim(null);
+        }
+      } catch (error) {
+        console.error("Error fetching claims:", error);
+      } finally {
+        setLoadingClaims(false);
+      }
+    };
+
+    fetchClaims();
+  }, [listing?.id, auth.accessToken, isOwner]);
 
   const handleClaimProduct = async () => {
     if (!listing?.id || !auth.accessToken) return;
@@ -287,6 +425,98 @@ export default function ListingDetail() {
       Alert.alert("Error", "Failed to claim product. Please try again.");
     } finally {
       setClaimingProduct(false);
+    }
+  };
+
+  const handleCancelClaim = async () => {
+    if (!userClaimId || !auth.accessToken) return;
+
+    setCancellingClaim(true);
+    try {
+      const response = await fetch(
+        `${SUPABASE_URL}/functions/v1/claims/${userClaimId}`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${auth.accessToken}`,
+          },
+          body: JSON.stringify({
+            status: "cancelled",
+          }),
+        }
+      );
+
+      if (response.ok) {
+        setAlreadyClaimed(false);
+        setUserClaimId(null);
+        Alert.alert("Success", "Your claim has been cancelled successfully.");
+      } else {
+        const error = await response.json();
+        Alert.alert("Error", error.error || "Failed to cancel claim");
+      }
+    } catch (error) {
+      console.error("Error cancelling claim:", error);
+      Alert.alert("Error", "Failed to cancel claim. Please try again.");
+    } finally {
+      setCancellingClaim(false);
+    }
+  };
+
+  const handleAcceptClaim = async (claimId: string) => {
+    if (!auth.accessToken || !listing?.id) return;
+
+    setAcceptingClaimId(claimId);
+    try {
+      const response = await fetch(
+        `${SUPABASE_URL}/functions/v1/claims/${claimId}`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${auth.accessToken}`,
+          },
+          body: JSON.stringify({
+            status: "accepted",
+          }),
+        }
+      );
+
+      if (response.ok) {
+        // Refresh claims and listing
+        const claimsResponse = await fetch(
+          `${SUPABASE_URL}/functions/v1/claims?as=owner&listing_id=${listing.id}&status=pending`,
+          {
+            headers: {
+              Authorization: `Bearer ${auth.accessToken}`,
+            },
+          }
+        );
+        const claimsData = await claimsResponse.json();
+        setClaims(claimsData.claims || []);
+
+        // Refresh listing to get updated status
+        const listingResponse = await fetch(
+          `${SUPABASE_URL}/functions/v1/listings/${listing.id}`,
+          {
+            headers: {
+              Authorization: `Bearer ${auth.accessToken}`,
+            },
+          }
+        );
+        const listingData = await listingResponse.json();
+        setListing(listingData);
+
+        Alert.alert("Success", "Claim accepted successfully!");
+      } else {
+        const error = await response.json();
+        Alert.alert("Error", error.error || "Failed to accept claim");
+      }
+    } catch (error) {
+      console.error("Error accepting claim:", error);
+      Alert.alert("Error", "Failed to accept claim. Please try again.");
+    } finally {
+      setAcceptingClaimId(null);
     }
   };
 
@@ -329,10 +559,54 @@ export default function ListingDetail() {
       } else {
         console.log("Error in sending a message, bad response", response)
       }
-     
+
     } catch (error) {
       console.error("Error starting a chat with owner:", error);
-    } 
+    }
+  };
+
+  const startChatWithClaimer = async (claimerId: string, claimerName: string, claimerPhoto: string) => {
+    if (!listing) {
+      return;
+    }
+
+    if (!auth.accessToken) {
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        `${SUPABASE_URL}/functions/v1/messaging/conversations/${id}`,
+        {
+          headers: {
+            Authorization: `Bearer ${auth.accessToken}`,
+          },
+          method: "POST"
+        }
+      );
+
+      if (response.ok) {
+        const conversation = await response.json();
+        router.push({
+          pathname: "/components/messages/message-chat",
+          params: {
+            id: conversation.id,
+            ownerId: claimerId, // The claimer is the "other party" in this conversation
+            listingId: listing.id,
+            listingTitle: listing.title,
+            listingImage: listing.photoUrls?.[0] ?? "",
+            ownerName: claimerName,
+            ownerImage: claimerPhoto,
+          },
+        });
+        return;
+      } else {
+        console.log("Error in sending a message, bad response", response)
+      }
+
+    } catch (error) {
+      console.error("Error starting a chat with claimer:", error);
+    }
   };
 
   const startChatBot = async () => {
@@ -749,28 +1023,170 @@ export default function ListingDetail() {
               personal information until you meet in person.
             </ThemedText>
           </View>
-         
-        <ThemedButton
-          buttonType="primary"
-          title={"Message owner"}
-          onPress={startChat}
-          style={{ marginBottom: 12 }}
-          disabled={isOwner}
-        />
 
-        <ThemedButton
-          buttonType="primary"
-          title={
-            alreadyClaimed
-              ? "Already claimed"
-              : claimingProduct
-              ? "Claiming..."
-              : "Claim product"
-          }
-          onPress={handleClaimProduct}
-          disabled={claimingProduct || alreadyClaimed || isOwner}
-          style={{ marginBottom: isOwner ? 12 : 0 }}
-        />
+        {!isOwner && (
+          <>
+            {/* Show alert if item already has an accepted claim by someone else */}
+            {hasAcceptedClaim && !claimAccepted && (
+              <View
+                style={{
+                  borderWidth: 1,
+                  borderColor: "#fbbf24",
+                  backgroundColor: "#fef3c7",
+                  padding: 12,
+                  borderRadius: 10,
+                  marginBottom: 16
+                }}
+              >
+                <ThemedText type="defaultSemiBold" style={{ marginBottom: 6, color: "#000" }}>
+                  Item Already Claimed
+                </ThemedText>
+                <ThemedText style={{ color: "#000" }}>
+                  This item has already been claimed by another user. You can still message the owner to check if they have similar items available.
+                </ThemedText>
+              </View>
+            )}
+
+            <ThemedButton
+              buttonType="primary"
+              title={"Message owner"}
+              onPress={startChat}
+              style={{ marginBottom: 12 }}
+            />
+
+            {!hasAcceptedClaim && totalClaimCount > 0 && (
+              <ThemedText style={{ marginBottom: 8, fontSize: 14, color: "#6b7280", textAlign: "center" }}>
+                {totalClaimCount} {totalClaimCount === 1 ? "person has" : "people have"} requested this item
+              </ThemedText>
+            )}
+
+            {/* Only show claim button if no one else has been accepted */}
+            {!hasAcceptedClaim && (
+              <>
+                <ThemedButton
+                  buttonType="primary"
+                  title={
+                    claimAccepted
+                      ? "Claim Accepted ✓"
+                      : alreadyClaimed
+                      ? "Claim Request Sent"
+                      : claimingProduct
+                      ? "Claiming..."
+                      : "Claim product"
+                  }
+                  onPress={handleClaimProduct}
+                  disabled={claimingProduct || alreadyClaimed || claimAccepted}
+                  style={{ marginBottom: 12 }}
+                />
+
+                {alreadyClaimed && !claimAccepted && (
+                  <ThemedButton
+                    buttonType="primary"
+                    title={cancellingClaim ? "Cancelling..." : "Cancel Claim Request"}
+                    onPress={handleCancelClaim}
+                    disabled={cancellingClaim}
+                    style={{ backgroundColor: "#dc2626", marginBottom: 12 }}
+                  />
+                )}
+              </>
+            )}
+          </>
+        )}
+
+        {isOwner && (
+          <>
+            {/* Claims Management Section */}
+            {loadingClaims ? (
+              <ThemedView style={{ padding: 16, marginBottom: 12 }}>
+                <ThemedText>Loading claims...</ThemedText>
+              </ThemedView>
+            ) : claims.length > 0 ? (
+              <ThemedView style={{ marginBottom: 12 }}>
+                <ThemedText style={{ fontSize: 18, fontWeight: "600", marginBottom: 12 }}>
+                  Pending Claims ({claims.length})
+                </ThemedText>
+                {claims.map((claim: any) => (
+                  <ThemedView
+                    key={claim.id}
+                    style={{
+                      padding: 16,
+                      borderRadius: 8,
+                      marginBottom: 8,
+                      borderWidth: 1,
+                      borderColor: "#ddd",
+                    }}
+                  >
+                    <ThemedText style={{ marginBottom: 4, fontSize: 16, fontWeight: "600" }}>
+                      {claim.claimer?.displayName || "Unknown User"}
+                    </ThemedText>
+                    {claim.claimer && (
+                      <ThemedText style={{ marginBottom: 8, fontSize: 14, opacity: 0.8 }}>
+                        ⭐ {claim.claimer.ratingAvg?.toFixed(1) || "No rating"} ({claim.claimer.ratingCount || 0} reviews)
+                      </ThemedText>
+                    )}
+                    <ThemedText style={{ marginBottom: 8, fontSize: 14, opacity: 0.8 }}>
+                      Requested: {new Date(claim.created_at).toLocaleString()}
+                    </ThemedText>
+                    <ThemedButton
+                      buttonType="primary"
+                      title={acceptingClaimId === claim.id ? "Accepting..." : "Accept Claim"}
+                      onPress={() => handleAcceptClaim(claim.id)}
+                      disabled={acceptingClaimId !== null}
+                    />
+                  </ThemedView>
+                ))}
+              </ThemedView>
+            ) : (
+              <ThemedView style={{ padding: 16, marginBottom: 12 }}>
+                <ThemedText style={{ textAlign: "center", opacity: 0.6 }}>
+                  No pending claims yet
+                </ThemedText>
+              </ThemedView>
+            )}
+
+            {/* Accepted Claim Section */}
+            {acceptedClaim && (
+              <ThemedView style={{ marginBottom: 12 }}>
+                <ThemedText style={{ fontSize: 18, fontWeight: "600", marginBottom: 12 }}>
+                  Accepted Claimer
+                </ThemedText>
+                <ThemedView
+                  style={{
+                    padding: 16,
+                    borderRadius: 8,
+                    marginBottom: 8,
+                    borderWidth: 1,
+                    borderColor: "#10B981",
+                    backgroundColor: "#F0FDF4",
+                  }}
+                >
+                  <ThemedText style={{ marginBottom: 4, fontSize: 16, fontWeight: "600", color: "#000" }}>
+                    {acceptedClaim.claimer?.displayName || "Unknown User"}
+                  </ThemedText>
+                  {acceptedClaim.claimer && (
+                    <ThemedText style={{ marginBottom: 8, fontSize: 14, color: "#000" }}>
+                      ⭐ {acceptedClaim.claimer.ratingAvg?.toFixed(1) || "No rating"} ({acceptedClaim.claimer.ratingCount || 0} reviews)
+                    </ThemedText>
+                  )}
+                  <ThemedText style={{ marginBottom: 12, fontSize: 14, color: "#000" }}>
+                    Accepted: {new Date(acceptedClaim.updated_at).toLocaleString()}
+                  </ThemedText>
+                  <ThemedButton
+                    buttonType="primary"
+                    title="Message Claimer"
+                    onPress={() =>
+                      startChatWithClaimer(
+                        acceptedClaim.claimer_id,
+                        acceptedClaim.claimer?.displayName || "User",
+                        acceptedClaim.claimer?.photoUrl || ""
+                      )
+                    }
+                  />
+                </ThemedView>
+              </ThemedView>
+            )}
+          </>
+        )}
 
         {isOwner && (
           <ThemedButton

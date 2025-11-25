@@ -39,8 +39,6 @@ type Listing = {
   status: string;
   createdAt: string;
   photoUrls: string[];
-  views?: number;
-  interested?: number;
   city?: string;
   description?: string;
   condition?: string;
@@ -135,7 +133,7 @@ export default function Profile() {
           if (listingsResponse.ok) {
             const listingsData = await listingsResponse.json();
             if (Array.isArray(listingsData)) {
-              setListings(listingsData.slice(0, 10));
+              setListings(listingsData.slice(0, 2));
             }
           }
         }
@@ -292,15 +290,30 @@ export default function Profile() {
           <View style={styles.quickActionsContainer}>
             <TouchableOpacity
               style={[styles.actionCard, isDark && styles.actionCardDark]}
-              onPress={() => router.push("/post/post-screen-one" as any)}
+              onPress={() => router.push("/my-claims" as any)}
             >
-              <View style={[styles.actionIcon, { backgroundColor: "#EF4444" }]}>
-                <Ionicons name="gift-outline" size={24} color="#fff" />
+              <View style={[styles.actionIcon, { backgroundColor: "#3B82F6" }]}>
+                <Ionicons name="hand-right-outline" size={24} color="#fff" />
               </View>
               <View style={{ flex: 1 }}>
-                <ThemedText type="defaultSemiBold">Post Item</ThemedText>
+                <ThemedText type="defaultSemiBold">My Claims</ThemedText>
                 <ThemedText style={{ fontSize: 12, color: "#6b7280" }}>
-                  Share something new
+                  View your claim requests
+                </ThemedText>
+              </View>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.actionCard, isDark && styles.actionCardDark]}
+              onPress={() => router.push("/my-listings" as any)}
+            >
+              <View style={[styles.actionIcon, { backgroundColor: "#8B5CF6" }]}>
+                <Ionicons name="list-outline" size={24} color="#fff" />
+              </View>
+              <View style={{ flex: 1 }}>
+                <ThemedText type="defaultSemiBold">My Listings</ThemedText>
+                <ThemedText style={{ fontSize: 12, color: "#6b7280" }}>
+                  Manage your posted items
                 </ThemedText>
               </View>
             </TouchableOpacity>
@@ -316,7 +329,7 @@ export default function Profile() {
             type="subtitle"
             style={{ marginBottom: 12, paddingHorizontal: 20 }}
           >
-            My Recent Listings
+            Recent Listings
           </ThemedText>
           {listings.length > 0 ? (
             <View style={{ paddingHorizontal: 20, gap: 12 }}>
@@ -328,6 +341,15 @@ export default function Profile() {
                   onPress={() => router.push(`/listing/${listing.id}` as any)}
                 />
               ))}
+              <TouchableOpacity
+                onPress={() => router.push("/my-listings" as any)}
+                style={styles.seeMoreButton}
+              >
+                <ThemedText style={styles.seeMoreText}>
+                  See all listings
+                </ThemedText>
+                <Ionicons name="arrow-forward" size={16} color="#3B82F6" />
+              </TouchableOpacity>
             </View>
           ) : (
             <EmptyListings />
@@ -416,5 +438,17 @@ const styles = StyleSheet.create({
   },
   dividerDark: {
     backgroundColor: "#374151",
+  },
+  seeMoreButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 12,
+    gap: 6,
+  },
+  seeMoreText: {
+    color: "#3B82F6",
+    fontSize: 14,
+    fontWeight: "600",
   },
 });

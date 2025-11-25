@@ -10,8 +10,6 @@ type Listing = {
     status: string;
     createdAt: string;
     photoUrls: string[];
-    views?: number;
-    interested?: number;
     city?: string;
     description?: string;
     condition?: string;
@@ -66,9 +64,6 @@ export function ListingCard({ listing, isDark, onPress }: ListingCardProps) {
                     </ThemedText>
                 </View>
 
-                <ThemedText style={styles.listingMetaText}>
-                    {listing.views || 0} views · {listing.interested || 0} interested
-                </ThemedText>
             </View>
 
             <Ionicons name="create-outline" size={20} color="#6b7280" />
@@ -142,11 +137,6 @@ const styles = StyleSheet.create({
         fontSize: 12,
         color: "#6b7280",
         marginLeft: 8,
-    },
-    listingMetaText: {
-        fontSize: 12,
-        color: "#6b7280",
-        marginTop: 4,
     },
     emptyState: {
         alignItems: "center",
