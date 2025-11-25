@@ -61,6 +61,7 @@ export default function ListingDetail() {
   const [loadingClaims, setLoadingClaims] = useState(true);
   const [acceptingClaimId, setAcceptingClaimId] = useState<string | null>(null);
   const [totalClaimCount, setTotalClaimCount] = useState(0);
+  const [acceptedClaim, setAcceptedClaim] = useState<any | null>(null);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [userLocation, setUserLocation] = useState<{
     latitude: number;
@@ -279,6 +280,7 @@ export default function ListingDetail() {
 
       setLoadingClaims(true);
       try {
+        // Fetch pending claims
         const response = await fetch(
           `${SUPABASE_URL}/functions/v1/claims?as=owner&listing_id=${listing.id}&status=pending`,
           {
@@ -313,6 +315,44 @@ export default function ListingDetail() {
         );
 
         setClaims(claimsWithProfiles);
+
+        // Fetch accepted claim if any
+        const acceptedResponse = await fetch(
+          `${SUPABASE_URL}/functions/v1/claims?as=owner&listing_id=${listing.id}&status=accepted`,
+          {
+            headers: {
+              Authorization: `Bearer ${auth.accessToken}`,
+            },
+          }
+        );
+        const acceptedData = await acceptedResponse.json();
+
+        if (acceptedData.claims && acceptedData.claims.length > 0) {
+          const acceptedClaimData = acceptedData.claims[0];
+
+          // Fetch claimer profile for accepted claim
+          try {
+            const userResponse = await fetch(
+              `${SUPABASE_URL}/functions/v1/users/${acceptedClaimData.claimer_id}`,
+              {
+                headers: {
+                  Authorization: `Bearer ${auth.accessToken}`,
+                },
+              }
+            );
+            if (userResponse.ok) {
+              const userData = await userResponse.json();
+              setAcceptedClaim({ ...acceptedClaimData, claimer: userData });
+            } else {
+              setAcceptedClaim(acceptedClaimData);
+            }
+          } catch (err) {
+            console.error("Error fetching accepted claimer profile:", err);
+            setAcceptedClaim(acceptedClaimData);
+          }
+        } else {
+          setAcceptedClaim(null);
+        }
       } catch (error) {
         console.error("Error fetching claims:", error);
       } finally {
@@ -457,10 +497,54 @@ export default function ListingDetail() {
       } else {
         console.log("Error in sending a message, bad response", response)
       }
-     
+
     } catch (error) {
       console.error("Error starting a chat with owner:", error);
-    } 
+    }
+  };
+
+  const startChatWithClaimer = async (claimerId: string, claimerName: string, claimerPhoto: string) => {
+    if (!listing) {
+      return;
+    }
+
+    if (!auth.accessToken) {
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        `${SUPABASE_URL}/functions/v1/messaging/conversations/${id}`,
+        {
+          headers: {
+            Authorization: `Bearer ${auth.accessToken}`,
+          },
+          method: "POST"
+        }
+      );
+
+      if (response.ok) {
+        const conversation = await response.json();
+        router.push({
+          pathname: "/components/messages/message-chat",
+          params: {
+            id: conversation.id,
+            ownerId: claimerId, // The claimer is the "other party" in this conversation
+            listingId: listing.id,
+            listingTitle: listing.title,
+            listingImage: listing.photoUrls?.[0] ?? "",
+            ownerName: claimerName,
+            ownerImage: claimerPhoto,
+          },
+        });
+        return;
+      } else {
+        console.log("Error in sending a message, bad response", response)
+      }
+
+    } catch (error) {
+      console.error("Error starting a chat with claimer:", error);
+    }
   };
 
   const handleDeleteListing = () => {
@@ -903,6 +987,48 @@ export default function ListingDetail() {
                 <ThemedText style={{ textAlign: "center", opacity: 0.6 }}>
                   No pending claims yet
                 </ThemedText>
+              </ThemedView>
+            )}
+
+            {/* Accepted Claim Section */}
+            {acceptedClaim && (
+              <ThemedView style={{ marginBottom: 12 }}>
+                <ThemedText style={{ fontSize: 18, fontWeight: "600", marginBottom: 12 }}>
+                  Accepted Claimer
+                </ThemedText>
+                <ThemedView
+                  style={{
+                    padding: 16,
+                    borderRadius: 8,
+                    marginBottom: 8,
+                    borderWidth: 1,
+                    borderColor: "#10B981",
+                    backgroundColor: "#F0FDF4",
+                  }}
+                >
+                  <ThemedText style={{ marginBottom: 4, fontSize: 16, fontWeight: "600", color: "#000" }}>
+                    {acceptedClaim.claimer?.displayName || "Unknown User"}
+                  </ThemedText>
+                  {acceptedClaim.claimer && (
+                    <ThemedText style={{ marginBottom: 8, fontSize: 14, color: "#000" }}>
+                      ⭐ {acceptedClaim.claimer.ratingAvg?.toFixed(1) || "No rating"} ({acceptedClaim.claimer.ratingCount || 0} reviews)
+                    </ThemedText>
+                  )}
+                  <ThemedText style={{ marginBottom: 12, fontSize: 14, color: "#000" }}>
+                    Accepted: {new Date(acceptedClaim.updated_at).toLocaleString()}
+                  </ThemedText>
+                  <ThemedButton
+                    buttonType="primary"
+                    title="Message Claimer"
+                    onPress={() =>
+                      startChatWithClaimer(
+                        acceptedClaim.claimer_id,
+                        acceptedClaim.claimer?.displayName || "User",
+                        acceptedClaim.claimer?.photoUrl || ""
+                      )
+                    }
+                  />
+                </ThemedView>
               </ThemedView>
             )}
           </>
