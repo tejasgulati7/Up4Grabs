@@ -13,7 +13,7 @@ export default function PostOne() {
           gap: 20,
         }}
       >
-        <Header title="Add Photos" post={true} />
+        <Header title="Post Item" post={true} />
         <PostPageOne></PostPageOne>
       </ScrollView>
     </ThemedView>

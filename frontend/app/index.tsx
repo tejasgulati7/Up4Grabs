@@ -366,7 +366,7 @@ export default function Index() {
         overScrollMode="never"
       >
         <Header
-          title="Up4Grabs"
+          title="Explore"
           icon="+"
           onIconPress={() => router.push("/post/post-screen-one")}
           notificationIcon={

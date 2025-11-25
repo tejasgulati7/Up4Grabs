@@ -37,7 +37,7 @@ export default function ItemDetailsRow({
         <ThemedText type="subtitle">{label}</ThemedText>
         {showAiSuggested && (
           <View style={styles.aiSuggestedBadge}>
-            <Sparkles size={12} color="#9333ea" strokeWidth={2} />
+            <Sparkles size={12} color="#4b5563" strokeWidth={2} />
             <ThemedText style={styles.aiSuggestedText}>AI suggested</ThemedText>
           </View>
         )}
@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
   },
   aiSuggestedText: {
     fontSize: 12,
-    color: "#9333ea",
+    color: "#4b5563",
     fontWeight: "500",
   },
   inputWrapper: {
