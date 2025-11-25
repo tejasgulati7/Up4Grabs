@@ -159,9 +159,9 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     color: "#FFFFFF",
   },
-  // Primary Button - Red
+  // Primary Button - Blue
   primaryButton: {
-    backgroundColor: "#FA2B36",
+    backgroundColor: "#3b82f6",
   },
   // Clear Button 
   clearButton: {
@@ -169,12 +169,12 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: "#6b6b6b"
   },
-  // Circular Button - Red with Icon
+  // Circular Button - Blue with Icon
   circularButton: {
     width: 40,
     height: 40,
     borderRadius: 28,
-    backgroundColor: "#FA2B36",
+    backgroundColor: "#3b82f6",
     padding: 0,
     minHeight: 40,
     paddingVertical: 0,

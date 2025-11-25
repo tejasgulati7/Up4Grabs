@@ -208,17 +208,7 @@ export default function Profile() {
           gap: 20,
         }}
       >
-        <Header
-          title="Profile"
-          icon={
-            <Ionicons
-              name="settings-outline"
-              size={24}
-              color={isDark ? "#fff" : "#000"}
-            />
-          }
-          onIconPress={() => router.push("/profile/settings" as any)}
-        />
+        <Header title="Profile" />
         <View
           style={[styles.profileHeader, isDark && styles.profileHeaderDark]}
         >
@@ -240,19 +230,6 @@ export default function Profile() {
           <ThemedText type="title" style={{ marginTop: 16, marginBottom: 8 }}>
             {profile.displayName || "User"}
           </ThemedText>
-
-          {/* Rating */}
-          <View style={styles.ratingContainer}>
-            <Ionicons name="star" size={20} color="#FFA500" />
-            <ThemedText style={{ fontSize: 16, marginLeft: 4 }}>
-              {profile.ratingAvg.toFixed(1)}
-            </ThemedText>
-            <ThemedText
-              style={{ fontSize: 16, color: "#6b7280", marginLeft: 4 }}
-            >
-              · {profile.ratingCount} reviews
-            </ThemedText>
-          </View>
 
           {/* Location */}
           {profile.city && (
@@ -323,21 +300,6 @@ export default function Profile() {
                 </ThemedText>
               </View>
             </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.actionCard, isDark && styles.actionCardDark]}
-              onPress={() => router.push("/watchlist" as any)}
-            >
-              <View style={[styles.actionIcon, { backgroundColor: "#3B82F6" }]}>
-                <Ionicons name="calendar-outline" size={24} color="#fff" />
-              </View>
-              <View style={{ flex: 1 }}>
-                <ThemedText type="defaultSemiBold">My Activity</ThemedText>
-                <ThemedText style={{ fontSize: 12, color: "#6b7280" }}>
-                  View history
-                </ThemedText>
-              </View>
-            </TouchableOpacity>
           </View>
         </View>
 
@@ -399,11 +361,6 @@ const styles = StyleSheet.create({
     backgroundColor: "#f3f4f6",
     alignItems: "center",
     justifyContent: "center",
-  },
-  ratingContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginTop: 4,
   },
   locationContainer: {
     flexDirection: "row",

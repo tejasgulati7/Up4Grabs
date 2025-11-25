@@ -9,12 +9,9 @@ export type CardProps = {
   title: string;
   location?: string;
   timeAgo?: string;
-  favorite?: boolean;
   posterImage?: number | { uri: string } | string;
   posterName?: string;
-  posterRating?: string;
   onPress?: () => void;
-  onFavoritePress?: (next: boolean) => void;
   style?: ViewStyle;
 };
 
@@ -23,12 +20,9 @@ export function HorizontalCard({
   title,
   location,
   timeAgo,
-  favorite = false,
   posterImage,
   posterName,
-  posterRating,
   onPress,
-  onFavoritePress,
   style,
 }: CardProps) {
   return (
@@ -36,13 +30,6 @@ export function HorizontalCard({
       <View style={styles.card}>
         <View style={styles.imageContainer}>
           <Image source={image as any} style={styles.image} />
-          <ThemedButton
-            buttonType="favorite"
-            favorite={favorite}
-            onFavoriteChange={onFavoritePress}
-            style={styles.favButton}
-            hitSlop={8}
-          />
         </View>
 
         <View style={styles.info}>
@@ -67,10 +54,6 @@ export function HorizontalCard({
             <Image source={posterImage as any} style={styles.posterImage} />
             {posterName ? (
               <ThemedText style={styles.posterText}>{posterName}</ThemedText>
-            ) : null}
-            <ThemedText style={styles.star}>{"\u2605"}</ThemedText>
-            {posterRating ? (
-              <ThemedText style={styles.posterText}>{posterRating}</ThemedText>
             ) : null}
           </View>
         </View>
@@ -109,13 +92,6 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: 8,
     left: 8,
-  },
-  star: {
-    fontSize: 10,
-    lineHeight: 12,
-    marginLeft: 10,
-    marginTop: 5,
-    marginRight: -3,
   },
   info: {
     // Ensure text area occupies remaining space and is wider than the image

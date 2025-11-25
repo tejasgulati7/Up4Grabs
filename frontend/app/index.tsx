@@ -1,19 +1,21 @@
 import { Card } from "./components/home/card";
 import { HorizontalCard } from "./components/home/horizontal-card";
 import { ThemedText } from "./components/themed-text";
-import { ScrollView, View, RefreshControl, Platform } from "react-native";
+import { ScrollView, View, RefreshControl, useColorScheme, StyleSheet, Platform } from "react-native";
 import { ThemedView } from "./components/themed-view";
 import { SearchBar } from "./components/home/search-bar";
 import { FilterChipRow } from "./components/home/filter-chip-row";
 import { useSearchListings } from "./hooks/use-search-listings";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { supabase, SUPABASE_URL } from "../lib/supabase";
+import { Ionicons } from "@expo/vector-icons";
 
 import Header from "./components/header";
 import { useAuth } from "../lib/auth-context";
 import { useRouter } from "expo-router";
 import * as Location from "expo-location";
 import { getDistance, getTimeAgo } from "./utils/location";
+import { useNotifications } from "./hooks/use-notifications";
 
 interface BaseListing {
   id: string | number;
@@ -46,6 +48,32 @@ type Owner = {
   publicCenter: string;
 };
 
+const CATEGORIES = [
+  { id: "aa", title: "Apparel & Accessories", icon: "👕" },
+  { id: "el", title: "Electronics", icon: "📱" },
+  { id: "fr", title: "Furniture", icon: "🪑" },
+  { id: "hg", title: "Home & Garden", icon: "🏡" },
+  { id: "sg", title: "Sporting Goods", icon: "⚽" },
+  { id: "tg", title: "Toys & Games", icon: "🎮" },
+  { id: "bt", title: "Baby & Toddler", icon: "👶" },
+  { id: "ap", title: "Animals & Pet Supplies", icon: "🐾" },
+  { id: "hb", title: "Health & Beauty", icon: "💄" },
+  { id: "co", title: "Cameras & Optics", icon: "📷" },
+  { id: "me", title: "Media", icon: "📚" },
+  { id: "ae", title: "Arts & Entertainment", icon: "🎨" },
+  { id: "bi", title: "Business & Industrial", icon: "🏭" },
+  { id: "ha", title: "Hardware", icon: "🔧" },
+  { id: "os", title: "Office Supplies", icon: "📎" },
+  { id: "lb", title: "Luggage & Bags", icon: "🎒" },
+  { id: "vp", title: "Vehicles & Parts", icon: "🚗" },
+  { id: "fb", title: "Food, Beverages & Tobacco", icon: "🍔" },
+  { id: "so", title: "Software", icon: "💻" },
+  { id: "rc", title: "Religious & Ceremonial", icon: "🕯️" },
+  { id: "se", title: "Services", icon: "🛠️" },
+  { id: "bu", title: "Bundles", icon: "📦" },
+  { id: "gc", title: "Gift Cards", icon: "🎁" },
+];
+
 export default function Index() {
   const [selectedFilter, setSelectedFilter] = useState<string | undefined>(
     "all"
@@ -62,6 +90,24 @@ export default function Index() {
   } | null>(null);
   const { auth } = useAuth();
   const router = useRouter();
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === "dark";
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+
+  // Get notifications for badge
+  const { unreadCount } = useNotifications(currentUserId);
+
+  // Get current user ID
+  useEffect(() => {
+    const getUserId = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user?.id)
+      {
+        setCurrentUserId(user.id);
+      }
+    };
+    getUserId();
+  }, []);
 
   // Refs to track if data has been loaded and prevent unnecessary refetches
   const hasLoadedNearby = useRef(false);
@@ -105,6 +151,7 @@ export default function Index() {
       mounted = false;
     };
   }, [router]);
+
 
   useEffect(() => {
     const getLocation = async () => {
@@ -170,7 +217,11 @@ export default function Index() {
           const data = await response.json();
           if (Array.isArray(data))
           {
-            setNearbyListings(data);
+            // Sort by createdAt descending (most recent first)
+            const sortedData = data.sort((a, b) =>
+              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+            );
+            setNearbyListings(sortedData);
           } else
           {
             console.error("Nearby listings response is not an array:", data);
@@ -194,7 +245,11 @@ export default function Index() {
             attributes: result.attributes || {},
             preciseLocation: result.preciseLocation || null,
           })) as Listing[];
-          setNearbyListings(convertedResults);
+          // Sort by createdAt descending (most recent first)
+          const sortedResults = convertedResults.sort((a, b) =>
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+          );
+          setNearbyListings(sortedResults);
         }
         hasLoadedNearby.current = true;
       } catch (error)
@@ -343,6 +398,23 @@ export default function Index() {
           title="Up4Grabs"
           icon="+"
           onIconPress={() => router.push("/post/post-screen-one")}
+          notificationIcon={
+            <View>
+              <Ionicons
+                name="notifications-outline"
+                size={24}
+                color={isDark ? "#fff" : "#000"}
+              />
+              {unreadCount > 0 && (
+                <View style={indexStyles.badge}>
+                  <ThemedText style={indexStyles.badgeText}>
+                    {unreadCount > 9 ? '9+' : unreadCount}
+                  </ThemedText>
+                </View>
+              )}
+            </View>
+          }
+          onNotificationPress={() => router.push("/notifications" as any)}
         />
         <View>
           <SearchBar messaging={false} />
@@ -351,9 +423,7 @@ export default function Index() {
           <FilterChipRow
             items={[
               { id: "all", title: "All", icon: "🏠" },
-              { id: "fr", title: "Furniture", icon: "🪑" },
-              { id: "el", title: "Electronics", icon: "📱" },
-              { id: "aa", title: "Clothing", icon: "👕" },
+              ...CATEGORIES,
             ]}
             selectedId={selectedFilter}
             onSelect={(id) => setSelectedFilter(id)}
@@ -386,7 +456,6 @@ export default function Index() {
                   title={listing.title}
                   distance={getDistance(listing.publicCenter, userLocation)}
                   timeAgo={getTimeAgo(listing.createdAt)}
-                  favorite={false}
                   onPress={() => {
                     router.push({
                       pathname: `/listing/${listing.id}` as any,
@@ -395,9 +464,6 @@ export default function Index() {
                       },
                     });
                   }}
-                  onFavoritePress={(next) =>
-                    console.log("favorite now", listing.id, next)
-                  }
                   style={{
                     // 4 columns on web (~24% each), keep 2 columns on mobile
                     width: Platform.OS === "web" ? "24%" : "48%",
@@ -432,18 +498,12 @@ export default function Index() {
                     title={listing.title}
                     location={getDistance(listing.publicCenter, userLocation)}
                     timeAgo={getTimeAgo(listing.createdAt)}
-                    favorite={false}
                     posterImage={
                       owner?.photoUrl
                         ? { uri: owner.photoUrl }
                         : require("../assets/images/icon.png")
                     }
                     posterName={owner?.displayName || "Loading..."}
-                    posterRating={
-                      owner?.ratingCount >= 0
-                        ? owner.ratingAvg.toFixed(1)
-                        : undefined
-                    }
                     onPress={() => {
                       router.push({
                         pathname: `/listing/${listing.id}` as any,
@@ -453,9 +513,6 @@ export default function Index() {
                         },
                       });
                     }}
-                    onFavoritePress={(next) =>
-                      console.log("favorite now", listing.id, next)
-                    }
                   />
                 );
               })}
@@ -468,3 +525,23 @@ export default function Index() {
     </ThemedView>
   );
 }
+
+const indexStyles = StyleSheet.create({
+  badge: {
+    position: 'absolute',
+    top: -6,
+    right: -6,
+    backgroundColor: '#ef4444',
+    borderRadius: 10,
+    minWidth: 20,
+    height: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 4,
+  },
+  badgeText: {
+    color: '#fff',
+    fontSize: 11,
+    fontWeight: '700',
+  },
+});

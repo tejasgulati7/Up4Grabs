@@ -59,9 +59,14 @@ export async function handleMessages(req, conversationId) {
         headers: JSON_HEADERS
       });
     }
+    
+    // Determine recipient_id: the other participant who is not the sender
+    const recipient_id = conversation.participantIds.find((id: string) => id !== userId);
+    
     const { data: newMessage, error: messageError } = await supabase.from("messages").insert({
       conversation_id: conversationId,
       sender_id: userId,
+      recipient_id: recipient_id,
       text,
       photo_url
     }).select().single();

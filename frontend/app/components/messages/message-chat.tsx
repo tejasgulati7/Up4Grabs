@@ -129,6 +129,7 @@ export function MessageChat() {
     }
   
     const reloadMessage = async () => {
+      if (!auth.accessToken) return;
       try {
         const response = await fetch(
           `${SUPABASE_URL}/functions/v1/messaging/conversations/${id}/messages`,
@@ -139,8 +140,15 @@ export function MessageChat() {
             method: "GET"
           }
         );
+        if (!response.ok) {
+          console.log("Failed to reload messages", response.status);
+          return;
+        }
+
         const data = await response.json();
-        setMessages(normalizeMessages(data));
+        if (Array.isArray(data)) {
+            setMessages(normalizeMessages(data));
+        }
 
       } catch (error) {
         console.error("Error getting messages:", error);
@@ -194,7 +202,7 @@ export function MessageChat() {
       }, 2500);
 
       return () => clearInterval(inter);
-    }, []);
+    }, [auth.accessToken]);
 
     useEffect(() => {
       if (chatbot) {
@@ -254,7 +262,6 @@ export function MessageChat() {
         </ThemedView>
       );
     }
-    
 
   if (chatbot) {
     return (
@@ -414,10 +421,9 @@ export function MessageChat() {
             ref={scrollView}
           >
             <ThemedView style={{alignItems:"center"}}>
-              {messages.length === 0 ? (
-                <ThemedText style={styles.placeholderText}>{`Start chatting with ${ownerName}`}</ThemedText>
-              ) : (
-                messages.map((message) => (
+              {messages.length === 0 ?
+              <ThemedText style={styles.placeholderText}>{`Start chatting with ${ownerName}`}</ThemedText> :
+              (Array.isArray(messages) ? messages.map((message) => (
                   <View
                     key={message.id}
                     style={{
@@ -437,8 +443,8 @@ export function MessageChat() {
                       {message.text}
                     </ThemedText>
                   </View>
-                ))
-              )}
+              )) : null)
+              }
             </ThemedView>
 
       </ScrollView>

@@ -1,5 +1,6 @@
 import React from "react";
 import { View, StyleSheet, type ViewStyle } from "react-native";
+import { useRouter } from "expo-router";
 import useThemeColor from "../hooks/use-theme-color";
 import { ThemedText } from "./themed-text";
 import ThemedButton from "./themed-button";
@@ -8,8 +9,10 @@ export type HeaderProps = {
   // Has optional subtitle and button
   title: string;
   subtitle?: string;
-  icon?: string;
+  icon?: string | React.ReactNode;
   onIconPress?: () => void;
+  notificationIcon?: React.ReactNode;
+  onNotificationPress?: () => void;
   style?: ViewStyle;
   post?: boolean;
 };
@@ -19,6 +22,8 @@ export default function Header({
   subtitle,
   icon,
   onIconPress,
+  notificationIcon,
+  onNotificationPress,
   style,
   post,
 }: HeaderProps) {
@@ -26,6 +31,7 @@ export default function Header({
     { light: "#e6e6e6", dark: "#1f2a33" },
     "card"
   );
+  const router = useRouter();
 
   // Post Header
   if (post) {
@@ -58,6 +64,58 @@ export default function Header({
     );
   }
 
+  // Handle different icon types
+  const renderRightButton = () => {
+    if (!icon) return <View style={styles.rightPlaceholder} />;
+
+    if (icon === "back") {
+      return (
+        <View style={styles.leftButton}>
+          <ThemedButton
+            buttonType="circular"
+            icon="←"
+            onPress={onIconPress || (() => router.back())}
+          />
+        </View>
+      );
+    }
+
+    if (icon === "categories") {
+      return (
+        <View style={styles.right}>
+          <ThemedButton
+            buttonType="primary"
+            title="Categories"
+            onPress={onIconPress || (() => router.push("/watchlist-categories" as any))}
+            style={{
+              backgroundColor: "#3b82f6",
+              paddingHorizontal: 16,
+              paddingVertical: 8,
+              minHeight: 40,
+            }}
+          />
+        </View>
+      );
+    }
+
+    // Default (e.g., "+")
+    return (
+      <View style={styles.right}>
+        <ThemedButton
+          buttonType="primary"
+          title={`Post Item ${icon}`}
+          onPress={onIconPress}
+          style={{
+            backgroundColor: "#3b82f6",
+            paddingHorizontal: 16,
+            paddingVertical: 8,
+            minHeight: 40,
+          }}
+        />
+      </View>
+    );
+  };
+
   // Default Header
   return (
     <View
@@ -72,6 +130,9 @@ export default function Header({
       <View
         style={[styles.fullWidthDivider, { backgroundColor: borderColor }]}
       />
+      
+      {icon === "back" && renderRightButton()}
+      
       <View style={styles.left}>
         <ThemedText type="title">{title}</ThemedText>
         {subtitle ? (
@@ -86,16 +147,18 @@ export default function Header({
         ) : null}
       </View>
 
-      {icon && onIconPress ? (
-        <View style={styles.right}>
-          <ThemedButton
-            buttonType="circular"
-            icon={icon}
-            onPress={onIconPress}
-          />
+      {icon !== "back" && (
+        <View style={styles.rightContainer}>
+          {notificationIcon && onNotificationPress && (
+            <ThemedButton
+              buttonType="circular"
+              icon={notificationIcon}
+              onPress={onNotificationPress}
+              style={{ marginRight: 8 }}
+            />
+          )}
+          {renderRightButton()}
         </View>
-      ) : (
-        <View style={styles.rightPlaceholder} />
       )}
     </View>
   );
@@ -122,6 +185,9 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: "column",
   },
+  leftButton: {
+    marginRight: 12,
+  },
   backButton: {
     position: "absolute",
     left: 12,
@@ -135,6 +201,11 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   right: {
+    marginLeft: 12,
+  },
+  rightContainer: {
+    flexDirection: "row",
+    alignItems: "center",
     marginLeft: 12,
   },
   rightPlaceholder: {

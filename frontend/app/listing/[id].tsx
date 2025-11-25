@@ -1,4 +1,4 @@
-import { View, Pressable, Animated, Alert, Platform } from "react-native";
+import { View, Pressable, Animated, Alert, FlatList, Modal, Dimensions, StyleSheet, Platform } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState, useEffect, useRef } from "react";
 import { ThemedView } from "../components/themed-view";
@@ -9,8 +9,11 @@ import * as Location from "expo-location";
 import { ThemedButton } from "../components/themed-button";
 import { getDistance, getTimeAgo } from "../utils/location";
 import { useAuth } from "../../lib/auth-context";
-import { SUPABASE_URL } from "../../lib/supabase";
+import { SUPABASE_URL, supabase } from "../../lib/supabase";
 import { useThemeColor } from "../hooks/use-theme-color";
+import { LinearGradient } from "expo-linear-gradient";
+
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 
 type Listing = {
   id: string;
@@ -23,7 +26,9 @@ type Listing = {
   photoUrls: string[];
   expiresAt: string | null;
   attributes: Record<string, string>;
+  attributesText?: Record<string, string>;
   categoryPath: string;
+  categoryPathText?: string;
   publicCenter: string;
   preciseLocation: string | null;
 };
@@ -40,39 +45,39 @@ type Owner = {
   publicCenter: string;
 };
 
-type Category = {
-  category_path: string;
-  category_name: string;
-  attributes: string[];
-};
-
 export default function ListingDetail() {
   const { id, listingData, ownerData } = useLocalSearchParams();
   const router = useRouter();
   const { auth } = useAuth();
   const [listing, setListing] = useState<Listing | null>(null);
   const [owner, setOwner] = useState<Owner | null>(null);
-  const [categoryName, setCategoryName] = useState<string>("");
   const [loadingListing, setLoadingListing] = useState(true);
   const [loadingOwner, setLoadingOwner] = useState(true);
-  const [loadingCategory, setLoadingCategory] = useState(true);
   const [claimingProduct, setClaimingProduct] = useState(false);
   const [alreadyClaimed, setAlreadyClaimed] = useState(false);
   const [checkingClaim, setCheckingClaim] = useState(true);
+  const [deletingListing, setDeletingListing] = useState(false);
+  const [deleteConfirmVisible, setDeleteConfirmVisible] = useState(false);
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [userLocation, setUserLocation] = useState<{
     latitude: number;
     longitude: number;
   } | null>(null);
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [modalVisible, setModalVisible] = useState(false);
+  const [modalImageIndex, setModalImageIndex] = useState(0);
   const scrollY = useRef(new Animated.Value(0)).current;
+  const flatListRef = useRef<FlatList>(null);
+
+  const isOwner = currentUserId === listing?.ownerId;
 
   const IMAGE_HEIGHT = Platform.OS === "web" ? 420 : 300;
 
   // Theme colors
   const backgroundColor = useThemeColor({}, 'background');
-  const borderColor = useThemeColor({ light: '#e6e6e6', dark: '#333' }, 'border');
 
   const isLoading =
-    loadingListing || loadingOwner || loadingCategory || checkingClaim;
+    loadingListing || loadingOwner || checkingClaim;
 
   // Check auth and redirect to login if not authenticated
   useEffect(() => {
@@ -81,6 +86,31 @@ export default function ListingDetail() {
       router.replace("/login" as any);
     }
   }, [auth.accessToken, router]);
+
+  // Get current user ID
+  useEffect(() => {
+    let mounted = true;
+    const getCurrentUser = async () => {
+      try
+      {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        if (!mounted) return;
+        if (user?.id)
+        {
+          setCurrentUserId(user.id);
+        }
+      } catch (error)
+      {
+        console.error("Error getting current user:", error);
+      }
+    };
+    getCurrentUser();
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   useEffect(() => {
     const getLocation = async () => {
@@ -210,55 +240,6 @@ export default function ListingDetail() {
     fetchOwner();
   }, [listing, ownerData, auth.accessToken]);
 
-  useEffect(() => {
-    const fetchCategory = async () => {
-      if (!listing)
-      {
-        return;
-      }
-      if (!listing.categoryPath)
-      {
-        setLoadingCategory(false);
-        return;
-      }
-      if (!auth.accessToken)
-      {
-        setLoadingCategory(false);
-        return;
-      }
-      try
-      {
-        const parts = listing.categoryPath.split(".");
-        const parentPath = parts.slice(0, 2).join(".");
-
-        const response = await fetch(
-          `${SUPABASE_URL}/functions/v1/taxonomy/categories?category_path=${parentPath}`,
-          {
-            headers: {
-              Authorization: `Bearer ${auth.accessToken}`,
-            },
-          }
-        );
-        const data: Category[] = await response.json();
-        const category = data.find(
-          (cat) => cat.category_path === listing.categoryPath
-        );
-
-        if (category)
-        {
-          setCategoryName(category.category_name);
-        }
-      } catch (error)
-      {
-        console.error("Error fetching category:", error);
-      } finally
-      {
-        setLoadingCategory(false);
-      }
-    };
-
-    fetchCategory();
-  }, [listing, auth.accessToken]);
 
   useEffect(() => {
     const checkIfClaimed = async () => {
@@ -397,6 +378,78 @@ export default function ListingDetail() {
     }
   };
 
+  const startChatBot = async () => {
+    if (!auth.accessToken)
+    {
+      setLoadingListing(false);
+      return;
+    }
+
+    if (owner && listing)
+    {
+      router.push({
+        pathname: "/components/messages/message-chat",
+        params: {
+          id: null,
+          ownerId: null,
+          listingId: listing.id,
+          listingTitle: listing.title,
+          listingImage: listing.photoUrls.length > 0 ? listing.photoUrls[0] : null,
+          ownerName: null,
+          ownerImage: null,
+          chatbot: "true",
+        },
+      })
+    }
+  };
+
+  const handleDeleteListing = () => {
+    if (!listing?.id || !auth.accessToken)
+    {
+      return;
+    }
+
+    setDeleteConfirmVisible(true);
+  };
+
+  const confirmDelete = async () => {
+    if (!listing?.id || !auth.accessToken) return;
+
+    setDeleteConfirmVisible(false);
+    setDeletingListing(true);
+
+    try
+    {
+      const response = await fetch(
+        `${SUPABASE_URL}/functions/v1/listings/${listing.id}`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${auth.accessToken}`,
+          },
+        }
+      );
+
+      if (response.ok)
+      {
+        router.replace("/");
+      } else
+      {
+        const error = await response.json();
+        Alert.alert(
+          "Error",
+          error.message || "Failed to delete listing. Please try again."
+        );
+        setDeletingListing(false);
+      }
+    } catch (error)
+    {
+      console.error("Error deleting listing:", error);
+      Alert.alert("Error", "Failed to delete listing. Please try again.");
+      setDeletingListing(false);
+    }
+  };
+
   const headerOpacity = scrollY.interpolate({
     inputRange: [0, 150],
     outputRange: [0, 1],
@@ -437,15 +490,63 @@ export default function ListingDetail() {
           zIndex: 10,
         }}
       >
-        <Image
-          source={
-            listing.photoUrls.length > 0
-              ? { uri: listing.photoUrls[0] }
-              : require("../../assets/images/icon.png")
-          }
-          style={{ width: "100%", height: "100%" }}
-          contentFit="cover"
+        <FlatList
+          ref={flatListRef}
+          data={listing.photoUrls.length > 0 ? listing.photoUrls : [null]}
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          onScroll={(e) => {
+            const index = Math.round(e.nativeEvent.contentOffset.x / SCREEN_WIDTH);
+            setCurrentImageIndex(index);
+          }}
+          scrollEventThrottle={16}
+          keyExtractor={(item, index) => `image-${index}`}
+          renderItem={({ item }) => (
+            <Pressable
+              onPress={() => {
+                if (item)
+                {
+                  setModalImageIndex(currentImageIndex);
+                  setModalVisible(true);
+                }
+              }}
+              style={{ width: SCREEN_WIDTH, height: 300 }}
+            >
+              <Image
+                source={item ? { uri: item } : require("../../assets/images/icon.png")}
+                style={{ width: "100%", height: "100%" }}
+                contentFit="cover"
+              />
+            </Pressable>
+          )}
         />
+
+        {listing.photoUrls.length > 1 && (
+          <View
+            style={{
+              position: "absolute",
+              bottom: 16,
+              left: 0,
+              right: 0,
+              flexDirection: "row",
+              justifyContent: "center",
+              gap: 6,
+            }}
+          >
+            {listing.photoUrls.map((_, index) => (
+              <View
+                key={index}
+                style={{
+                  width: 8,
+                  height: 8,
+                  borderRadius: 4,
+                  backgroundColor: currentImageIndex === index ? "#fff" : "rgba(255, 255, 255, 0.5)",
+                }}
+              />
+            ))}
+          </View>
+        )}
 
         <Pressable
           onPress={() => router.back()}
@@ -468,6 +569,37 @@ export default function ListingDetail() {
         >
           <Ionicons name="arrow-back" size={24} color="#000" />
         </Pressable>
+
+        <LinearGradient
+          colors={["#8B5CF6", "#EC4899"]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{
+            position: "absolute",
+            top: 50,
+            right: 20,
+            width: 40,
+            height: 40,
+            borderRadius: 20,
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          <Pressable
+            onPress={() => startChatBot()}
+            style={{
+              width: "100%",
+              height: "100%",
+              justifyContent: "center",
+              alignItems: "center",
+              borderRadius: 20,
+              backgroundColor: "transparent",
+            }}
+          >
+            <Ionicons name="sparkles-outline" size={24} color="#FFF" />
+          </Pressable>
+        </LinearGradient>
+
       </View>
 
       <Animated.View
@@ -523,8 +655,7 @@ export default function ListingDetail() {
           </ThemedText>
 
           <ThemedText style={{ color: "#6b6b6b", marginBottom: 20 }}>
-            {categoryName || listing.categoryPath} • {listing.condition} •{" "}
-            {getDistance(listing.publicCenter, userLocation)}
+            {listing.categoryPathText || listing.categoryPath}
           </ThemedText>
 
           {owner && (
@@ -545,41 +676,12 @@ export default function ListingDetail() {
                 style={{ width: 48, height: 48, borderRadius: 24 }}
               />
               <View style={{ flex: 1 }}>
-                <View
-                  style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
-                >
-                  <ThemedText type="defaultSemiBold">
-                    {owner.displayName}
-                  </ThemedText>
-                  {owner.ratingCount >= 0 && (
-                    <>
-                      <ThemedText style={{ color: "#FFD700", fontSize: 16 }}>
-                        {"\u2605"}
-                      </ThemedText>
-                      <ThemedText
-                        type="defaultSemiBold"
-                        style={{ fontSize: 14 }}
-                      >
-                        {owner.ratingAvg.toFixed(1)}
-                      </ThemedText>
-                    </>
-                  )}
-                </View>
+                <ThemedText type="defaultSemiBold">
+                  {owner.displayName}
+                </ThemedText>
                 <ThemedText style={{ color: "#6b6b6b", fontSize: 14 }}>
                   {owner.city || "Location not specified"}
-                  {owner.ratingCount > 0 && ` • ${owner.ratingCount} ratings`}
                 </ThemedText>
-              </View>
-              <View
-                style={{
-                  borderWidth: 1,
-                  borderColor: "#000",
-                  paddingHorizontal: 12,
-                  paddingVertical: 6,
-                  borderRadius: 14,
-                }}
-              >
-                <ThemedText style={{ fontSize: 14 }}>View profile</ThemedText>
               </View>
             </View>
           )}
@@ -589,9 +691,56 @@ export default function ListingDetail() {
               <ThemedText type="subtitle" style={{ marginBottom: 8 }}>
                 About this item
               </ThemedText>
-              <ThemedText style={{ fontSize: 16, color: "#2c2c2c" }}>
+              <ThemedText style={{ fontSize: 16 }}>
                 {listing.description}
               </ThemedText>
+            </View>
+          )}
+
+          <View style={{ marginBottom: 20 }}>
+            <ThemedText type="subtitle" style={{ marginBottom: 12 }}>
+              Condition
+            </ThemedText>
+            <View
+              style={{
+                alignSelf: "flex-start",
+                backgroundColor: "#10b981",
+                paddingHorizontal: 16,
+                paddingVertical: 10,
+                borderRadius: 12,
+              }}
+            >
+              <ThemedText style={{ color: "#ffffff", fontSize: 16, fontWeight: "700" }}>
+                {listing.condition}
+              </ThemedText>
+            </View>
+          </View>
+
+          {listing.attributesText && Object.keys(listing.attributesText).length > 0 && (
+            <View style={{ marginBottom: 20 }}>
+              <ThemedText type="subtitle" style={{ marginBottom: 12 }}>
+                Product details
+              </ThemedText>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
+                {Object.entries(listing.attributesText).map(([key, value]) => (
+                  <View
+                    key={key}
+                    style={{
+                      width: "48%",
+                      backgroundColor: "#2c2c2c",
+                      padding: 10,
+                      borderRadius: 8,
+                    }}
+                  >
+                    <ThemedText style={{ color: "#9ca3af", fontSize: 12, marginBottom: 2 }}>
+                      {key}
+                    </ThemedText>
+                    <ThemedText style={{ color: "#ffffff", fontSize: 14, fontWeight: "600" }}>
+                      {value}
+                    </ThemedText>
+                  </View>
+                ))}
+              </View>
             </View>
           )}
 
@@ -645,10 +794,10 @@ export default function ListingDetail() {
               marginBottom: 20
             }}
           >
-            <ThemedText type="defaultSemiBold" style={{ marginBottom: 6 }}>
+            <ThemedText type="defaultSemiBold" style={{ marginBottom: 6, color: "#000" }}>
               Safety first
             </ThemedText>
-            <ThemedText style={{ color: "#3b3b3b" }}>
+            <ThemedText style={{ color: "#000" }}>
               Meet in a public place and trust your instincts. Never share
               personal information until you meet in person.
             </ThemedText>
@@ -658,44 +807,187 @@ export default function ListingDetail() {
             buttonType="primary"
             title={"Message owner"}
             onPress={startChat}
+            style={{ marginBottom: 12 }}
+            disabled={isOwner}
           />
+
+          <ThemedButton
+            buttonType="primary"
+            title={
+              alreadyClaimed
+                ? "Already claimed"
+                : claimingProduct
+                  ? "Claiming..."
+                  : "Claim product"
+            }
+            onPress={handleClaimProduct}
+            disabled={claimingProduct || alreadyClaimed || isOwner}
+            style={{ marginBottom: isOwner ? 12 : 0 }}
+          />
+
+          {isOwner && (
+            <ThemedButton
+              buttonType="primary"
+              title={deletingListing ? "Deleting..." : "Delete listing"}
+              onPress={handleDeleteListing}
+              disabled={deletingListing}
+              style={{ backgroundColor: "#dc2626" }}
+            />
+          )}
 
         </ThemedView>
       </Animated.ScrollView>
 
-      {/* Fixed Claim Button */}
-      <ThemedView
-        style={{
-          position: "absolute",
-          bottom: 0,
-          left: 0,
-          right: 0,
-          padding: 20,
-          borderTopWidth: 1,
-          borderTopColor: borderColor,
-          shadowColor: "#000",
-          shadowOffset: { width: 0, height: -2 },
-          shadowOpacity: 0.1,
-          shadowRadius: 4,
-          elevation: 8,
-          zIndex: 100,
-        }}
-        lightColor="#fff"
-        darkColor="#000"
+      {/* Image Modal */}
+      <Modal
+        visible={modalVisible}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setModalVisible(false)}
       >
-        <ThemedButton
-          buttonType="primary"
-          title={
-            alreadyClaimed
-              ? "Already claimed"
-              : claimingProduct
-                ? "Claiming..."
-                : "Claim product"
-          }
-          onPress={handleClaimProduct}
-          disabled={claimingProduct || alreadyClaimed}
-        />
-      </ThemedView>
+        <View style={styles.modalContainer}>
+          <Pressable
+            style={styles.modalCloseButton}
+            onPress={() => setModalVisible(false)}
+          >
+            <Ionicons name="close" size={32} color="#fff" />
+          </Pressable>
+
+          <View style={styles.modalContent}>
+            <Image
+              source={{ uri: listing.photoUrls[modalImageIndex] }}
+              style={styles.modalImage}
+              contentFit="contain"
+            />
+
+            {listing.photoUrls.length > 1 && (
+              <View style={styles.modalBottomControls}>
+                <Pressable
+                  style={[styles.modalNavButton, modalImageIndex === 0 && styles.modalNavButtonDisabled]}
+                  onPress={() => modalImageIndex > 0 && setModalImageIndex(modalImageIndex - 1)}
+                  disabled={modalImageIndex === 0}
+                >
+                  <Ionicons name="chevron-back" size={28} color={modalImageIndex === 0 ? "#666" : "#fff"} />
+                </Pressable>
+
+                <View style={styles.modalPageIndicator}>
+                  <ThemedText style={{ color: "#fff", fontSize: 16 }}>
+                    {modalImageIndex + 1} / {listing.photoUrls.length}
+                  </ThemedText>
+                </View>
+
+                <Pressable
+                  style={[styles.modalNavButton, modalImageIndex === listing.photoUrls.length - 1 && styles.modalNavButtonDisabled]}
+                  onPress={() => modalImageIndex < listing.photoUrls.length - 1 && setModalImageIndex(modalImageIndex + 1)}
+                  disabled={modalImageIndex === listing.photoUrls.length - 1}
+                >
+                  <Ionicons name="chevron-forward" size={28} color={modalImageIndex === listing.photoUrls.length - 1 ? "#666" : "#fff"} />
+                </Pressable>
+              </View>
+            )}
+          </View>
+        </View>
+      </Modal>
+
+      {/* Delete Confirmation Modal */}
+      <Modal
+        visible={deleteConfirmVisible}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setDeleteConfirmVisible(false)}
+      >
+        <View style={styles.deleteModalContainer}>
+          <ThemedView style={styles.deleteModalContent}>
+            <ThemedText type="title" style={{ marginBottom: 16 }}>
+              Delete Listing
+            </ThemedText>
+            <ThemedText style={{ marginBottom: 24, textAlign: "center" }}>
+              Are you sure you want to delete this listing? This action cannot be undone.
+            </ThemedText>
+            <View style={{ flexDirection: "row", gap: 12, width: "100%" }}>
+              <ThemedButton
+                buttonType="clear"
+                title="Cancel"
+                onPress={() => setDeleteConfirmVisible(false)}
+                style={{ flex: 1 }}
+              />
+              <ThemedButton
+                buttonType="primary"
+                title="Delete"
+                onPress={confirmDelete}
+                style={{ flex: 1, backgroundColor: "#dc2626" }}
+              />
+            </View>
+          </ThemedView>
+        </View>
+      </Modal>
     </ThemedView>
   );
 }
+
+const styles = StyleSheet.create({
+  modalContainer: {
+    flex: 1,
+    backgroundColor: "rgba(0, 0, 0, 0.95)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  modalCloseButton: {
+    position: "absolute",
+    top: 50,
+    right: 20,
+    zIndex: 100,
+    width: 44,
+    height: 44,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  modalContent: {
+    width: SCREEN_WIDTH,
+    height: SCREEN_HEIGHT,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  modalImage: {
+    width: SCREEN_WIDTH,
+    height: SCREEN_HEIGHT * 0.7,
+  },
+  modalBottomControls: {
+    position: "absolute",
+    bottom: 50,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 20,
+  },
+  modalNavButton: {
+    width: 50,
+    height: 50,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "rgba(255, 255, 255, 0.2)",
+    borderRadius: 25,
+  },
+  modalNavButtonDisabled: {
+    backgroundColor: "rgba(255, 255, 255, 0.1)",
+  },
+  modalPageIndicator: {
+    backgroundColor: "rgba(0, 0, 0, 0.6)",
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 20,
+  },
+  deleteModalContainer: {
+    flex: 1,
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 20,
+  },
+  deleteModalContent: {
+    width: "100%",
+    maxWidth: 400,
+    padding: 24,
+    borderRadius: 16,
+    alignItems: "center",
+  },
+});
