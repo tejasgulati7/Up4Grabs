@@ -208,7 +208,11 @@ export default function Profile() {
           gap: 20,
         }}
       >
-        <Header title="Profile" />
+        <Header
+          title="Profile"
+          icon="settings"
+          onIconPress={() => router.push("/profile/settings" as any)}
+        />
         <View
           style={[styles.profileHeader, isDark && styles.profileHeaderDark]}
         >
