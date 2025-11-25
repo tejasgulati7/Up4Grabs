@@ -7,9 +7,9 @@ import { useRouter, useLocalSearchParams } from "expo-router";
 import { useAuth } from "@/lib/auth-context";
 import { useState, useEffect, useRef } from "react";
 import { SUPABASE_URL } from "@/lib/supabase";
-import { useThemeColor } from "../../hooks/use-theme-color";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
+import { useThemeColor } from "../../hooks/use-theme-color";
 
 type messageInfo = {
   id: string;
@@ -61,6 +61,8 @@ export function MessageChat() {
     const [aiResponse, setAiResponse] = useState<aiMessageInfo[]>([]);
     const [listing, setListing] = useState<Listing>();
     const scrollView = useRef<ScrollView>(null);
+
+    const colour = useThemeColor({ light: "#FFFFFF", dark: "#000000" }, "text");
 
     const normalizeMessages = (raw: any[]): messageInfo[] =>
       raw.map((m) => ({
@@ -245,12 +247,6 @@ export function MessageChat() {
 
     }, [auth.accessToken, chatbot]);
 
-    useEffect(() => {
-      if (scrollView.current) {
-        scrollView.current.scrollToEnd({ animated: true });
-      }
-    })
-
 
     if (loading) {
       return (
@@ -265,7 +261,6 @@ export function MessageChat() {
 
   if (chatbot) {
     return (
-      <KeyboardAvoidingView style={{flex: 1, backgroundColor: "#111"}} behavior={Platform.OS === "ios" ? "padding" : "height"}>
         <ThemedView style={styles.container}>
               <ThemedView style={styles.header}>
                   <View style={styles.right}>
@@ -276,8 +271,6 @@ export function MessageChat() {
                           />
                   </View>
   
-                  
-                  {/* <Image source={ownerImage as any} style={styles.imageProfile} /> */}
                   <LinearGradient
                     colors={["#8B5CF6", "#EC4899"]}
                     start={{ x:0, y:0 }}
@@ -287,7 +280,7 @@ export function MessageChat() {
                         <Ionicons name="sparkles-outline" size={24} color="#FFF" />
                     </LinearGradient>
                   <View style={styles.detailColumn}>
-                      <ThemedText type="defaultSemiBold" numberOfLines={2}>{"Up4Grabs AI"}</ThemedText>
+                      <ThemedText type="defaultSemiBold">{"Up4Grabs AI"}</ThemedText>
                   </View>
               </ThemedView>
   
@@ -311,17 +304,19 @@ export function MessageChat() {
                   </TouchableOpacity>
   
               </ThemedView>
-  
+            <KeyboardAvoidingView style={{flex: 1}} behavior="padding" >
               <ScrollView
               style={{ flex: 1 }}
               contentContainerStyle={{
-                gap: 20,
+                flexGrow: 1,
+                paddingBottom: 20
               }}
               ref={scrollView}
+              onContentSizeChange={() => {scrollView.current?.scrollToEnd({ animated: true });}}
             >
               <ThemedView style={{ alignItems: "center" }}>
                 {aiResponse.length === 0 ? (
-                  <ThemedText style={styles.placeholderText}>{`Start chatting with our AI`}</ThemedText>
+                  <ThemedText style={styles.placeholderText} numberOfLines={2}>{`Start chatting with our AI`}</ThemedText>
                 ) : (
                   aiResponse.map((message, index) => (
                     <View
@@ -330,7 +325,7 @@ export function MessageChat() {
                       alignSelf:
                         message.senderId === "ai" ? "flex-start" : "flex-end",
                       backgroundColor:
-                        message.senderId === "ai" ? "#2a2a2a" : "#FA2B36",
+                        message.senderId === "ai" ? "#2a2a2a" : "#3b82f6",
                       paddingHorizontal: 14,
                       paddingVertical: 10,
                       borderRadius: 12,
@@ -364,15 +359,13 @@ export function MessageChat() {
               onPress={handleSendMessage}
             />
         </ThemedView> 
+        </KeyboardAvoidingView>
       </ThemedView> 
-        
-      </KeyboardAvoidingView>
-      
+            
     );
   }
 
   return (
-    <KeyboardAvoidingView style={{flex: 1, backgroundColor: "#111"}} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <ThemedView style={styles.container}>
             <ThemedView style={styles.header}>
                 <View style={styles.right}>
@@ -412,13 +405,15 @@ export function MessageChat() {
                 </TouchableOpacity>
 
             </ThemedView>
-
+          <KeyboardAvoidingView style={{flex: 1}} behavior="padding" >
             <ScrollView
             style={{ flex: 1 }}
             contentContainerStyle={{
-              gap: 20,
+              flexGrow: 1,
+              paddingBottom: 20
             }}
             ref={scrollView}
+            onContentSizeChange={() => {scrollView.current?.scrollToEnd({ animated: true });}}
           >
             <ThemedView style={{alignItems:"center"}}>
               {messages.length === 0 ?
@@ -430,7 +425,7 @@ export function MessageChat() {
                       alignSelf:
                         message.senderId === ownerId ? "flex-start" : "flex-end",
                       backgroundColor:
-                        message.senderId === ownerId ? "#2a2a2a" : "#FA2B36",
+                        message.senderId === ownerId ? "#2a2a2a" : "#3b82f6",
                       paddingHorizontal: 14,
                       paddingVertical: 10,
                       borderRadius: 12,
@@ -448,7 +443,8 @@ export function MessageChat() {
             </ThemedView>
 
       </ScrollView>
-      <ThemedView style={styles.inputCard}>
+      
+      <ThemedView style={[styles.inputCard, {backgroundColor: colour}]}>
           <TextInput
           placeholder="Your message here"
           placeholderTextColor="#888"
@@ -464,9 +460,10 @@ export function MessageChat() {
             onPress={handleSendMessage}
           />
       </ThemedView> 
+      </KeyboardAvoidingView>
     </ThemedView> 
       
-    </KeyboardAvoidingView>
+    
     
   );
 }
@@ -475,33 +472,27 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingTop: 40,
-    gap: 20,
   },
   inputCard: {
     flexDirection: "row",
     alignItems: "center",
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
     padding: 12,
-    backgroundColor: "#111",
     borderTopWidth: 1,
     borderColor: "#222",
   },
   inputText: {
     flex: 1,
-    backgroundColor: "#2a2a2a",
     borderRadius: 20,
     paddingHorizontal: 16,
     paddingVertical: 10,
-    color: "white",
-    marginRight: 15
+    marginRight: 15,
+    backgroundColor: "#2a2a2a",
+    color: "white"
   },
   view: {
     fontSize: 14,
     marginLeft: -2,
-    color: "#FA2B36"
+    color: "#3b82f6"
   },
   header: {
     alignItems: "center",
@@ -563,18 +554,6 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     marginRight: 12
   },
-  favButton: {
-    position: "absolute",
-    top: 8,
-    left: 8,
-  },
-  star: {
-    fontSize: 10,
-    lineHeight: 12,
-    marginLeft: 10,
-    marginTop: 5,
-    marginRight: -3,
-  },
   info: {
     marginTop: 10,
   },
@@ -601,7 +580,9 @@ const styles = StyleSheet.create({
   placeholderText: {
     fontSize: 18,
     color: "#6b6b6b",
-    marginTop: -5
+    marginTop: -5,
+    justifyContent: "center",
+    alignItems: "center"
   },
 });
 
