@@ -54,6 +54,7 @@ export default function ListingDetail() {
   const [loadingOwner, setLoadingOwner] = useState(true);
   const [claimingProduct, setClaimingProduct] = useState(false);
   const [alreadyClaimed, setAlreadyClaimed] = useState(false);
+  const [claimAccepted, setClaimAccepted] = useState(false);
   const [checkingClaim, setCheckingClaim] = useState(true);
   const [deletingListing, setDeletingListing] = useState(false);
   const [deleteConfirmVisible, setDeleteConfirmVisible] = useState(false);
@@ -248,6 +249,14 @@ export default function ListingDetail() {
         );
         if (userHasPendingClaim) {
           setAlreadyClaimed(true);
+        }
+
+        // Check if the current user has an accepted claim for this listing
+        const userHasAcceptedClaim = data.claims?.some(
+          (claim: any) => claim.status === 'accepted'
+        );
+        if (userHasAcceptedClaim) {
+          setClaimAccepted(true);
         }
 
         // Fetch total claim count for this listing (all pending claims)
@@ -926,14 +935,16 @@ export default function ListingDetail() {
             <ThemedButton
               buttonType="primary"
               title={
-                alreadyClaimed
+                claimAccepted
+                  ? "Claim Accepted ✓"
+                  : alreadyClaimed
                   ? "Claim Request Sent"
                   : claimingProduct
                   ? "Claiming..."
                   : "Claim product"
               }
               onPress={handleClaimProduct}
-              disabled={claimingProduct || alreadyClaimed}
+              disabled={claimingProduct || alreadyClaimed || claimAccepted}
               style={{ marginBottom: 12 }}
             />
           </>
