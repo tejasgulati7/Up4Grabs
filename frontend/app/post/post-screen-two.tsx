@@ -2,14 +2,17 @@ import { ThemedView } from "../components/themed-view";
 import Header from "../components/header";
 import { ScrollView, StyleSheet, View } from "react-native";
 import ItemDetailsRow from "../components/posting/item-details-row";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import UploadPhotoRow from "../components/posting/upload-photo-row";
-import Dropdown from "../components/posting/item-drop-down";
+import CascadingCategoryDropdown from "../components/posting/cascading-category-dropdown";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import ThemedButton from "../components/themed-button";
 import ThemedText from "../components/themed-text";
 import { useAuth } from "@/lib/auth-context";
 import { CheckCircle } from "lucide-react-native";
+import AddressAutocomplete from "../components/posting/address-autocomplete";
+import { supabase } from "@/lib/supabase";
+import { getCountryFromUser } from "../utils/city-to-country";
 
 export default function PostTwo() {
   const router = useRouter();
@@ -43,51 +46,57 @@ export default function PostTwo() {
   const [category, setCategory] = useState(autofillData?.category || "");
   const [condition, setCondition] = useState(autofillData?.condition || "");
   const [pickup, setPickup] = useState("");
-  const [postalCode, setPostalCode] = useState("");
-  const [postalCodeError, setPostalCodeError] = useState<string | null>(null);
+  const [address, setAddress] = useState("");
+  const [locationCoords, setLocationCoords] = useState<{
+    lat: number;
+    lng: number;
+  } | null>(null);
   const [urls, setUrls] = useState<string[]>(initialUrls);
+  const [userCountryCode, setUserCountryCode] = useState<string>("us");
 
-  // Location is now obtained from postal code via geocoder API when posting
+  // Fetch user's country from their city on mount
+  useEffect(() => {
+    const fetchUserCountry = async () => {
+      try {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        if (user) {
+          const countryCode = await getCountryFromUser(user);
+          setUserCountryCode(countryCode);
+          console.log(
+            "User country detected:",
+            countryCode,
+            "from city:",
+            user.user_metadata?.city
+          );
+        }
+      } catch (error) {
+        console.error("Error fetching user country:", error);
+        // Keep default 'us' if there's an error
+      }
+    };
+
+    fetchUserCountry();
+  }, []);
+
+  const handleAddressSelect = (
+    selectedAddress: string,
+    lat: number,
+    lon: number
+  ) => {
+    setAddress(selectedAddress);
+    setLocationCoords({ lat, lng: lon });
+  };
 
   const createPosting = async () => {
-    // Clear any previous postal code error
-    setPostalCodeError(null);
-
-    // Get location from postal code using geocoder API
+    // Get location coordinates from address selection
     let lat: number | null = null;
     let lng: number | null = null;
 
-    if (postalCode.trim()) {
-      try {
-        const geoRes = await fetch(
-          `https://geocoder.ca/?locate=${encodeURIComponent(postalCode)}&json=1`
-        );
-        const geoJson = await geoRes.json();
-
-        // Check if geocoder returned an error
-        if (geoJson?.error) {
-          setPostalCodeError("Postal code is invalid");
-          return;
-        }
-
-        const latStr = geoJson?.latt;
-        const lngStr = geoJson?.longt;
-        const parsedLat = typeof latStr === "string" ? parseFloat(latStr) : NaN;
-        const parsedLng = typeof lngStr === "string" ? parseFloat(lngStr) : NaN;
-
-        if (Number.isFinite(parsedLat) && Number.isFinite(parsedLng)) {
-          lat = parsedLat;
-          lng = parsedLng;
-        } else {
-          console.error("Could not resolve postal code to coordinates");
-          setPostalCodeError("Postal code is invalid");
-          return;
-        }
-      } catch (error) {
-        console.error("Error fetching geocoder data:", error);
-        setPostalCodeError("Failed to verify postal code. Please try again.");
-        return;
-      }
+    if (locationCoords) {
+      lat = locationCoords.lat;
+      lng = locationCoords.lng;
     }
 
     const body = {
@@ -181,14 +190,7 @@ export default function PostTwo() {
             onChangeText={setTitle}
             showAiSuggested={!!autofillData?.title}
           />
-          {/* <ItemDetailsRow
-            label="Category"
-            placeholder="e.g. Furniture"
-            value={category}
-            onChangeText={setCategory}
-          /> */}
-          <Dropdown
-            label="Category"
+          <CascadingCategoryDropdown
             value={category}
             onChange={setCategory}
             showAiSuggested={!!autofillData?.category}
@@ -215,26 +217,14 @@ export default function PostTwo() {
             multiline={true}
             onChangeText={setPickup}
           />
-          <ItemDetailsRow
-            label="Postal Code"
-            placeholder="e.g. M5V 3L9"
-            value={postalCode}
-            onChangeText={setPostalCode}
+          <AddressAutocomplete
+            label="Address"
+            value={address}
+            onAddressSelect={handleAddressSelect}
+            placeholder="Enter your address"
+            countryCode={userCountryCode}
           />
         </ThemedView>
-
-        {postalCodeError && (
-          <ThemedText
-            style={{
-              fontSize: 14,
-              color: "#B00020",
-              textAlign: "center",
-              marginTop: 10,
-            }}
-          >
-            {postalCodeError}
-          </ThemedText>
-        )}
 
         <ThemedButton
           title="Post Item"
