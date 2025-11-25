@@ -190,13 +190,15 @@ export default function CascadingCategoryDropdown({
       {levels.map((level, index) => {
         const isFirstLevel = index === 0;
         const shouldShowAiSuggested = showAiSuggested && isFirstLevel;
+        // Cap indentation at 3 levels (24px max) to prevent overflow
+        const indent = Math.min(index * 12, 36);
 
         return (
           <View
             key={`${level.label}-${index}`}
             style={[
               styles.levelContainer,
-              !isFirstLevel && { marginLeft: 16 * index, marginTop: 12 },
+              !isFirstLevel && { marginTop: 12, paddingLeft: indent },
             ]}
           >
             <View style={styles.labelContainer}>
@@ -237,12 +239,12 @@ const styles = StyleSheet.create({
     width: "100%",
   },
   levelContainer: {
-    width: "100%",
     gap: 8,
   },
   labelContainer: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "space-between",
     gap: 8,
   },
   aiSuggestedBadge: {

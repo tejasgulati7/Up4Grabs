@@ -17,6 +17,7 @@ import { useRouter } from "expo-router";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/auth-context";
 import { useLocation } from "./hooks/use-location";
+import { getCountryFromCity } from "./utils/city-to-country";
 
 export default function Signup() {
   const router = useRouter();
@@ -37,12 +38,26 @@ export default function Signup() {
     lng: number;
   } | null>(null);
 
+  const [countryCode, setCountryCode] = useState<string>("ca");
+
   // Auto-fill city when location with city is available
   useEffect(() => {
     if (location?.city && !city) {
       setCity(location.city);
     }
   }, [location?.city, city]);
+
+  // Determine country code from city for address autocomplete
+  useEffect(() => {
+    const fetchCountryCode = async () => {
+      const cityToUse = city || location?.city;
+      if (cityToUse) {
+        const code = await getCountryFromCity(cityToUse);
+        setCountryCode(code || "ca");
+      }
+    };
+    fetchCountryCode();
+  }, [city, location?.city]);
 
   async function handleSignup() {
     setLoading(true);
@@ -179,6 +194,7 @@ export default function Signup() {
                   value={city}
                   placeholder="Search for your city"
                   disableDarkMode={true}
+                  countryCode={countryCode}
                   onAddressSelect={(address, lat, lon) => {
                     // Extract city name from the address
                     const cityName = address.split(",")[0].trim();

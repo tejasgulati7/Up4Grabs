@@ -11,6 +11,8 @@ import ThemedText from "../components/themed-text";
 import { useAuth } from "@/lib/auth-context";
 import { CheckCircle } from "lucide-react-native";
 import AddressAutocomplete from "../components/posting/address-autocomplete";
+import { supabase } from "@/lib/supabase";
+import { getCountryFromUser } from "../utils/city-to-country";
 
 export default function PostTwo() {
   const router = useRouter();
@@ -50,6 +52,33 @@ export default function PostTwo() {
     lng: number;
   } | null>(null);
   const [urls, setUrls] = useState<string[]>(initialUrls);
+  const [userCountryCode, setUserCountryCode] = useState<string>("us");
+
+  // Fetch user's country from their city on mount
+  useEffect(() => {
+    const fetchUserCountry = async () => {
+      try {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        if (user) {
+          const countryCode = await getCountryFromUser(user);
+          setUserCountryCode(countryCode);
+          console.log(
+            "User country detected:",
+            countryCode,
+            "from city:",
+            user.user_metadata?.city
+          );
+        }
+      } catch (error) {
+        console.error("Error fetching user country:", error);
+        // Keep default 'us' if there's an error
+      }
+    };
+
+    fetchUserCountry();
+  }, []);
 
   const handleAddressSelect = (
     selectedAddress: string,
@@ -193,6 +222,7 @@ export default function PostTwo() {
             value={address}
             onAddressSelect={handleAddressSelect}
             placeholder="Enter your address"
+            countryCode={userCountryCode}
           />
         </ThemedView>
 

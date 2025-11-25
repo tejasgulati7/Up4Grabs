@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   StyleSheet,
   View,
@@ -38,6 +38,7 @@ type Props = {
   onAddressSelect?: (address: string, lat: number, lon: number) => void;
   placeholder?: string;
   disableDarkMode?: boolean;
+  countryCode?: string; // ISO 3166-1 alpha-2 country code (e.g., 'us', 'ca', 'gb')
 };
 
 export default function AddressAutocomplete({
@@ -46,6 +47,7 @@ export default function AddressAutocomplete({
   onAddressSelect,
   placeholder = "Enter your address",
   disableDarkMode = false,
+  countryCode = "us", // Default to US, but can be overridden
 }: Props) {
   const colorScheme = useColorScheme();
   const isDark = !disableDarkMode && colorScheme === "dark";
@@ -91,38 +93,51 @@ export default function AddressAutocomplete({
     return parts.join(", ");
   };
 
-  const searchAddress = async (query: string) => {
-    if (query.length < 3) {
-      setSuggestions([]);
-      return;
-    }
+  const searchAddress = useCallback(
+    async (query: string) => {
+      if (query.length < 2) {
+        setSuggestions([]);
+        return;
+      }
 
-    setLoading(true);
-    try {
-      const response = await fetch(
-        `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
-          query
-        )}&format=json&limit=5&addressdetails=1`
-      );
-      const data = await response.json();
-      setSuggestions(data);
-    } catch (error) {
-      console.error("Error searching address:", error);
-      setSuggestions([]);
-    } finally {
-      setLoading(false);
-    }
-  };
+      setLoading(true);
+      try {
+        // Build URL with country code to prioritize results
+        const params = new URLSearchParams({
+          q: query,
+          format: "json",
+          limit: "8",
+          addressdetails: "1",
+        });
+
+        if (countryCode) {
+          params.append("countrycodes", countryCode.toLowerCase());
+        }
+
+        const response = await fetch(
+          `https://nominatim.openstreetmap.org/search?${params.toString()}`
+        );
+        const data = await response.json();
+        setSuggestions(data);
+      } catch (error) {
+        console.error("Error searching address:", error);
+        setSuggestions([]);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [countryCode]
+  );
 
   useEffect(() => {
     const timer = setTimeout(() => {
       if (inputValue && showSuggestions) {
         searchAddress(inputValue);
       }
-    }, 300);
+    }, 250); // Reduced from 300ms for faster response
 
     return () => clearTimeout(timer);
-  }, [inputValue, showSuggestions]);
+  }, [inputValue, showSuggestions, searchAddress]);
 
   const handleSelectAddress = (suggestion: AddressSuggestion) => {
     const lat = parseFloat(suggestion.lat);
