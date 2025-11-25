@@ -56,6 +56,8 @@ export default function ListingDetail() {
   const [alreadyClaimed, setAlreadyClaimed] = useState(false);
   const [claimAccepted, setClaimAccepted] = useState(false);
   const [checkingClaim, setCheckingClaim] = useState(true);
+  const [userClaimId, setUserClaimId] = useState<string | null>(null);
+  const [cancellingClaim, setCancellingClaim] = useState(false);
   const [deletingListing, setDeletingListing] = useState(false);
   const [deleteConfirmVisible, setDeleteConfirmVisible] = useState(false);
   const [claims, setClaims] = useState<any[]>([]);
@@ -244,19 +246,21 @@ export default function ListingDetail() {
         const data = await response.json();
 
         // Check if the current user has a pending claim for this listing
-        const userHasPendingClaim = data.claims?.some(
+        const pendingClaim = data.claims?.find(
           (claim: any) => claim.status === 'pending'
         );
-        if (userHasPendingClaim) {
+        if (pendingClaim) {
           setAlreadyClaimed(true);
+          setUserClaimId(pendingClaim.id);
         }
 
         // Check if the current user has an accepted claim for this listing
-        const userHasAcceptedClaim = data.claims?.some(
+        const acceptedClaim = data.claims?.find(
           (claim: any) => claim.status === 'accepted'
         );
-        if (userHasAcceptedClaim) {
+        if (acceptedClaim) {
           setClaimAccepted(true);
+          setUserClaimId(acceptedClaim.id);
         }
 
         // Fetch total claim count for this listing (all pending claims)
@@ -407,6 +411,41 @@ export default function ListingDetail() {
       Alert.alert("Error", "Failed to claim product. Please try again.");
     } finally {
       setClaimingProduct(false);
+    }
+  };
+
+  const handleCancelClaim = async () => {
+    if (!userClaimId || !auth.accessToken) return;
+
+    setCancellingClaim(true);
+    try {
+      const response = await fetch(
+        `${SUPABASE_URL}/functions/v1/claims/${userClaimId}`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${auth.accessToken}`,
+          },
+          body: JSON.stringify({
+            status: "cancelled",
+          }),
+        }
+      );
+
+      if (response.ok) {
+        setAlreadyClaimed(false);
+        setUserClaimId(null);
+        Alert.alert("Success", "Your claim has been cancelled successfully.");
+      } else {
+        const error = await response.json();
+        Alert.alert("Error", error.error || "Failed to cancel claim");
+      }
+    } catch (error) {
+      console.error("Error cancelling claim:", error);
+      Alert.alert("Error", "Failed to cancel claim. Please try again.");
+    } finally {
+      setCancellingClaim(false);
     }
   };
 
@@ -947,6 +986,16 @@ export default function ListingDetail() {
               disabled={claimingProduct || alreadyClaimed || claimAccepted}
               style={{ marginBottom: 12 }}
             />
+
+            {alreadyClaimed && !claimAccepted && (
+              <ThemedButton
+                buttonType="primary"
+                title={cancellingClaim ? "Cancelling..." : "Cancel Claim"}
+                onPress={handleCancelClaim}
+                disabled={cancellingClaim}
+                style={{ backgroundColor: "#dc2626", marginBottom: 12 }}
+              />
+            )}
           </>
         )}
 

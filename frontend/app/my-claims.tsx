@@ -10,6 +10,7 @@ import {
 import { useRouter } from "expo-router";
 import { ThemedView } from "./components/themed-view";
 import { ThemedText } from "./components/themed-text";
+import { ThemedButton } from "./components/themed-button";
 import Header from "./components/header";
 import { useAuth } from "../lib/auth-context";
 import { SUPABASE_URL } from "../lib/supabase";
@@ -38,6 +39,7 @@ export default function MyClaims() {
   const [claims, setClaims] = useState<Claim[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [cancellingClaimId, setCancellingClaimId] = useState<string | null>(null);
 
   const fetchClaims = async () => {
     if (!auth.accessToken) return;
@@ -92,6 +94,39 @@ export default function MyClaims() {
   const onRefresh = () => {
     setRefreshing(true);
     fetchClaims();
+  };
+
+  const handleCancelClaim = async (claimId: string) => {
+    if (!auth.accessToken) return;
+
+    setCancellingClaimId(claimId);
+    try {
+      const response = await fetch(
+        `${SUPABASE_URL}/functions/v1/claims/${claimId}`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${auth.accessToken}`,
+          },
+          body: JSON.stringify({
+            status: "cancelled",
+          }),
+        }
+      );
+
+      if (response.ok) {
+        // Refresh claims after cancellation
+        await fetchClaims();
+      } else {
+        const error = await response.json();
+        console.error("Error cancelling claim:", error);
+      }
+    } catch (error) {
+      console.error("Error cancelling claim:", error);
+    } finally {
+      setCancellingClaimId(null);
+    }
   };
 
   const getStatusColor = (status: string) => {
@@ -161,72 +196,83 @@ export default function MyClaims() {
         ) : (
           <View style={{ gap: 12 }}>
             {claims.map((claim) => (
-              <TouchableOpacity
-                key={claim.id}
-                style={styles.claimCard}
-                onPress={() =>
-                  claim.listing
-                    ? router.push(`/listing/${claim.listing.id}` as any)
-                    : null
-                }
-              >
-                <View style={styles.claimContent}>
-                  {/* Listing Image */}
-                  {claim.listing?.photoUrls?.[0] && (
-                    <Image
-                      source={{ uri: claim.listing.photoUrls[0] }}
-                      style={styles.listingImage}
-                      contentFit="cover"
-                    />
-                  )}
+              <View key={claim.id} style={styles.claimCard}>
+                <TouchableOpacity
+                  onPress={() =>
+                    claim.listing
+                      ? router.push(`/listing/${claim.listing.id}` as any)
+                      : null
+                  }
+                >
+                  <View style={styles.claimContent}>
+                    {/* Listing Image */}
+                    {claim.listing?.photoUrls?.[0] && (
+                      <Image
+                        source={{ uri: claim.listing.photoUrls[0] }}
+                        style={styles.listingImage}
+                        contentFit="cover"
+                      />
+                    )}
 
-                  {/* Claim Info */}
-                  <View style={{ flex: 1 }}>
-                    <ThemedText
-                      type="defaultSemiBold"
-                      style={{ fontSize: 16, marginBottom: 4 }}
-                    >
-                      {claim.listing?.title || "Item"}
-                    </ThemedText>
-
-                    {/* Status Badge */}
-                    <View
-                      style={[
-                        styles.statusBadge,
-                        { backgroundColor: getStatusColor(claim.status) + "20" },
-                      ]}
-                    >
+                    {/* Claim Info */}
+                    <View style={{ flex: 1 }}>
                       <ThemedText
+                        type="defaultSemiBold"
+                        style={{ fontSize: 16, marginBottom: 4 }}
+                      >
+                        {claim.listing?.title || "Item"}
+                      </ThemedText>
+
+                      {/* Status Badge */}
+                      <View
                         style={[
-                          styles.statusText,
-                          { color: getStatusColor(claim.status) },
+                          styles.statusBadge,
+                          { backgroundColor: getStatusColor(claim.status) + "20" },
                         ]}
                       >
-                        {getStatusText(claim.status)}
+                        <ThemedText
+                          style={[
+                            styles.statusText,
+                            { color: getStatusColor(claim.status) },
+                          ]}
+                        >
+                          {getStatusText(claim.status)}
+                        </ThemedText>
+                      </View>
+
+                      {/* Date */}
+                      <ThemedText
+                        style={{ fontSize: 12, color: "#6b7280", marginTop: 4 }}
+                      >
+                        Requested: {new Date(claim.created_at).toLocaleDateString()}
                       </ThemedText>
+
+                      {/* Listing Status */}
+                      {claim.listing?.status && (
+                        <ThemedText
+                          style={{ fontSize: 12, color: "#6b7280", marginTop: 2 }}
+                        >
+                          Item status: {claim.listing.status}
+                        </ThemedText>
+                      )}
                     </View>
 
-                    {/* Date */}
-                    <ThemedText
-                      style={{ fontSize: 12, color: "#6b7280", marginTop: 4 }}
-                    >
-                      Requested: {new Date(claim.created_at).toLocaleDateString()}
-                    </ThemedText>
-
-                    {/* Listing Status */}
-                    {claim.listing?.status && (
-                      <ThemedText
-                        style={{ fontSize: 12, color: "#6b7280", marginTop: 2 }}
-                      >
-                        Item status: {claim.listing.status}
-                      </ThemedText>
-                    )}
+                    {/* Arrow Icon */}
+                    <Ionicons name="chevron-forward" size={24} color="#9ca3af" />
                   </View>
+                </TouchableOpacity>
 
-                  {/* Arrow Icon */}
-                  <Ionicons name="chevron-forward" size={24} color="#9ca3af" />
-                </View>
-              </TouchableOpacity>
+                {/* Cancel Button for Pending Claims */}
+                {claim.status === "pending" && (
+                  <ThemedButton
+                    buttonType="primary"
+                    title={cancellingClaimId === claim.id ? "Cancelling..." : "Cancel Claim"}
+                    onPress={() => handleCancelClaim(claim.id)}
+                    disabled={cancellingClaimId !== null}
+                    style={{ backgroundColor: "#dc2626", marginTop: 12 }}
+                  />
+                )}
+              </View>
             ))}
           </View>
         )}
