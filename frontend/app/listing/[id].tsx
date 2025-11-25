@@ -56,6 +56,7 @@ export default function ListingDetail() {
   const [alreadyClaimed, setAlreadyClaimed] = useState(false);
   const [claimAccepted, setClaimAccepted] = useState(false);
   const [checkingClaim, setCheckingClaim] = useState(true);
+  const [hasAcceptedClaim, setHasAcceptedClaim] = useState(false);
   const [userClaimId, setUserClaimId] = useState<string | null>(null);
   const [cancellingClaim, setCancellingClaim] = useState(false);
   const [deletingListing, setDeletingListing] = useState(false);
@@ -274,6 +275,18 @@ export default function ListingDetail() {
         );
         const totalData = await totalResponse.json();
         setTotalClaimCount(totalData.count || 0);
+
+        // Check if there's any accepted claim for this listing (from anyone)
+        const acceptedResponse = await fetch(
+          `${SUPABASE_URL}/functions/v1/claims?listing_id=${listing.id}&status=accepted`,
+          {
+            headers: {
+              Authorization: `Bearer ${auth.accessToken}`,
+            },
+          }
+        );
+        const acceptedData = await acceptedResponse.json();
+        setHasAcceptedClaim(acceptedData.claims && acceptedData.claims.length > 0);
       } catch (error) {
         console.error("Error checking claim status:", error);
       } finally {
@@ -450,7 +463,7 @@ export default function ListingDetail() {
   };
 
   const handleAcceptClaim = async (claimId: string) => {
-    if (!auth.accessToken) return;
+    if (!auth.accessToken || !listing?.id) return;
 
     setAcceptingClaimId(claimId);
     try {
@@ -958,6 +971,27 @@ export default function ListingDetail() {
 
         {!isOwner && (
           <>
+            {/* Show alert if item already has an accepted claim by someone else */}
+            {hasAcceptedClaim && !claimAccepted && (
+              <View
+                style={{
+                  borderWidth: 1,
+                  borderColor: "#fbbf24",
+                  backgroundColor: "#fef3c7",
+                  padding: 12,
+                  borderRadius: 10,
+                  marginBottom: 16
+                }}
+              >
+                <ThemedText type="defaultSemiBold" style={{ marginBottom: 6, color: "#000" }}>
+                  Item Already Claimed
+                </ThemedText>
+                <ThemedText style={{ color: "#000" }}>
+                  This item has already been claimed by another user. You can still message the owner to check if they have similar items available.
+                </ThemedText>
+              </View>
+            )}
+
             <ThemedButton
               buttonType="primary"
               title={"Message owner"}
@@ -965,36 +999,41 @@ export default function ListingDetail() {
               style={{ marginBottom: 12 }}
             />
 
-            {totalClaimCount > 0 && (
+            {!hasAcceptedClaim && totalClaimCount > 0 && (
               <ThemedText style={{ marginBottom: 8, fontSize: 14, color: "#6b7280", textAlign: "center" }}>
                 {totalClaimCount} {totalClaimCount === 1 ? "person has" : "people have"} requested this item
               </ThemedText>
             )}
 
-            <ThemedButton
-              buttonType="primary"
-              title={
-                claimAccepted
-                  ? "Claim Accepted ✓"
-                  : alreadyClaimed
-                  ? "Claim Request Sent"
-                  : claimingProduct
-                  ? "Claiming..."
-                  : "Claim product"
-              }
-              onPress={handleClaimProduct}
-              disabled={claimingProduct || alreadyClaimed || claimAccepted}
-              style={{ marginBottom: 12 }}
-            />
+            {/* Only show claim button if no one else has been accepted */}
+            {!hasAcceptedClaim && (
+              <>
+                <ThemedButton
+                  buttonType="primary"
+                  title={
+                    claimAccepted
+                      ? "Claim Accepted ✓"
+                      : alreadyClaimed
+                      ? "Claim Request Sent"
+                      : claimingProduct
+                      ? "Claiming..."
+                      : "Claim product"
+                  }
+                  onPress={handleClaimProduct}
+                  disabled={claimingProduct || alreadyClaimed || claimAccepted}
+                  style={{ marginBottom: 12 }}
+                />
 
-            {alreadyClaimed && !claimAccepted && (
-              <ThemedButton
-                buttonType="primary"
-                title={cancellingClaim ? "Cancelling..." : "Cancel Claim Request"}
-                onPress={handleCancelClaim}
-                disabled={cancellingClaim}
-                style={{ backgroundColor: "#dc2626", marginBottom: 12 }}
-              />
+                {alreadyClaimed && !claimAccepted && (
+                  <ThemedButton
+                    buttonType="primary"
+                    title={cancellingClaim ? "Cancelling..." : "Cancel Claim Request"}
+                    onPress={handleCancelClaim}
+                    disabled={cancellingClaim}
+                    style={{ backgroundColor: "#dc2626", marginBottom: 12 }}
+                  />
+                )}
+              </>
             )}
           </>
         )}
