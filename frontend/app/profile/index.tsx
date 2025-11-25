@@ -39,8 +39,6 @@ type Listing = {
   status: string;
   createdAt: string;
   photoUrls: string[];
-  views?: number;
-  interested?: number;
   city?: string;
   description?: string;
   condition?: string;
