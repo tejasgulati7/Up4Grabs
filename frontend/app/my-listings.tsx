@@ -36,11 +36,11 @@ export default function MyListings() {
   const [deletingListingId, setDeletingListingId] = useState<string | null>(null);
 
   const fetchListings = async () => {
-    if (!auth.accessToken) return;
+    if (!auth.accessToken || !auth.userId) return;
 
     try {
       const response = await fetch(
-        `${SUPABASE_URL}/functions/v1/listings`,
+        `${SUPABASE_URL}/functions/v1/listings?ownerId=${auth.userId}`,
         {
           headers: {
             Authorization: `Bearer ${auth.accessToken}`,
@@ -49,10 +49,9 @@ export default function MyListings() {
       );
       const data = await response.json();
 
-      // Filter to show only listings owned by the current user
-      if (auth.userId && data) {
-        const userListings = data.filter((listing: Listing) => listing.ownerId === auth.userId);
-        setListings(userListings);
+      // Set listings directly since API filters by ownerId
+      if (Array.isArray(data)) {
+        setListings(data);
       }
     } catch (error) {
       console.error("Error fetching listings:", error);
@@ -64,7 +63,7 @@ export default function MyListings() {
 
   useEffect(() => {
     fetchListings();
-  }, [auth.accessToken]);
+  }, [auth.accessToken, auth.userId]);
 
   const onRefresh = () => {
     setRefreshing(true);
