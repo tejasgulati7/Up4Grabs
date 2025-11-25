@@ -13,7 +13,7 @@ import { ThemedText } from "./components/themed-text";
 import { ThemedButton } from "./components/themed-button";
 import Header from "./components/header";
 import { useAuth } from "../lib/auth-context";
-import { SUPABASE_URL } from "../lib/supabase";
+import { supabase, SUPABASE_URL } from "../lib/supabase";
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 
@@ -36,21 +36,21 @@ export default function MyListings() {
   const [deletingListingId, setDeletingListingId] = useState<string | null>(null);
 
   const fetchListings = async () => {
-    if (!auth.accessToken || !auth.userId) return;
-
     try {
-      const response = await fetch(
-        `${SUPABASE_URL}/functions/v1/listings?ownerId=${auth.userId}`,
-        {
-          headers: {
-            Authorization: `Bearer ${auth.accessToken}`,
-          },
-        }
-      );
-      const data = await response.json();
+      // Get current user
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
 
-      // Set listings directly since API filters by ownerId
-      if (Array.isArray(data)) {
+      // Query listings directly from Supabase without taxonomy enrichment
+      const { data, error } = await supabase
+        .from('Listing')
+        .select('id, title, description, photoUrls, status, createdAt, ownerId')
+        .eq('ownerId', user.id)
+        .order('createdAt', { ascending: false });
+
+      if (error) {
+        console.error("Error fetching listings:", error);
+      } else if (data) {
         setListings(data);
       }
     } catch (error) {
@@ -63,7 +63,7 @@ export default function MyListings() {
 
   useEffect(() => {
     fetchListings();
-  }, [auth.accessToken, auth.userId]);
+  }, []);
 
   const onRefresh = () => {
     setRefreshing(true);
