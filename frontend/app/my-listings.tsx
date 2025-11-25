@@ -6,6 +6,7 @@ import {
   StyleSheet,
   RefreshControl,
   ActivityIndicator,
+  useColorScheme,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { ThemedView } from "./components/themed-view";
@@ -30,6 +31,8 @@ type Listing = {
 export default function MyListings() {
   const router = useRouter();
   const { auth } = useAuth();
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === "dark";
   const [listings, setListings] = useState<Listing[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -162,7 +165,7 @@ export default function MyListings() {
         ) : (
           <View style={{ gap: 12 }}>
             {listings.map((listing) => (
-              <View key={listing.id} style={styles.listingCard}>
+              <View key={listing.id} style={[styles.listingCard, isDark && styles.listingCardDark]}>
                 <TouchableOpacity
                   onPress={() => router.push(`/listing/${listing.id}` as any)}
                 >
@@ -247,6 +250,9 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 2,
     elevation: 2,
+  },
+  listingCardDark: {
+    backgroundColor: "#1f2937",
   },
   listingContent: {
     flexDirection: "row",
