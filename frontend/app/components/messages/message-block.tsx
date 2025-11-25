@@ -43,7 +43,7 @@ export function MessageBlock({
           <ThemedText
             type="defaultSemiBold"
             style={styles.title}
-            numberOfLines={2}
+            numberOfLines={1}
           >
             {name}
           </ThemedText>
@@ -61,7 +61,7 @@ export function MessageBlock({
             }
             style={styles.itemImage} />
             {title ? (
-              <ThemedText style={styles.posterText}>{title}</ThemedText>
+              <ThemedText style={styles.posterText} numberOfLines={1}>{title}</ThemedText>
             ) : null}
           </View>
           
@@ -84,7 +84,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "flex-start",
     borderTopWidth: 1,
-    borderBottomWidth: 1,
     borderColor: "#B0B0B0", 
     
   },
@@ -112,23 +111,12 @@ const styles = StyleSheet.create({
     height: 25,
     borderRadius: 2
   },
-  favButton: {
-    position: "absolute",
-    top: 8,
-    left: 8,
-  },
-  star: {
-    fontSize: 10,
-    lineHeight: 12,
-    marginLeft: 10,
-    marginTop: 5,
-    marginRight: -3,
-  },
   info: {
     marginTop: 10,
   },
   title: {
     marginBottom: 5,
+    maxWidth: 160
   },
   detailColumn: {
     flexDirection: "column",
@@ -146,6 +134,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: "#6b6b6b",
     marginLeft: 10,
+    maxWidth: 200
   },
 });
 
