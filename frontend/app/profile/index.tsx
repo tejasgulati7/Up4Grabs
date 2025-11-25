@@ -288,21 +288,6 @@ export default function Profile() {
           <View style={styles.quickActionsContainer}>
             <TouchableOpacity
               style={[styles.actionCard, isDark && styles.actionCardDark]}
-              onPress={() => router.push("/post/post-screen-one" as any)}
-            >
-              <View style={[styles.actionIcon, { backgroundColor: "#EF4444" }]}>
-                <Ionicons name="gift-outline" size={24} color="#fff" />
-              </View>
-              <View style={{ flex: 1 }}>
-                <ThemedText type="defaultSemiBold">Post Item</ThemedText>
-                <ThemedText style={{ fontSize: 12, color: "#6b7280" }}>
-                  Share something new
-                </ThemedText>
-              </View>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.actionCard, isDark && styles.actionCardDark]}
               onPress={() => router.push("/my-claims" as any)}
             >
               <View style={[styles.actionIcon, { backgroundColor: "#3B82F6" }]}>
