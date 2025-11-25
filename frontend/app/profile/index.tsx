@@ -29,8 +29,12 @@ type UserProfile = {
 };
 
 type UserStats = {
-  totalListed: number;
-  totalClaimed: number;
+  listingsPosted: number;
+  activeListings: number;
+  completedListings: number;
+  claimsReceived: number;
+  claimsMade: number;
+  memberSince: string;
 };
 
 type Listing = {
@@ -127,7 +131,7 @@ export default function Profile() {
 
           if (statsResponse.ok) {
             const statsData = await statsResponse.json();
-            setStats(statsData);
+            setStats(statsData.stats); // Extract the nested stats object
           }
 
           if (listingsResponse.ok) {
@@ -249,7 +253,7 @@ export default function Profile() {
           <View style={styles.statsContainer}>
             <View style={styles.statItem}>
               <ThemedText type="title" style={{ fontSize: 24 }}>
-                {stats?.totalListed || 0}
+                {stats?.listingsPosted || 0}
               </ThemedText>
               <ThemedText style={{ fontSize: 14, color: "#6b7280" }}>
                 Items shared
@@ -260,7 +264,7 @@ export default function Profile() {
             />
             <View style={styles.statItem}>
               <ThemedText type="title" style={{ fontSize: 24 }}>
-                {stats?.totalClaimed || 0}
+                {stats?.claimsMade || 0}
               </ThemedText>
               <ThemedText style={{ fontSize: 14, color: "#6b7280" }}>
                 Items claimed
