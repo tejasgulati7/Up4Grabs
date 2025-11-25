@@ -9,6 +9,7 @@ export type CardProps = {
   title: string;
   distance?: string;
   timeAgo?: string;
+  status?: string;
   onPress?: () => void;
   style?: ViewStyle;
 };
@@ -18,14 +19,30 @@ export function Card({
   title,
   distance,
   timeAgo,
+  status,
   onPress,
   style,
 }: CardProps) {
+  const getStatusLabel = (status?: string) => {
+    if (status === "reserved") return "RESERVED";
+    if (status === "taken") return "CLAIMED";
+    return null;
+  };
+
+  const statusLabel = getStatusLabel(status);
+
   return (
     <Pressable onPress={onPress} style={[styles.container, style]}>
       <View style={styles.card}>
         <View style={styles.imageContainer}>
           <Image source={image as any} style={styles.image} />
+
+          {/* Status Badge Overlay */}
+          {statusLabel && (
+            <View style={styles.statusBadge}>
+              <ThemedText style={styles.statusText}>{statusLabel}</ThemedText>
+            </View>
+          )}
         </View>
 
         <View style={styles.info}>
@@ -61,11 +78,26 @@ const styles = StyleSheet.create({
   imageContainer: {
     width: "100%",
     height: 140,
+    position: "relative",
   },
   image: {
     width: "100%",
     height: "100%",
     borderRadius: 18,
+  },
+  statusBadge: {
+    position: "absolute",
+    top: 8,
+    left: 8,
+    backgroundColor: "rgba(239, 68, 68, 0.95)",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
+  },
+  statusText: {
+    color: "#fff",
+    fontSize: 12,
+    fontWeight: "700",
   },
   favButton: {
     position: "absolute",

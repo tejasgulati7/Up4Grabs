@@ -9,6 +9,7 @@ export type CardProps = {
   title: string;
   location?: string;
   timeAgo?: string;
+  status?: string;
   posterImage?: number | { uri: string } | string;
   posterName?: string;
   onPress?: () => void;
@@ -20,16 +21,32 @@ export function HorizontalCard({
   title,
   location,
   timeAgo,
+  status,
   posterImage,
   posterName,
   onPress,
   style,
 }: CardProps) {
+  const getStatusLabel = (status?: string) => {
+    if (status === "reserved") return "RESERVED";
+    if (status === "taken") return "CLAIMED";
+    return null;
+  };
+
+  const statusLabel = getStatusLabel(status);
+
   return (
     <Pressable onPress={onPress} style={[styles.container, style]}>
       <View style={styles.card}>
         <View style={styles.imageContainer}>
           <Image source={image as any} style={styles.image} />
+
+          {/* Status Badge Overlay */}
+          {statusLabel && (
+            <View style={styles.statusBadge}>
+              <ThemedText style={styles.statusText}>{statusLabel}</ThemedText>
+            </View>
+          )}
         </View>
 
         <View style={styles.info}>
@@ -74,11 +91,26 @@ const styles = StyleSheet.create({
   imageContainer: {
     width: "30%",
     height: 110,
+    position: "relative",
   },
   image: {
     width: "100%",
     height: "100%",
     borderRadius: 18,
+  },
+  statusBadge: {
+    position: "absolute",
+    top: 4,
+    left: 4,
+    backgroundColor: "rgba(239, 68, 68, 0.95)",
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
+  statusText: {
+    color: "#fff",
+    fontSize: 10,
+    fontWeight: "700",
   },
   posterImage: {
     width: 25,
