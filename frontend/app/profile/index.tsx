@@ -300,6 +300,21 @@ export default function Profile() {
                 </ThemedText>
               </View>
             </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.actionCard, isDark && styles.actionCardDark]}
+              onPress={() => router.push("/my-claims" as any)}
+            >
+              <View style={[styles.actionIcon, { backgroundColor: "#3B82F6" }]}>
+                <Ionicons name="hand-right-outline" size={24} color="#fff" />
+              </View>
+              <View style={{ flex: 1 }}>
+                <ThemedText type="defaultSemiBold">My Claims</ThemedText>
+                <ThemedText style={{ fontSize: 12, color: "#6b7280" }}>
+                  View your claim requests
+                </ThemedText>
+              </View>
+            </TouchableOpacity>
           </View>
         </View>
 
