@@ -990,7 +990,7 @@ export default function ListingDetail() {
             {alreadyClaimed && !claimAccepted && (
               <ThemedButton
                 buttonType="primary"
-                title={cancellingClaim ? "Cancelling..." : "Cancel Claim"}
+                title={cancellingClaim ? "Cancelling..." : "Cancel Claim Request"}
                 onPress={handleCancelClaim}
                 disabled={cancellingClaim}
                 style={{ backgroundColor: "#dc2626", marginBottom: 12 }}

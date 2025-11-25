@@ -266,7 +266,7 @@ export default function MyClaims() {
                 {claim.status === "pending" && (
                   <ThemedButton
                     buttonType="primary"
-                    title={cancellingClaimId === claim.id ? "Cancelling..." : "Cancel Claim"}
+                    title={cancellingClaimId === claim.id ? "Cancelling..." : "Cancel Claim Request"}
                     onPress={() => handleCancelClaim(claim.id)}
                     disabled={cancellingClaimId !== null}
                     style={{ backgroundColor: "#dc2626", marginTop: 12 }}
