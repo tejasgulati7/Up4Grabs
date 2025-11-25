@@ -57,6 +57,9 @@ export default function ListingDetail() {
   const [checkingClaim, setCheckingClaim] = useState(true);
   const [deletingListing, setDeletingListing] = useState(false);
   const [deleteConfirmVisible, setDeleteConfirmVisible] = useState(false);
+  const [claims, setClaims] = useState<any[]>([]);
+  const [loadingClaims, setLoadingClaims] = useState(true);
+  const [acceptingClaimId, setAcceptingClaimId] = useState<string | null>(null);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [userLocation, setUserLocation] = useState<{
     latitude: number;
@@ -237,8 +240,11 @@ export default function ListingDetail() {
         );
         const data = await response.json();
 
-        // Check if there are any claims for this listing
-        if (data.claims && data.claims.length > 0) {
+        // Check if the current user has a pending claim for this listing
+        const userHasPendingClaim = data.claims?.some(
+          (claim: any) => claim.status === 'pending'
+        );
+        if (userHasPendingClaim) {
           setAlreadyClaimed(true);
         }
       } catch (error) {
@@ -250,6 +256,35 @@ export default function ListingDetail() {
 
     checkIfClaimed();
   }, [listing?.id, auth.accessToken]);
+
+  // Fetch claims for owners
+  useEffect(() => {
+    const fetchClaims = async () => {
+      if (!listing?.id || !auth.accessToken || !isOwner) {
+        return;
+      }
+
+      setLoadingClaims(true);
+      try {
+        const response = await fetch(
+          `${SUPABASE_URL}/functions/v1/claims?as=owner&listing_id=${listing.id}&status=pending`,
+          {
+            headers: {
+              Authorization: `Bearer ${auth.accessToken}`,
+            },
+          }
+        );
+        const data = await response.json();
+        setClaims(data.claims || []);
+      } catch (error) {
+        console.error("Error fetching claims:", error);
+      } finally {
+        setLoadingClaims(false);
+      }
+    };
+
+    fetchClaims();
+  }, [listing?.id, auth.accessToken, isOwner]);
 
   const handleClaimProduct = async () => {
     if (!listing?.id || !auth.accessToken) return;
@@ -286,6 +321,63 @@ export default function ListingDetail() {
       Alert.alert("Error", "Failed to claim product. Please try again.");
     } finally {
       setClaimingProduct(false);
+    }
+  };
+
+  const handleAcceptClaim = async (claimId: string) => {
+    if (!auth.accessToken) return;
+
+    setAcceptingClaimId(claimId);
+    try {
+      const response = await fetch(
+        `${SUPABASE_URL}/functions/v1/claims/${claimId}`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${auth.accessToken}`,
+          },
+          body: JSON.stringify({
+            status: "accepted",
+          }),
+        }
+      );
+
+      if (response.ok) {
+        // Refresh claims and listing
+        const claimsResponse = await fetch(
+          `${SUPABASE_URL}/functions/v1/claims?as=owner&listing_id=${listing.id}&status=pending`,
+          {
+            headers: {
+              Authorization: `Bearer ${auth.accessToken}`,
+            },
+          }
+        );
+        const claimsData = await claimsResponse.json();
+        setClaims(claimsData.claims || []);
+
+        // Refresh listing to get updated status
+        const listingResponse = await fetch(
+          `${SUPABASE_URL}/functions/v1/listings/${listing.id}`,
+          {
+            headers: {
+              Authorization: `Bearer ${auth.accessToken}`,
+            },
+          }
+        );
+        const listingData = await listingResponse.json();
+        setListing(listingData);
+
+        Alert.alert("Success", "Claim accepted successfully!");
+      } else {
+        const error = await response.json();
+        Alert.alert("Error", error.error || "Failed to accept claim");
+      }
+    } catch (error) {
+      console.error("Error accepting claim:", error);
+      Alert.alert("Error", "Failed to accept claim. Please try again.");
+    } finally {
+      setAcceptingClaimId(null);
     }
   };
 
@@ -716,6 +808,54 @@ export default function ListingDetail() {
           disabled={claimingProduct || alreadyClaimed || isOwner}
           style={{ marginBottom: isOwner ? 12 : 0 }}
         />
+
+        {isOwner && (
+          <>
+            {/* Claims Management Section */}
+            {loadingClaims ? (
+              <ThemedView style={{ padding: 16, marginBottom: 12 }}>
+                <ThemedText>Loading claims...</ThemedText>
+              </ThemedView>
+            ) : claims.length > 0 ? (
+              <ThemedView style={{ marginBottom: 12 }}>
+                <ThemedText style={{ fontSize: 18, fontWeight: "600", marginBottom: 12 }}>
+                  Pending Claims ({claims.length})
+                </ThemedText>
+                {claims.map((claim: any) => (
+                  <ThemedView
+                    key={claim.id}
+                    style={{
+                      padding: 16,
+                      borderRadius: 8,
+                      marginBottom: 8,
+                      borderWidth: 1,
+                      borderColor: "#ddd",
+                    }}
+                  >
+                    <ThemedText style={{ marginBottom: 4, fontSize: 16, fontWeight: "600" }}>
+                      Claimer ID: {claim.claimer_id}
+                    </ThemedText>
+                    <ThemedText style={{ marginBottom: 8, fontSize: 14, opacity: 0.8 }}>
+                      Requested: {new Date(claim.created_at).toLocaleString()}
+                    </ThemedText>
+                    <ThemedButton
+                      buttonType="primary"
+                      title={acceptingClaimId === claim.id ? "Accepting..." : "Accept Claim"}
+                      onPress={() => handleAcceptClaim(claim.id)}
+                      disabled={acceptingClaimId !== null}
+                    />
+                  </ThemedView>
+                ))}
+              </ThemedView>
+            ) : (
+              <ThemedView style={{ padding: 16, marginBottom: 12 }}>
+                <ThemedText style={{ textAlign: "center", opacity: 0.6 }}>
+                  No pending claims yet
+                </ThemedText>
+              </ThemedView>
+            )}
+          </>
+        )}
 
         {isOwner && (
           <ThemedButton
