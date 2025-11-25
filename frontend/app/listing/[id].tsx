@@ -60,6 +60,7 @@ export default function ListingDetail() {
   const [claims, setClaims] = useState<any[]>([]);
   const [loadingClaims, setLoadingClaims] = useState(true);
   const [acceptingClaimId, setAcceptingClaimId] = useState<string | null>(null);
+  const [totalClaimCount, setTotalClaimCount] = useState(0);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [userLocation, setUserLocation] = useState<{
     latitude: number;
@@ -247,6 +248,18 @@ export default function ListingDetail() {
         if (userHasPendingClaim) {
           setAlreadyClaimed(true);
         }
+
+        // Fetch total claim count for this listing (all pending claims)
+        const totalResponse = await fetch(
+          `${SUPABASE_URL}/functions/v1/claims?listing_id=${listing.id}&status=pending`,
+          {
+            headers: {
+              Authorization: `Bearer ${auth.accessToken}`,
+            },
+          }
+        );
+        const totalData = await totalResponse.json();
+        setTotalClaimCount(totalData.count || 0);
       } catch (error) {
         console.error("Error checking claim status:", error);
       } finally {
@@ -275,7 +288,31 @@ export default function ListingDetail() {
           }
         );
         const data = await response.json();
-        setClaims(data.claims || []);
+
+        // Fetch user profiles for each claimer
+        const claimsWithProfiles = await Promise.all(
+          (data.claims || []).map(async (claim: any) => {
+            try {
+              const userResponse = await fetch(
+                `${SUPABASE_URL}/functions/v1/users/${claim.claimer_id}`,
+                {
+                  headers: {
+                    Authorization: `Bearer ${auth.accessToken}`,
+                  },
+                }
+              );
+              if (userResponse.ok) {
+                const userData = await userResponse.json();
+                return { ...claim, claimer: userData };
+              }
+            } catch (err) {
+              console.error("Error fetching claimer profile:", err);
+            }
+            return claim;
+          })
+        );
+
+        setClaims(claimsWithProfiles);
       } catch (error) {
         console.error("Error fetching claims:", error);
       } finally {
@@ -795,11 +832,17 @@ export default function ListingDetail() {
           disabled={isOwner}
         />
 
+        {!isOwner && totalClaimCount > 0 && (
+          <ThemedText style={{ marginBottom: 8, fontSize: 14, color: "#6b7280", textAlign: "center" }}>
+            {totalClaimCount} {totalClaimCount === 1 ? "person has" : "people have"} requested this item
+          </ThemedText>
+        )}
+
         <ThemedButton
           buttonType="primary"
           title={
             alreadyClaimed
-              ? "Already claimed"
+              ? "Claim Request Sent"
               : claimingProduct
               ? "Claiming..."
               : "Claim product"
@@ -833,8 +876,13 @@ export default function ListingDetail() {
                     }}
                   >
                     <ThemedText style={{ marginBottom: 4, fontSize: 16, fontWeight: "600" }}>
-                      Claimer ID: {claim.claimer_id}
+                      {claim.claimer?.displayName || "Unknown User"}
                     </ThemedText>
+                    {claim.claimer && (
+                      <ThemedText style={{ marginBottom: 8, fontSize: 14, opacity: 0.8 }}>
+                        ⭐ {claim.claimer.ratingAvg?.toFixed(1) || "No rating"} ({claim.claimer.ratingCount || 0} reviews)
+                      </ThemedText>
+                    )}
                     <ThemedText style={{ marginBottom: 8, fontSize: 14, opacity: 0.8 }}>
                       Requested: {new Date(claim.created_at).toLocaleString()}
                     </ThemedText>
