@@ -42,8 +42,8 @@ BEGIN
         -- Notify the listing owner about new claim request
         v_notification_text := v_claimer_name || ' requested your item' || E'\n\n' || '"' || v_listing_title || '"';
 
-        INSERT INTO public.notifications (user_id, text)
-        VALUES (NEW.owner_id, v_notification_text);
+        INSERT INTO public.notifications (user_id, text, listing_id)
+        VALUES (NEW.owner_id, v_notification_text, NEW.listing_id);
 
         RETURN NEW;
     END IF;
@@ -60,8 +60,8 @@ BEGIN
             -- Notify the claimer that their claim was accepted
             v_notification_text := 'Your request was accepted!' || E'\n\n' || '"' || v_listing_title || '"';
 
-            INSERT INTO public.notifications (user_id, text)
-            VALUES (NEW.claimer_id, v_notification_text);
+            INSERT INTO public.notifications (user_id, text, listing_id)
+            VALUES (NEW.claimer_id, v_notification_text, NEW.listing_id);
 
             RETURN NEW;
         END IF;
@@ -87,14 +87,14 @@ BEGIN
                     -- Another claim was accepted, notify this claimer
                     v_notification_text := 'Item no longer available' || E'\n\n' || '"' || v_listing_title || '" was claimed by another user';
 
-                    INSERT INTO public.notifications (user_id, text)
-                    VALUES (NEW.claimer_id, v_notification_text);
+                    INSERT INTO public.notifications (user_id, text, listing_id)
+                    VALUES (NEW.claimer_id, v_notification_text, NEW.listing_id);
                 ELSE
                     -- Claimer withdrew their request, notify owner
                     v_notification_text := v_claimer_name || ' withdrew their request' || E'\n\n' || '"' || v_listing_title || '"';
 
-                    INSERT INTO public.notifications (user_id, text)
-                    VALUES (NEW.owner_id, v_notification_text);
+                    INSERT INTO public.notifications (user_id, text, listing_id)
+                    VALUES (NEW.owner_id, v_notification_text, NEW.listing_id);
                 END IF;
             END IF;
 
@@ -107,12 +107,12 @@ BEGIN
             -- Notify claimer
             v_notification_text := 'Pickup completed!' || E'\n\n' || '"' || v_listing_title || '"';
 
-            INSERT INTO public.notifications (user_id, text)
-            VALUES (NEW.claimer_id, v_notification_text);
+            INSERT INTO public.notifications (user_id, text, listing_id)
+            VALUES (NEW.claimer_id, v_notification_text, NEW.listing_id);
 
             -- Notify owner
-            INSERT INTO public.notifications (user_id, text)
-            VALUES (NEW.owner_id, v_notification_text);
+            INSERT INTO public.notifications (user_id, text, listing_id)
+            VALUES (NEW.owner_id, v_notification_text, NEW.listing_id);
 
             RETURN NEW;
         END IF;
