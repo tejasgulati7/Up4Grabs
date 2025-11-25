@@ -823,34 +823,37 @@ export default function ListingDetail() {
               personal information until you meet in person.
             </ThemedText>
           </View>
-         
-        <ThemedButton
-          buttonType="primary"
-          title={"Message owner"}
-          onPress={startChat}
-          style={{ marginBottom: 12 }}
-          disabled={isOwner}
-        />
 
-        {!isOwner && totalClaimCount > 0 && (
-          <ThemedText style={{ marginBottom: 8, fontSize: 14, color: "#6b7280", textAlign: "center" }}>
-            {totalClaimCount} {totalClaimCount === 1 ? "person has" : "people have"} requested this item
-          </ThemedText>
+        {!isOwner && (
+          <>
+            <ThemedButton
+              buttonType="primary"
+              title={"Message owner"}
+              onPress={startChat}
+              style={{ marginBottom: 12 }}
+            />
+
+            {totalClaimCount > 0 && (
+              <ThemedText style={{ marginBottom: 8, fontSize: 14, color: "#6b7280", textAlign: "center" }}>
+                {totalClaimCount} {totalClaimCount === 1 ? "person has" : "people have"} requested this item
+              </ThemedText>
+            )}
+
+            <ThemedButton
+              buttonType="primary"
+              title={
+                alreadyClaimed
+                  ? "Claim Request Sent"
+                  : claimingProduct
+                  ? "Claiming..."
+                  : "Claim product"
+              }
+              onPress={handleClaimProduct}
+              disabled={claimingProduct || alreadyClaimed}
+              style={{ marginBottom: 12 }}
+            />
+          </>
         )}
-
-        <ThemedButton
-          buttonType="primary"
-          title={
-            alreadyClaimed
-              ? "Claim Request Sent"
-              : claimingProduct
-              ? "Claiming..."
-              : "Claim product"
-          }
-          onPress={handleClaimProduct}
-          disabled={claimingProduct || alreadyClaimed || isOwner}
-          style={{ marginBottom: isOwner ? 12 : 0 }}
-        />
 
         {isOwner && (
           <>
