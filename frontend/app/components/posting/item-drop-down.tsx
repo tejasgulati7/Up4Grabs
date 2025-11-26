@@ -1,5 +1,5 @@
 import React, { useCallback, useState, useEffect } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, View, useColorScheme } from "react-native";
 import { ThemedText } from "../../components/themed-text";
 import { ThemedView } from "../../components/themed-view";
 import { Picker } from "@react-native-picker/picker";
@@ -20,6 +20,8 @@ export default function Dropdown({
   showAiSuggested = false,
 }: Props) {
   const { auth } = useAuth();
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === "dark";
   const [categories, setCategories] = useState<
     { category_path: string; category_name: string; attributes: string[] }[]
   >([]);
@@ -60,6 +62,19 @@ export default function Dropdown({
       .catch(console.error);
   }, []);
 
+  const inputStyle = {
+    borderColor: isDark ? "#3a3a3c" : "#d7dee3",
+    backgroundColor: isDark ? "#1c1c1e" : "#ffffff",
+  };
+
+  const textColor = isDark ? "#ffffff" : "#000000";
+  const pickerStyle = {
+    color: textColor,
+    backgroundColor: "transparent", // use wrapper background, avoid inner border clipping
+    borderWidth: 0,
+    borderColor: "transparent",
+  };
+
   return (
     <ThemedView style={styles.container}>
       <View style={styles.labelContainer}>
@@ -72,13 +87,20 @@ export default function Dropdown({
         )}
       </View>
 
-      <View style={styles.inputWrapper}>
-        <Picker selectedValue={value} onValueChange={onChange}>
+      <View style={[styles.inputWrapper, inputStyle]}>
+        <Picker
+          selectedValue={value}
+          onValueChange={onChange}
+          style={pickerStyle}
+          dropdownIconColor={textColor}
+          itemStyle={{ color: textColor }}
+        >
           {categories.map((category) => (
             <Picker.Item
               key={category.category_path}
               label={category.category_name}
               value={category.category_path}
+              color={textColor}
             />
           ))}
         </Picker>
@@ -116,6 +138,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#d7dee3",
     overflow: "hidden",
+    paddingVertical: 4,
   },
   input: {
     height: 48,

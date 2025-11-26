@@ -39,6 +39,7 @@ type Props = {
   placeholder?: string;
   disableDarkMode?: boolean;
   countryCode?: string; // ISO 3166-1 alpha-2 country code (e.g., 'us', 'ca', 'gb')
+  error?: string | null;
 };
 
 export default function AddressAutocomplete({
@@ -48,6 +49,7 @@ export default function AddressAutocomplete({
   placeholder = "Enter your address",
   disableDarkMode = false,
   countryCode = "us", // Default to US, but can be overridden
+  error,
 }: Props) {
   const colorScheme = useColorScheme();
   const isDark = !disableDarkMode && colorScheme === "dark";
@@ -180,6 +182,12 @@ export default function AddressAutocomplete({
         />
         {loading && <ActivityIndicator size="small" color="#6b6b6b" />}
       </View>
+
+      {error && (
+        <ThemedText style={{ color: "#ef4444", fontSize: 12, marginTop: 4 }}>
+          {error}
+        </ThemedText>
+      )}
 
       {showSuggestions && suggestions.length > 0 && (
         <View

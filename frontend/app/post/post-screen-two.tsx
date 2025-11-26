@@ -44,6 +44,9 @@ export default function PostTwo() {
     autofillData?.description || ""
   );
   const [category, setCategory] = useState(autofillData?.category || "");
+  const [attributes, setAttributes] = useState<Record<string, string>>(
+    autofillData?.attributes || {}
+  );
   const [condition, setCondition] = useState(autofillData?.condition || "");
   const [pickup, setPickup] = useState("");
   const [address, setAddress] = useState("");
@@ -51,6 +54,7 @@ export default function PostTwo() {
     lat: number;
     lng: number;
   } | null>(null);
+  const [locationError, setLocationError] = useState<string | null>(null);
   const [urls, setUrls] = useState<string[]>(initialUrls);
   const [userCountryCode, setUserCountryCode] = useState<string>("us");
 
@@ -87,6 +91,7 @@ export default function PostTwo() {
   ) => {
     setAddress(selectedAddress);
     setLocationCoords({ lat, lng: lon });
+    setLocationError(null);
   };
 
   const createPosting = async () => {
@@ -97,6 +102,11 @@ export default function PostTwo() {
     if (locationCoords) {
       lat = locationCoords.lat;
       lng = locationCoords.lng;
+    }
+
+    if (!lat || !lng) {
+      setLocationError("Please select a valid address from the suggestions");
+      return;
     }
 
     const body = {
@@ -111,7 +121,7 @@ export default function PostTwo() {
             }
           : null,
       categoryPath: category,
-      attributes: autofillData?.attributes || {},
+      attributes: attributes,
       condition: condition,
       photoUrls: urls,
       expiresAt: null,
@@ -193,6 +203,8 @@ export default function PostTwo() {
           <CascadingCategoryDropdown
             value={category}
             onChange={setCategory}
+            attributes={attributes}
+            onAttributesChange={setAttributes}
             showAiSuggested={!!autofillData?.category}
           />
           <ItemDetailsRow
@@ -223,6 +235,7 @@ export default function PostTwo() {
             onAddressSelect={handleAddressSelect}
             placeholder="Enter your address"
             countryCode={userCountryCode}
+            error={locationError}
           />
         </ThemedView>
 

@@ -1,5 +1,5 @@
-import React, { useCallback, useState, useEffect } from "react";
-import { StyleSheet, View } from "react-native";
+import React, { useCallback, useState, useEffect, useMemo } from "react";
+import { StyleSheet, View, TextInput, useColorScheme } from "react-native";
 import { ThemedText } from "../../components/themed-text";
 import { ThemedView } from "../../components/themed-view";
 import { Picker } from "@react-native-picker/picker";
@@ -18,20 +18,44 @@ type CategoryLevel = {
   label: string;
 };
 
+type AttributeValue = {
+  name: string;
+  value_id: string;
+};
+
+type AttributeDefinition = {
+  attribute_id: string;
+  attribute_name: string;
+  values: AttributeValue[] | null;
+};
+
 type Props = {
   value?: string;
   onChange?: (categoryPath: string) => void;
+  onAttributesChange?: (attributes: Record<string, string>) => void;
+  // Current attribute values, e.g. from AI autofill. Keys must be attribute_ids, values are value_ids.
+  attributes?: Record<string, string>;
   showAiSuggested?: boolean;
 };
 
 export default function CascadingCategoryDropdown({
   value,
   onChange,
+  attributes,
+  onAttributesChange,
   showAiSuggested = false,
 }: Props) {
   const { auth } = useAuth();
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === "dark";
   const [levels, setLevels] = useState<CategoryLevel[]>([]);
   const [isInitialized, setIsInitialized] = useState(false);
+  const [attributeDefinitions, setAttributeDefinitions] = useState<
+    AttributeDefinition[]
+  >([]);
+  const [attributeValues, setAttributeValues] = useState<
+    Record<string, string>
+  >({});
 
   const fetchCategories = useCallback(
     async (categoryPath?: string) => {
@@ -56,6 +80,34 @@ export default function CascadingCategoryDropdown({
         return data;
       } catch (error) {
         console.error("Get categories", error);
+        return [];
+      }
+    },
+    [auth.accessToken]
+  );
+
+  const fetchAttributes = useCallback(
+    async (attributeIds: string[]) => {
+      if (attributeIds.length === 0) return [];
+      try {
+        const url = `https://lkoqfuyydutxtxrxubxd.supabase.co/functions/v1/taxonomy/attributes?attribute_ids=${attributeIds.join(
+          ","
+        )}`;
+        const res = await fetch(url, {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${auth.accessToken}`,
+          },
+        });
+
+        if (!res.ok) {
+          const text = await res.text();
+          throw new Error(`Get attributes failed: ${res.status} ${text}`);
+        }
+
+        return await res.json();
+      } catch (error) {
+        console.error("Get attributes", error);
         return [];
       }
     },
@@ -185,6 +237,97 @@ export default function CascadingCategoryDropdown({
     }
   };
 
+  const currentCategoryPath = useMemo(() => {
+    if (levels.length === 0) return null;
+    return levels[levels.length - 1].selectedPath;
+  }, [levels]);
+
+  useEffect(() => {
+    // Wait until the category levels are initialized before touching attributes.
+    if (!isInitialized) {
+      return;
+    }
+
+    const updateAttributes = async () => {
+      if (!currentCategoryPath || levels.length === 0) {
+        // Category not resolved yet; don't modify attributes.
+        return;
+      }
+
+      const currentLevel = levels[levels.length - 1];
+      const selectedCategory = currentLevel.categories.find(
+        (c) => c.category_path === currentCategoryPath
+      );
+
+      // Only fetch if the path has actually changed (handled by dependency array)
+      // and we have attributes.
+      if (
+        selectedCategory?.attributes &&
+        selectedCategory.attributes.length > 0
+      ) {
+        // Clear local values initially
+        setAttributeValues({});
+
+        const definitions = await fetchAttributes(selectedCategory.attributes);
+        setAttributeDefinitions(definitions);
+
+        // Initialize values:
+        // - Prefer any existing values passed in via props (e.g. AI autofill)
+        // - Fallback to the first valid value for attributes that don't have a value yet
+        const newValues: Record<string, string> = {};
+        definitions.forEach((attr: AttributeDefinition) => {
+          const existingValueId = attributes?.[attr.attribute_id];
+          const allowedValues = attr.values ?? [];
+          const allowedValueIds = allowedValues.map((v) => v.value_id);
+
+          if (existingValueId && allowedValueIds.includes(existingValueId)) {
+            newValues[attr.attribute_id] = existingValueId;
+          } else if (allowedValues.length > 0) {
+            newValues[attr.attribute_id] = allowedValues[0].value_id;
+          }
+        });
+        setAttributeValues(newValues);
+
+        // Only push defaults up to the parent if it doesn't already have values.
+        if (
+          onAttributesChange &&
+          (!attributes || Object.keys(attributes).length === 0) &&
+          Object.keys(newValues).length > 0
+        ) {
+          onAttributesChange(newValues);
+        }
+      } else {
+        setAttributeDefinitions([]);
+        setAttributeValues({});
+        if (onAttributesChange && attributes && Object.keys(attributes).length > 0) {
+          onAttributesChange({});
+        }
+      }
+    };
+
+    updateAttributes();
+  }, [currentCategoryPath, fetchAttributes, attributes, isInitialized]);
+
+  const handleAttributeValueChange = (id: string, value: string) => {
+    const newValues = { ...attributeValues, [id]: value };
+    setAttributeValues(newValues);
+    if (onAttributesChange) onAttributesChange(newValues);
+  };
+
+  const inputStyle = {
+    borderColor: isDark ? "#3a3a3c" : "#d7dee3",
+    backgroundColor: isDark ? "#1c1c1e" : "#ffffff",
+  };
+
+  const textColor = isDark ? "#ffffff" : "#000000";
+  const placeholderColor = "#9ca3af";
+  const pickerStyle = {
+    color: textColor,
+    backgroundColor: "transparent", // use wrapper background, avoid inner border clipping
+    borderWidth: 0,
+    borderColor: "transparent",
+  };
+
   return (
     <ThemedView style={styles.container}>
       {levels.map((level, index) => {
@@ -205,7 +348,7 @@ export default function CascadingCategoryDropdown({
               <ThemedText type="subtitle">{level.label}</ThemedText>
               {shouldShowAiSuggested && (
                 <View style={styles.aiSuggestedBadge}>
-                  <Sparkles size={12} color="#9333ea" strokeWidth={2} />
+                  <Sparkles size={12} color="#4b5563" strokeWidth={2} />
                   <ThemedText style={styles.aiSuggestedText}>
                     AI suggested
                   </ThemedText>
@@ -213,16 +356,20 @@ export default function CascadingCategoryDropdown({
               )}
             </View>
 
-            <View style={styles.inputWrapper}>
+            <View style={[styles.inputWrapper, inputStyle]}>
               <Picker
                 selectedValue={level.selectedPath}
                 onValueChange={(value) => handleSelectionChange(index, value)}
+                style={pickerStyle}
+                dropdownIconColor={textColor}
+                itemStyle={{ color: textColor }}
               >
                 {level.categories.map((category) => (
                   <Picker.Item
                     key={category.category_path}
                     label={category.category_name}
                     value={category.category_path}
+                    color={textColor}
                   />
                 ))}
               </Picker>
@@ -230,6 +377,49 @@ export default function CascadingCategoryDropdown({
           </View>
         );
       })}
+
+      {attributeDefinitions.map((attr) => (
+        <View
+          key={attr.attribute_id}
+          style={[styles.levelContainer, { marginTop: 12 }]}
+        >
+          <View style={styles.labelContainer}>
+            <ThemedText type="subtitle">{attr.attribute_name}</ThemedText>
+          </View>
+          <View style={[styles.inputWrapper, inputStyle]}>
+            {attr.values && attr.values.length > 0 ? (
+              <Picker
+                selectedValue={attributeValues[attr.attribute_id]}
+                onValueChange={(itemValue) =>
+                  handleAttributeValueChange(attr.attribute_id, itemValue)
+                }
+                style={pickerStyle}
+                dropdownIconColor={textColor}
+                itemStyle={{ color: textColor }}
+              >
+                {attr.values.map((val) => (
+                  <Picker.Item
+                    key={val.value_id}
+                    label={val.name}
+                    value={val.value_id}
+                    color={textColor}
+                  />
+                ))}
+              </Picker>
+            ) : (
+              <TextInput
+                style={[styles.textInput, { color: textColor }]}
+                value={attributeValues[attr.attribute_id] || ""}
+                onChangeText={(text) =>
+                  handleAttributeValueChange(attr.attribute_id, text)
+                }
+                placeholder={`Enter ${attr.attribute_name}`}
+                placeholderTextColor={placeholderColor}
+              />
+            )}
+          </View>
+        </View>
+      ))}
     </ThemedView>
   );
 }
@@ -257,7 +447,7 @@ const styles = StyleSheet.create({
   },
   aiSuggestedText: {
     fontSize: 12,
-    color: "#9333ea",
+    color: "#4b5563",
     fontWeight: "500",
   },
   inputWrapper: {
@@ -265,5 +455,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#d7dee3",
     overflow: "hidden",
+    paddingVertical: 4,
+  },
+  textInput: {
+    padding: 16,
+    fontSize: 16,
+    color: "#000",
   },
 });

@@ -177,7 +177,7 @@ const PostPageOne = () => {
 
         {/* Title */}
         <ThemedText style={styles.loadingTitle} type="title">
-          ✨ AI is working its magic
+          AI is working its magic
         </ThemedText>
 
         {/* Subtitle */}
@@ -247,7 +247,7 @@ const PostPageOne = () => {
       />
 
       <ThemedText style={styles.lowerText} type="default">
-        ✨ AI will automatically enhance your photos and suggest details
+        AI will automatically enhance your photos and suggest details
       </ThemedText>
     </ThemedView>
   );

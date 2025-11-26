@@ -159,11 +159,11 @@ export function UploadPhotoRow({
           const state = enhanceStates[index];
 
           // Determine subtext based on state
-          let subtext = "Make it shine with AI magic ✨";
+          let subtext = "Make it shine with AI magic";
           if (state?.isEnhancing) {
-            subtext = "✨ Enhancing your image...";
+            subtext = "Enhancing your image...";
           } else if (state?.isEnhanced) {
-            subtext = "Enhanced with AI ✨";
+            subtext = "Enhanced with AI";
           }
 
           console.log(`Rendering image ${index}:`, {
@@ -330,6 +330,7 @@ const styles = StyleSheet.create({
   enhanceLabel: {
     fontSize: 14,
     fontWeight: "500",
+    color: "#111827",
   },
   enhanceSubtext: {
     fontSize: 12,
