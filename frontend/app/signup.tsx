@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   StyleSheet,
   View,
@@ -12,42 +12,71 @@ import {
 import { ThemedView } from "./components/themed-view";
 import { ThemedText } from "./components/themed-text";
 import ThemedButton from "./components/themed-button";
+import AddressAutocomplete from "./components/posting/address-autocomplete";
 import { useRouter } from "expo-router";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/auth-context";
+import { useLocation } from "./hooks/use-location";
+import { getCountryFromCity } from "./utils/city-to-country";
 
 export default function Signup() {
   const router = useRouter();
   const { setAuth } = useAuth();
+  const {
+    location,
+    loading: locationLoading,
+    error: locationError,
+  } = useLocation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [city, setCity] = useState("");
   const [displayName, setDisplayName] = useState("");
-  const [postalCode, setPostalCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [manualCoordinates, setManualCoordinates] = useState<{
+    lat: number;
+    lng: number;
+  } | null>(null);
+
+  const [countryCode, setCountryCode] = useState<string>("ca");
+
+  // Auto-fill city when location with city is available
+  useEffect(() => {
+    if (location?.city && !city) {
+      setCity(location.city);
+    }
+  }, [location?.city, city]);
+
+  // Determine country code from city for address autocomplete
+  useEffect(() => {
+    const fetchCountryCode = async () => {
+      const cityToUse = city || location?.city;
+      if (cityToUse) {
+        const code = await getCountryFromCity(cityToUse);
+        setCountryCode(code || "ca");
+      }
+    };
+    fetchCountryCode();
+  }, [city, location?.city]);
 
   async function handleSignup() {
     setLoading(true);
     try {
       setFormError(null);
-      if (!email || !password || !city || !displayName || !postalCode) {
+      if (!email || !password || !city || !displayName) {
         setFormError("Please fill out all fields.");
         setLoading(false);
         return;
       }
 
-      const geoRes = await fetch(
-        `https://geocoder.ca/?locate=${encodeURIComponent(postalCode)}&json=1`
-      );
-      const geoJson = await geoRes.json();
-      const latStr = geoJson?.latt;
-      const lngStr = geoJson?.longt;
-      const lat = typeof latStr === "string" ? parseFloat(latStr) : NaN;
-      const lng = typeof lngStr === "string" ? parseFloat(lngStr) : NaN;
+      // Use detected location if available, otherwise use manually selected coordinates
+      const lat = location?.latitude ?? manualCoordinates?.lat ?? 0;
+      const lng = location?.longitude ?? manualCoordinates?.lng ?? 0;
 
-      if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
-        setFormError("Could not resolve that postal code. Try a different one.");
+      if (lat === 0 && lng === 0) {
+        setFormError(
+          "Please select your city from the dropdown to set your location."
+        );
         setLoading(false);
         return;
       }
@@ -66,23 +95,28 @@ export default function Signup() {
 
       if (error) {
         console.error("Signup error:", error);
-        
+
         // Handle specific error types with user-friendly messages
-        let errorMessage = "Something went wrong while signing up. Please try again.";
-        
-        if (error.message.includes("Password should be at least 6 characters")) {
+        let errorMessage =
+          "Something went wrong while signing up. Please try again.";
+
+        if (
+          error.message.includes("Password should be at least 6 characters")
+        ) {
           errorMessage = "Password must be at least 6 characters long.";
         } else if (error.message.includes("User already registered")) {
-          errorMessage = "An account with this email already exists. Please try logging in instead.";
+          errorMessage =
+            "An account with this email already exists. Please try logging in instead.";
         } else if (error.message.includes("Invalid email")) {
           errorMessage = "Please enter a valid email address.";
         } else if (error.message.includes("signup is disabled")) {
-          errorMessage = "Account registration is currently disabled. Please try again later.";
+          errorMessage =
+            "Account registration is currently disabled. Please try again later.";
         } else if (error.message) {
           // Use the error message from Supabase if it's user-friendly
           errorMessage = error.message;
         }
-        
+
         setFormError(errorMessage);
         setLoading(false);
         return;
@@ -116,7 +150,7 @@ export default function Signup() {
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={{ flex: 1 }}
       >
-        <ScrollView 
+        <ScrollView
           style={{ flex: 1 }}
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
@@ -152,34 +186,41 @@ export default function Signup() {
               />
             </View>
 
-            <ThemedText type="defaultSemiBold">City</ThemedText>
-            <View style={styles.inputRow}>
-              <ThemedText style={styles.inputIcon}>📍</ThemedText>
-              <TextInput
-                value={city}
-                onChangeText={setCity}
-                placeholder="Your city"
-                style={styles.input}
-                placeholderTextColor="#9aa2a6"
-                accessible
-                accessibilityLabel="City"
-              />
-            </View>
+            {/* Only show city input if location is not detected */}
+            {!location?.city && (
+              <>
+                <ThemedText type="defaultSemiBold">City</ThemedText>
+                <AddressAutocomplete
+                  value={city}
+                  placeholder="Search for your city"
+                  disableDarkMode={true}
+                  countryCode={countryCode}
+                  onAddressSelect={(address, lat, lon) => {
+                    // Extract city name from the address
+                    const cityName = address.split(",")[0].trim();
+                    setCity(cityName);
+                    setManualCoordinates({ lat, lng: lon });
+                  }}
+                />
+              </>
+            )}
 
-            <ThemedText type="defaultSemiBold">Postal code</ThemedText>
-            <View style={styles.inputRow}>
-              <ThemedText style={styles.inputIcon}>🏷️</ThemedText>
-              <TextInput
-                value={postalCode}
-                onChangeText={setPostalCode}
-                placeholder="e.g., M5V 3L9"
-                autoCapitalize="characters"
-                style={styles.input}
-                placeholderTextColor="#9aa2a6"
-                accessible
-                accessibilityLabel="Postal code"
-              />
-            </View>
+            {locationError && (
+              <ThemedText style={styles.locationError}>
+                ⚠️ {locationError}. Please search and select your city from the
+                dropdown above.
+              </ThemedText>
+            )}
+            {locationLoading && (
+              <ThemedText style={styles.locationInfo}>
+                📍 Detecting your city...
+              </ThemedText>
+            )}
+            {location?.city && !locationLoading && (
+              <ThemedText style={styles.locationSuccess}>
+                ✓ Location detected: {location.city}
+              </ThemedText>
+            )}
 
             <ThemedText type="defaultSemiBold">Email</ThemedText>
             <View style={styles.inputRow}>
@@ -219,14 +260,15 @@ export default function Signup() {
             ) : null}
             <ThemedButton
               title="Create account"
-              loading={loading}
+              loading={loading || locationLoading}
               disabled={
                 loading ||
+                locationLoading ||
                 !email ||
                 !password ||
                 !city ||
                 !displayName ||
-                !postalCode
+                (!location && !manualCoordinates)
               }
               onPress={handleSignup}
               style={styles.loginButton}
@@ -317,5 +359,20 @@ const styles = StyleSheet.create({
     color: "#B00020",
     marginBottom: 12,
     textAlign: "center",
+  },
+  locationError: {
+    color: "#B00020",
+    fontSize: 14,
+    marginTop: 8,
+  },
+  locationInfo: {
+    color: "#6b6b6b",
+    fontSize: 14,
+    marginTop: 8,
+  },
+  locationSuccess: {
+    color: "#16a34a",
+    fontSize: 14,
+    marginTop: 8,
   },
 });

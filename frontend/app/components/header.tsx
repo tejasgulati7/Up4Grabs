@@ -1,6 +1,7 @@
 import React from "react";
 import { View, StyleSheet, type ViewStyle } from "react-native";
 import { useRouter } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
 import useThemeColor from "../hooks/use-theme-color";
 import { ThemedText } from "./themed-text";
 import ThemedButton from "./themed-button";
@@ -75,6 +76,18 @@ export default function Header({
             buttonType="circular"
             icon="←"
             onPress={onIconPress || (() => router.back())}
+          />
+        </View>
+      );
+    }
+
+    if (icon === "settings") {
+      return (
+        <View style={styles.right}>
+          <ThemedButton
+            buttonType="circular"
+            icon={<Ionicons name="settings-outline" size={24} color="#fff" />}
+            onPress={onIconPress}
           />
         </View>
       );

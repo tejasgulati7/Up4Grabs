@@ -6,6 +6,7 @@ import {
   useColorScheme,
   Pressable,
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { ThemedView } from "./components/themed-view";
 import { ThemedText } from "./components/themed-text";
 import Header from "./components/header";
@@ -93,35 +94,52 @@ export default function Notifications() {
               // Check if this notification should appear bold (visual only)
               const isVisuallyUnread = visuallyUnreadIds.has(notification.notification_id);
               
+              const isClickable = !!notification.listing_id;
+
               return (
                 <Pressable
                   key={notification.notification_id}
+                  onPress={() => {
+                    if (notification.listing_id) {
+                      router.push(`/listing/${notification.listing_id}`);
+                    }
+                  }}
                   style={({ pressed }) => [
                     styles.notificationCard,
                     isDark && styles.notificationCardDark,
                     isVisuallyUnread && styles.unreadNotification,
                     isVisuallyUnread && isDark && styles.unreadNotificationDark,
-                    pressed && { opacity: 0.7 },
+                    pressed && isClickable && { opacity: 0.7 },
                     index !== notifications.length - 1 && styles.notificationCardBorder,
                     isDark && index !== notifications.length - 1 && styles.notificationCardBorderDark,
                   ]}
                 >
-                  <View style={styles.notificationContent}>
-                    <ThemedText 
-                      style={[
-                        styles.notificationText,
-                        isVisuallyUnread && styles.unreadText
-                      ]}
-                    >
-                      {notification.text}
-                    </ThemedText>
-                    <ThemedText
-                      style={styles.notificationTime}
-                      lightColor="#6b7280"
-                      darkColor="#9ca3af"
-                    >
-                      {getTimeAgo(notification.created_at)}
-                    </ThemedText>
+                  <View style={styles.notificationRow}>
+                    <View style={styles.notificationContent}>
+                      <ThemedText
+                        style={[
+                          styles.notificationText,
+                          isVisuallyUnread && styles.unreadText
+                        ]}
+                      >
+                        {notification.text}
+                      </ThemedText>
+                      <ThemedText
+                        style={styles.notificationTime}
+                        lightColor="#6b7280"
+                        darkColor="#9ca3af"
+                      >
+                        {getTimeAgo(notification.created_at)}
+                      </ThemedText>
+                    </View>
+                    {isClickable && (
+                      <Ionicons
+                        name="chevron-forward"
+                        size={20}
+                        color={isDark ? "#9ca3af" : "#6b7280"}
+                        style={styles.chevron}
+                      />
+                    )}
                   </View>
                 </Pressable>
               );
@@ -176,8 +194,17 @@ const styles = StyleSheet.create({
   notificationCardBorderDark: {
     borderBottomColor: "#374151",
   },
+  notificationRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
   notificationContent: {
+    flex: 1,
     gap: 8,
+  },
+  chevron: {
+    marginLeft: 12,
   },
   notificationText: {
     fontSize: 15,

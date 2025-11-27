@@ -1,8 +1,12 @@
 import { supabase } from '../../utils/supabase.ts';
 export async function getAllListings() {
-    const { data, error } = await supabase.from('Listing').select('*').order('createdAt', {
-        ascending: false
-    });
+    const { data, error } = await supabase
+        .from('Listing')
+        .select('*')
+        .eq('status', 'available')
+        .order('createdAt', {
+            ascending: false
+        });
     if (error) throw error;
     
     const listings = data ?? [];

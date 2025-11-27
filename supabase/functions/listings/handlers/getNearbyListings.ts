@@ -7,7 +7,10 @@ export async function getUserCoords(userId) {
   return GeoPoint.fromWKB(data.publicCenter);
 }
 export async function getListingsWithDistance(userCoords, radiusKm) {
-    const { data: listings, error } = await supabase.from('Listing').select('*');
+    const { data: listings, error } = await supabase
+        .from('Listing')
+        .select('*')
+        .eq('status', 'available');
     if (error) throw error;
     
     // Collect all unique category paths

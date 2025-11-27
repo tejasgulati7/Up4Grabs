@@ -395,7 +395,7 @@ export default function Index() {
         overScrollMode="never"
       >
         <Header
-          title="Up4Grabs"
+          title="Explore"
           icon="+"
           onIconPress={() => router.push("/post/post-screen-one")}
           notificationIcon={
@@ -456,6 +456,7 @@ export default function Index() {
                   title={listing.title}
                   distance={getDistance(listing.publicCenter, userLocation)}
                   timeAgo={getTimeAgo(listing.createdAt)}
+                  status={listing.status}
                   onPress={() => {
                     router.push({
                       pathname: `/listing/${listing.id}` as any,
@@ -498,6 +499,7 @@ export default function Index() {
                     title={listing.title}
                     location={getDistance(listing.publicCenter, userLocation)}
                     timeAgo={getTimeAgo(listing.createdAt)}
+                    status={listing.status}
                     posterImage={
                       owner?.photoUrl
                         ? { uri: owner.photoUrl }
