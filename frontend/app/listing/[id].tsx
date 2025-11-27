@@ -1272,27 +1272,22 @@ export default function ListingDetail() {
           )}
 
           {isOwner && (
-          <ThemedButton
-            buttonType="primary"
-            title={"Message owner"}
-            onPress={startChat}
-            style={{ marginBottom: 12 }}
-            disabled={isOwner}
-          />
-
-          <ThemedButton
-            buttonType="primary"
-            title={
-              alreadyClaimed
-                ? "Already claimed"
-                : claimingProduct
-                  ? "Claiming..."
-                  : "Claim product"
-            }
-            onPress={handleClaimProduct}
-            disabled={claimingProduct || alreadyClaimed || isOwner}
-            style={{ marginBottom: isOwner ? 12 : 0 }}
-          />
+            <><ThemedButton
+              buttonType="primary"
+              title={"Message owner"}
+              onPress={startChat}
+              style={{ marginBottom: 12 }}
+              disabled={isOwner} /><ThemedButton
+                buttonType="primary"
+                title={alreadyClaimed
+                  ? "Already claimed"
+                  : claimingProduct
+                    ? "Claiming..."
+                    : "Claim product"}
+                onPress={handleClaimProduct}
+                disabled={claimingProduct || alreadyClaimed || isOwner}
+                style={{ marginBottom: isOwner ? 12 : 0 }} /></>
+          )}
 
           {isOwner && (
             <ThemedButton
