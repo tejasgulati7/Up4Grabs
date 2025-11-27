@@ -1,4 +1,4 @@
-import { StyleSheet, Pressable, View, type ViewStyle } from "react-native";
+import { StyleSheet, Pressable, View, type ViewStyle, Platform } from "react-native";
 import { Image } from "expo-image";
 
 import { ThemedText } from "../themed-text";
@@ -23,6 +23,8 @@ export function Card({
   onPress,
   style,
 }: CardProps) {
+  // Platform-aware image sizing: square on web, fixed height on mobile
+  const imageSizeStyle = Platform.OS === "web" ? { aspectRatio: 1 } : { height: 140 };
   const getStatusLabel = (status?: string) => {
     if (status === "reserved") return "RESERVED";
     if (status === "taken") return "CLAIMED";
@@ -34,7 +36,7 @@ export function Card({
   return (
     <Pressable onPress={onPress} style={[styles.container, style]}>
       <View style={styles.card}>
-        <View style={styles.imageContainer}>
+        <View style={[styles.imageContainer, imageSizeStyle]}>
           <Image source={image as any} style={styles.image} />
 
           {/* Status Badge Overlay */}
@@ -77,6 +79,7 @@ const styles = StyleSheet.create({
   },
   imageContainer: {
     width: "100%",
+    // height applied conditionally above
     height: 140,
     position: "relative",
   },
