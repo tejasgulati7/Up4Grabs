@@ -1,5 +1,7 @@
 # Up4Grabs - Team Ctrl Alt Elite
 
+![Up4Grabs](https://github.com/user-attachments/assets/81e642ff-78b7-4adc-b1de-e45bb5c14281)
+
 ## Description about the project
 
 Up4Grabs is a free mobile application that facilitates the local exchange of unwanted items, enabling neighbors to give away and claim goods easily, thereby reducing waste and supporting community reuse.
@@ -11,7 +13,7 @@ To see more, view our mockup [here](https://taper-double-24789762.figma.site/).
 
 ## Instructions
 
-You can access the deployed version of Up4Grabs [here](https://project-6-up4-grabs.vercel.app/). Follow the steps below to explore and test the app:
+You can access the deployed version of Up4Grabs [here](https://project-6-up4-grabs.vercel.app/). Follow the steps below to explore the app:
 
 1. Create an Account or Log In
 
@@ -19,35 +21,7 @@ You can access the deployed version of Up4Grabs [here](https://project-6-up4-gra
 
    Once logged in, you’ll be able to browse, post, and manage items.
 
-2. Browse Available Items
-
-   On the Home page, explore items that have been posted by other users. You’ll see sections such as "Free items near you" and “Recently posted”, which automatically update with new listings in your area.
-
-   Tap on any item to view more details.
-
-3. Post an Item to Give Away
-
-   Click “Post" to post an item you want to give away. You will eventually be able to take a photo but for now you can upload one from your device.
-
-   Fill in the details:
-   - Title
-   - Category (powered by Shopify’s taxonomy)
-   - Condition
-   - Pickup instructions
-
-   Once posted, your item will appear in the feed within a minute.
-
-4.  Search and Filter Listings
-
-   Use the search bar to find items by keyword. You can filter by category to narrow your results.
-
-   Listings update instantly when filters are applied.
-
-5. Claim an Item
-
-   When you find something you want, open the listing and click “Claim”. The claim must be approved by the owner.
-
-   Then you and the owner can arrange pickup details.
+2. Explore key use cases below
 
 ## Key Use Cases
 Our implementation focuses on enabling smooth item exchange within local communities, from posting to claiming and discovering items nearby. Below is a breakdown of the core use cases we've implemented and their supported functionality.
@@ -55,6 +29,8 @@ Our implementation focuses on enabling smooth item exchange within local communi
 You can view the complete list of user stories and their implementation status in our [GitHub Projects board](https://github.com/orgs/csc301-2025-f/projects/4/views/1).
 
 1. [Post an Item to Give Away](https://github.com/csc301-2025-f/project-6-Up4Grabs/issues/2#issue-3460930020)
+
+   <img src="https://github.com/user-attachments/assets/1fdc8f61-888e-4673-bbc3-2046b4241707" alt="posting" width="25%"/>
 
    User Story: As an owner, I want to quickly post an item I’m giving away by snapping a photo and adding details in order to make it available for others to claim.
 
@@ -67,7 +43,7 @@ You can view the complete list of user stories and their implementation status i
    - Confirmation message after posting
    - Listing auto-appears in community feed
 
-2. [Browse Nearby and Recent Listings](https://github.com/csc301-2025-f/project-6-Up4Grabs/issues/7#issue-3460984622)
+3. [Browse Nearby and Recent Listings](https://github.com/csc301-2025-f/project-6-Up4Grabs/issues/7#issue-3460984622)
 
    User Story: As a claimer, I want to see a list of items recently posted near me in order to easily find what’s available in my neighborhood.
 
@@ -85,6 +61,8 @@ You can view the complete list of user stories and their implementation status i
 
 3. [Search and Filter Listings](https://github.com/csc301-2025-f/project-6-Up4Grabs/issues/6#issue-3460931435)
 
+   <img src="https://github.com/user-attachments/assets/bfecf6b1-d8eb-4393-8384-5dc31681bccc" alt="filter" width="25%"/>
+
    User Story: As a claimer, I want to filter and search items in the feed in order to quickly find what I’m looking for.
 
    Description:
@@ -96,7 +74,9 @@ You can view the complete list of user stories and their implementation status i
    - Dynamic filters for category
    - Results refresh within 2 seconds
 
-4. [Add Items to Watchlist and Get Notifications](https://github.com/csc301-2025-f/project-6-Up4Grabs/issues/5#issue-3460931148) (implemented in backend only)
+5. [Add Items to Watchlist and Get Notifications](https://github.com/csc301-2025-f/project-6-Up4Grabs/issues/5#issue-3460931148) 
+
+   <img src="https://github.com/user-attachments/assets/5f749a14-3aba-49d1-b30a-e18a4cee4f83" alt="watchlist" width="25%"/>
 
    User Story: As a claimer, I want to add certain items (e.g., “desk,” “microwave”) to a watchlist in order to be notified when they are posted nearby.
 
@@ -108,7 +88,10 @@ You can view the complete list of user stories and their implementation status i
    - Push notifications for matching nearby posts (within 5 km)
    - Toggle notifications on/off for specific keywords
 
-5. [Claim an Item](https://github.com/csc301-2025-f/project-6-Up4Grabs/issues/4#issue-3460930875)
+7. [Claim an Item](https://github.com/csc301-2025-f/project-6-Up4Grabs/issues/4#issue-3460930875)
+
+   <img src="https://github.com/user-attachments/assets/48bd605e-37f3-4de1-b065-ed75b0adef84" alt="claiming" width="25%"/>
+   <img src="https://github.com/user-attachments/assets/b9eaa5df-f1ac-41d1-a3cd-2d0a7f0aed86" alt="accepting a claim" width="25%"/>
 
    User Story: As a claimer, I want to claim an available item in order to arrange pickup with the owner.
 
@@ -119,16 +102,18 @@ You can view the complete list of user stories and their implementation status i
    - “Claim” button on item listing
    - Notifications sent to both parties (coming soon)
 
-6. [Authentication (Login/Signup)](https://github.com/csc301-2025-f/project-6-Up4Grabs/issues/87)
+9. [Chat about an Item](https://github.com/csc301-2025-f/project-6-Up4Grabs/issues/118)
 
-   User Story: As a user, I want to create an account and securely log in so that I can post, claim, and manage items personalized to my profile.
+   <img src="https://github.com/user-attachments/assets/413d0552-2f19-4377-bf51-cbb7456ad374" alt="chat" width="25%"/>
+
+   User Story: As a user, I want to ask questions about the quality, condition, or utility of an item before claiming it.
 
    Description:
-   All users can create an account and sign in securely to access posting, claiming, and personalized notifications.
+   All users can chat with AI and the owner about an item, which provides aditional information about an item.
 
    Key Features:
-   - Secure login and signup flow
-   - User session persistence
+   - Chat with AI about an item
+   - Chat with item owner about an item
 
 ## Project structure and setup
 
