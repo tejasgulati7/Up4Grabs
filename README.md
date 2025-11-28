@@ -23,97 +23,63 @@ You can access the deployed version of Up4Grabs [here](https://project-6-up4-gra
 
 2. Explore key use cases below
 
-## Key Use Cases
-Our implementation focuses on enabling smooth item exchange within local communities, from posting to claiming and discovering items nearby. Below is a breakdown of the core use cases we've implemented and their supported functionality.
+## Features
 
-You can view the complete list of user stories and their implementation status in our [GitHub Projects board](https://github.com/orgs/csc301-2025-f/projects/4/views/1).
+Our implementation focuses on enabling smooth item exchange within local communities. Below is a breakdown of the core capabilities.
 
-1. [Post an Item to Give Away](https://github.com/csc301-2025-f/project-6-Up4Grabs/issues/2#issue-3460930020)
+### 1. Post Items
 
    <img src="https://github.com/user-attachments/assets/1fdc8f61-888e-4673-bbc3-2046b4241707" alt="posting" width="25%"/>
 
-   User Story: As an owner, I want to quickly post an item I’m giving away by snapping a photo and adding details in order to make it available for others to claim.
+Easily create new listings for items you wish to give away.
+- Upload photos and provide details (title, category, condition, pickup info).
+- Listings automatically appear in the community feed.
 
-   Description:
-   Owners can create a new listing by uploading (or eventually snapping) a photo of the item, entering details like title, category, condition, pickup instructions, and location. Once posted, the item appears in the public feed within one minute for others to claim.
-
-   Key Features:
-   - Upload photo (or eventually take one directly from camera)
-   - Input details (title, category, condition, pickup info)
-   - Confirmation message after posting
-   - Listing auto-appears in community feed
-
-3. [Browse Nearby and Recent Listings](https://github.com/csc301-2025-f/project-6-Up4Grabs/issues/7#issue-3460984622)
-
-   User Story: As a claimer, I want to see a list of items recently posted near me in order to easily find what’s available in my neighborhood.
-
-   Description:
-   Claimers can explore listings around their location using Near Me and Recently Posted feeds. Each item card shows a photo, title, distance (when available), and time since posted.
-
-   Key Features:
-   - Real-time "Free items near you" and “Recently posted” sections
-   - Auto-updates when new listings are posted nearby
+### 2. Browse & Discover
+Explore items in your neighborhood through "Free items near you" and "Recently posted" feeds.
+- Real-time updates for new local listings.
+- View item details including photos and distance.
 
 <p align="center">
   <img src="frontend/assets/screenshots/home1.png" alt="Home screen (nearby listings)" width="25%"/>
   <img src="frontend/assets/screenshots/home2.png" alt="Home screen (recent listings)" width="25%"/>
 </p>
 
-3. [Search and Filter Listings](https://github.com/csc301-2025-f/project-6-Up4Grabs/issues/6#issue-3460931435)
+### 3. Search & Filter
 
    <img src="https://github.com/user-attachments/assets/bfecf6b1-d8eb-4393-8384-5dc31681bccc" alt="filter" width="25%"/>
 
-   User Story: As a claimer, I want to filter and search items in the feed in order to quickly find what I’m looking for.
+Quickly find what you need using keyword search and dynamic filters.
+- Filter by category (powered by Shopify's taxonomy), condition, and distance.
+- Instant result updates.
 
-   Description:
-   Users can quickly locate desired items by searching with keywords or applying filters such as category, condition, and distance. Results update instantly for a seamless browsing experience.
-
-   Key Features:
-   - Keyword-based search bar
-   - Shopify’s taxonomy used for item categorization
-   - Dynamic filters for category
-   - Results refresh within 2 seconds
-
-5. [Add Items to Watchlist and Get Notifications](https://github.com/csc301-2025-f/project-6-Up4Grabs/issues/5#issue-3460931148) 
+### 4. Watchlist & Notifications
 
    <img src="https://github.com/user-attachments/assets/5f749a14-3aba-49d1-b30a-e18a4cee4f83" alt="watchlist" width="25%"/>
 
-   User Story: As a claimer, I want to add certain items (e.g., “desk,” “microwave”) to a watchlist in order to be notified when they are posted nearby.
+Stay updated on specific items you are looking for.
+- Add keywords (e.g., "desk") to your watchlist.
+- Receive push notifications when matching items are posted within 5 km.
 
-   Description:
-   Claimers can add keywords (e.g., “desk,” “microwave”) to their watchlist and get notified when an item matching that keyword is posted nearby. Users can toggle notifications on or off per keyword.
-
-   Key Features:
-   - Customizable keyword-based watchlist
-   - Push notifications for matching nearby posts (within 5 km)
-   - Toggle notifications on/off for specific keywords
-
-7. [Claim an Item](https://github.com/csc301-2025-f/project-6-Up4Grabs/issues/4#issue-3460930875)
+### 5. Claiming System
 
    <img src="https://github.com/user-attachments/assets/48bd605e-37f3-4de1-b065-ed75b0adef84" alt="claiming" width="25%"/>
    <img src="https://github.com/user-attachments/assets/b9eaa5df-f1ac-41d1-a3cd-2d0a7f0aed86" alt="accepting a claim" width="25%"/>
 
-   User Story: As a claimer, I want to claim an available item in order to arrange pickup with the owner.
+Seamlessly claim items and coordinate pickup.
+- Claim items directly from the listing.
+- Owner approval workflow to manage item availability.
 
-   Description:
-   When a user finds an item they’re interested in, they can claim it directly through the listing. The item is then marked as claimed, and the owner can accept or the claimer can cancel. After an accepted claim both parties can coordinate pickup.
+### 6. Secure Authentication
+- Secure account creation and login to manage your posts and claims.
+- Personalized profile and session persistence.
 
-   Key Features:
-   - “Claim” button on item listing
-   - Notifications sent to both parties (coming soon)
-
-9. [Chat about an Item](https://github.com/csc301-2025-f/project-6-Up4Grabs/issues/118)
+### 7. Chat about the item
 
    <img src="https://github.com/user-attachments/assets/413d0552-2f19-4377-bf51-cbb7456ad374" alt="chat" width="25%"/>
 
-   User Story: As a user, I want to ask questions about the quality, condition, or utility of an item before claiming it.
-
-   Description:
-   All users can chat with AI and the owner about an item, which provides aditional information about an item.
-
-   Key Features:
-   - Chat with AI about an item
-   - Chat with item owner about an item
+- Chat with an AI bot to get more information about the item.
+- Chat with the owner of the item to coordinate pickup and ask questions.
 
 ## Project structure and setup
 
@@ -126,7 +92,6 @@ At a high level you will need:
 
 - Node.js 18+ and npm for the frontend
 - A Supabase project (local via CLI or hosted) for the backend
-
 
 
 ## Deployment and Github Workflow
