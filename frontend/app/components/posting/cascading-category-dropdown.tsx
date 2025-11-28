@@ -1,5 +1,5 @@
 import React, { useCallback, useState, useEffect, useMemo } from "react";
-import { StyleSheet, View, TextInput, useColorScheme } from "react-native";
+import { StyleSheet, View, TextInput, useColorScheme, Platform } from "react-native";
 import { ThemedText } from "../../components/themed-text";
 import { ThemedView } from "../../components/themed-view";
 import { Picker } from "@react-native-picker/picker";
@@ -59,7 +59,8 @@ export default function CascadingCategoryDropdown({
 
   const fetchCategories = useCallback(
     async (categoryPath?: string) => {
-      try {
+      try
+      {
         const url = categoryPath
           ? `https://lkoqfuyydutxtxrxubxd.supabase.co/functions/v1/taxonomy/categories?category_path=${categoryPath}`
           : "https://lkoqfuyydutxtxrxubxd.supabase.co/functions/v1/taxonomy/categories";
@@ -71,14 +72,16 @@ export default function CascadingCategoryDropdown({
           },
         });
 
-        if (!res.ok) {
+        if (!res.ok)
+        {
           const text = await res.text();
           throw new Error(`Get categories failed: ${res.status} ${text}`);
         }
 
         const data = await res.json();
         return data;
-      } catch (error) {
+      } catch (error)
+      {
         console.error("Get categories", error);
         return [];
       }
@@ -89,7 +92,8 @@ export default function CascadingCategoryDropdown({
   const fetchAttributes = useCallback(
     async (attributeIds: string[]) => {
       if (attributeIds.length === 0) return [];
-      try {
+      try
+      {
         const url = `https://lkoqfuyydutxtxrxubxd.supabase.co/functions/v1/taxonomy/attributes?attribute_ids=${attributeIds.join(
           ","
         )}`;
@@ -100,13 +104,15 @@ export default function CascadingCategoryDropdown({
           },
         });
 
-        if (!res.ok) {
+        if (!res.ok)
+        {
           const text = await res.text();
           throw new Error(`Get attributes failed: ${res.status} ${text}`);
         }
 
         return await res.json();
-      } catch (error) {
+      } catch (error)
+      {
         console.error("Get attributes", error);
         return [];
       }
@@ -144,11 +150,13 @@ export default function CascadingCategoryDropdown({
       });
 
       // Fetch each subsequent level based on the path parts
-      for (let i = 1; i < pathParts.length; i++) {
+      for (let i = 1; i < pathParts.length; i++)
+      {
         const parentPath = pathParts.slice(0, i).join(".");
         const subCategories = await fetchCategories(parentPath);
 
-        if (subCategories.length > 0) {
+        if (subCategories.length > 0)
+        {
           const currentPath = pathParts.slice(0, i + 1).join(".");
           newLevels.push({
             categories: subCategories,
@@ -160,7 +168,8 @@ export default function CascadingCategoryDropdown({
 
       // Check if there are more subcategories for the full path
       const lastCategories = await fetchCategories(initialValue);
-      if (lastCategories.length > 0) {
+      if (lastCategories.length > 0)
+      {
         newLevels.push({
           categories: lastCategories,
           selectedPath: "",
@@ -176,7 +185,8 @@ export default function CascadingCategoryDropdown({
 
   const initializeTopLevel = useCallback(async () => {
     const topCategories = await fetchCategories();
-    if (topCategories.length > 0) {
+    if (topCategories.length > 0)
+    {
       setLevels([
         {
           categories: topCategories,
@@ -184,7 +194,8 @@ export default function CascadingCategoryDropdown({
           label: "Category",
         },
       ]);
-      if (onChange) {
+      if (onChange)
+      {
         onChange(topCategories[0].category_path);
       }
     }
@@ -192,10 +203,13 @@ export default function CascadingCategoryDropdown({
   }, [fetchCategories, onChange]);
 
   useEffect(() => {
-    if (!isInitialized) {
-      if (value) {
+    if (!isInitialized)
+    {
+      if (value)
+      {
         initializeFromValue(value);
-      } else {
+      } else
+      {
         initializeTopLevel();
       }
     }
@@ -216,7 +230,8 @@ export default function CascadingCategoryDropdown({
     const subCategories = await fetchCategories(selectedPath);
 
     // If there are subcategories, add a new level
-    if (subCategories.length > 0) {
+    if (subCategories.length > 0)
+    {
       newLevels.push({
         categories: subCategories,
         selectedPath: subCategories[0].category_path,
@@ -225,13 +240,16 @@ export default function CascadingCategoryDropdown({
 
       // Update state and callback with the first subcategory
       setLevels(newLevels);
-      if (onChange) {
+      if (onChange)
+      {
         onChange(subCategories[0].category_path);
       }
-    } else {
+    } else
+    {
       // No more subcategories, this is the final selection
       setLevels(newLevels);
-      if (onChange) {
+      if (onChange)
+      {
         onChange(selectedPath);
       }
     }
@@ -244,12 +262,14 @@ export default function CascadingCategoryDropdown({
 
   useEffect(() => {
     // Wait until the category levels are initialized before touching attributes.
-    if (!isInitialized) {
+    if (!isInitialized)
+    {
       return;
     }
 
     const updateAttributes = async () => {
-      if (!currentCategoryPath || levels.length === 0) {
+      if (!currentCategoryPath || levels.length === 0)
+      {
         // Category not resolved yet; don't modify attributes.
         return;
       }
@@ -264,7 +284,8 @@ export default function CascadingCategoryDropdown({
       if (
         selectedCategory?.attributes &&
         selectedCategory.attributes.length > 0
-      ) {
+      )
+      {
         // Clear local values initially
         setAttributeValues({});
 
@@ -280,9 +301,11 @@ export default function CascadingCategoryDropdown({
           const allowedValues = attr.values ?? [];
           const allowedValueIds = allowedValues.map((v) => v.value_id);
 
-          if (existingValueId && allowedValueIds.includes(existingValueId)) {
+          if (existingValueId && allowedValueIds.includes(existingValueId))
+          {
             newValues[attr.attribute_id] = existingValueId;
-          } else if (allowedValues.length > 0) {
+          } else if (allowedValues.length > 0)
+          {
             newValues[attr.attribute_id] = allowedValues[0].value_id;
           }
         });
@@ -293,13 +316,16 @@ export default function CascadingCategoryDropdown({
           onAttributesChange &&
           (!attributes || Object.keys(attributes).length === 0) &&
           Object.keys(newValues).length > 0
-        ) {
+        )
+        {
           onAttributesChange(newValues);
         }
-      } else {
+      } else
+      {
         setAttributeDefinitions([]);
         setAttributeValues({});
-        if (onAttributesChange && attributes && Object.keys(attributes).length > 0) {
+        if (onAttributesChange && attributes && Object.keys(attributes).length > 0)
+        {
           onAttributesChange({});
         }
       }
@@ -326,6 +352,11 @@ export default function CascadingCategoryDropdown({
     backgroundColor: "transparent", // use wrapper background, avoid inner border clipping
     borderWidth: 0,
     borderColor: "transparent",
+    ...(Platform.OS === "web" && {
+      height: 48,
+      fontSize: 16,
+      paddingHorizontal: 12,
+    }),
   };
 
   return (
@@ -360,7 +391,7 @@ export default function CascadingCategoryDropdown({
               <Picker
                 selectedValue={level.selectedPath}
                 onValueChange={(value) => handleSelectionChange(index, value)}
-                style={pickerStyle}
+                style={[pickerStyle, Platform.OS === "web" && styles.webPicker]}
                 dropdownIconColor={textColor}
                 itemStyle={{ color: textColor }}
               >
@@ -393,7 +424,7 @@ export default function CascadingCategoryDropdown({
                 onValueChange={(itemValue) =>
                   handleAttributeValueChange(attr.attribute_id, itemValue)
                 }
-                style={pickerStyle}
+                style={[pickerStyle, Platform.OS === "web" && styles.webPicker]}
                 dropdownIconColor={textColor}
                 itemStyle={{ color: textColor }}
               >
@@ -455,11 +486,23 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#d7dee3",
     overflow: "hidden",
-    paddingVertical: 4,
+    paddingVertical: Platform.OS === "web" ? 0 : 4,
+    minHeight: Platform.OS === "web" ? 48 : undefined,
+    paddingRight: Platform.OS === "web" ? 8 : 0,
   },
   textInput: {
     padding: 16,
     fontSize: 16,
     color: "#000",
+    // @ts-ignore - web-specific property
+    ...(Platform.OS === "web" && {
+      outline: "none",
+    }),
+  },
+  webPicker: {
+    // @ts-ignore - web-specific properties
+    cursor: "pointer",
+    // @ts-ignore
+    outline: "none",
   },
 });

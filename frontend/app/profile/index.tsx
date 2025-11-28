@@ -66,20 +66,25 @@ export default function Profile() {
   React.useEffect(() => {
     let mounted = true;
     const getUserId = async () => {
-      try {
+      try
+      {
         const {
           data: { user },
         } = await supabase.auth.getUser();
         if (!mounted) return;
-        if (user?.id) {
+        if (user?.id)
+        {
           setUserId(user.id);
-        } else {
+        } else
+        {
           setLoading(false);
         }
         setAuthChecked(true);
-      } catch (error) {
+      } catch (error)
+      {
         console.error("Error getting user:", error);
-        if (mounted) {
+        if (mounted)
+        {
           setAuthChecked(true);
           setLoading(false);
         }
@@ -97,7 +102,8 @@ export default function Profile() {
 
     let mounted = true;
     const fetchUserData = async () => {
-      try {
+      try
+      {
         const [profileResponse, statsResponse, listingsResponse] =
           await Promise.all([
             fetch(`${SUPABASE_URL}/functions/v1/users/${userId}`, {
@@ -123,27 +129,34 @@ export default function Profile() {
             }),
           ]);
 
-        if (mounted) {
-          if (profileResponse.ok) {
+        if (mounted)
+        {
+          if (profileResponse.ok)
+          {
             const profileData = await profileResponse.json();
             setProfile(profileData);
           }
 
-          if (statsResponse.ok) {
+          if (statsResponse.ok)
+          {
             const statsData = await statsResponse.json();
             setStats(statsData.stats); // Extract the nested stats object
           }
 
-          if (listingsResponse.ok) {
+          if (listingsResponse.ok)
+          {
             const listingsData = await listingsResponse.json();
-            if (Array.isArray(listingsData)) {
+            if (Array.isArray(listingsData))
+            {
               setListings(listingsData.slice(0, 2));
             }
           }
         }
-      } catch (error) {
+      } catch (error)
+      {
         console.error("Error fetching user data:", error);
-      } finally {
+      } finally
+      {
         if (mounted) setLoading(false);
       }
     };
@@ -154,7 +167,8 @@ export default function Profile() {
     };
   }, [userId, auth.accessToken]);
 
-  if (loading || !authChecked) {
+  if (loading || !authChecked)
+  {
     return (
       <ThemedView
         style={{ flex: 1, alignItems: "center", justifyContent: "center" }}
@@ -165,7 +179,8 @@ export default function Profile() {
     );
   }
 
-  if (!userId || !profile) {
+  if (!userId || !profile)
+  {
     return (
       <ThemedView style={{ flex: 1 }}>
         <Header title="Profile" />
@@ -342,7 +357,14 @@ export default function Profile() {
                   key={listing.id}
                   listing={listing}
                   isDark={isDark}
-                  onPress={() => router.push(`/listing/${listing.id}` as any)}
+                  onPress={() => {
+                    // Always navigate to listing detail first
+                    router.push(`/listing/${listing.id}` as any);
+                  }}
+                  onEditPress={() => {
+                    // If user taps the edit icon, go directly to edit flow
+                    router.push(`/listing/${listing.id}/edit` as any);
+                  }}
                 />
               ))}
               <TouchableOpacity

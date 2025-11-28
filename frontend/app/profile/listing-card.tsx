@@ -20,9 +20,10 @@ interface ListingCardProps {
     listing: Listing;
     isDark: boolean;
     onPress: () => void;
+    onEditPress?: () => void;
 }
 
-export function ListingCard({ listing, isDark, onPress }: ListingCardProps) {
+export function ListingCard({ listing, isDark, onPress, onEditPress }: ListingCardProps) {
     const isAvailable = listing.status === "available";
 
     return (
@@ -66,7 +67,11 @@ export function ListingCard({ listing, isDark, onPress }: ListingCardProps) {
 
             </View>
 
-            <Ionicons name="create-outline" size={20} color="#6b7280" />
+            {isAvailable && (
+                <TouchableOpacity onPress={onEditPress} hitSlop={{ top: 8, left: 8, right: 8, bottom: 8 }}>
+                    <Ionicons name="create-outline" size={20} color="#6b7280" />
+                </TouchableOpacity>
+            )}
         </TouchableOpacity>
     );
 }

@@ -1268,16 +1268,26 @@ export default function ListingDetail() {
                   </ThemedView>
                 </ThemedView>
               )}
+
+              {/* Owner actions */}
+              <ThemedButton
+                buttonType="primary"
+                title="Edit listing"
+                onPress={() => router.push(`/listing/${listing.id}/edit` as any)}
+                style={{ marginBottom: 12 }}
+              />
             </>
           )}
 
           {isOwner && (
-            <><ThemedButton
-              buttonType="primary"
-              title={"Message owner"}
-              onPress={startChat}
-              style={{ marginBottom: 12 }}
-              disabled={isOwner} /><ThemedButton
+            <>
+              <ThemedButton
+                buttonType="primary"
+                title={"Message owner"}
+                onPress={startChat}
+                style={{ marginBottom: 12 }}
+                disabled={isOwner} />
+              <ThemedButton
                 buttonType="primary"
                 title={alreadyClaimed
                   ? "Already claimed"
