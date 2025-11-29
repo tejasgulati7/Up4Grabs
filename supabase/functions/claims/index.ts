@@ -4,7 +4,7 @@ import { handleClaimById } from './handlers/claim-by-id.ts';
 import { authenticateUser } from '../utils/auth.ts';
 import { JSON_HEADERS } from '../utils/constants.ts';
 
-Deno.serve(async (req) => {
+export const handler = async (req: any) => {
 	if (req.method === 'OPTIONS') {
 		return new Response(null, {
 			status: 204,
@@ -51,4 +51,9 @@ Deno.serve(async (req) => {
 			headers: JSON_HEADERS
 		});
 	}
-});
+};
+
+if (import.meta.main) {
+	Deno.serve(handler);
+}
+

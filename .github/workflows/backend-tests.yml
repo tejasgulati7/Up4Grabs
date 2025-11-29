@@ -57,13 +57,12 @@ jobs:
         env:
           SUPABASE_URL: ${{ steps.supabase-creds.outputs.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ steps.supabase-creds.outputs.SUPABASE_PUBLISHABLE_KEY }}
+          CLOUDINARY_CLOUD_NAME: test-cloud
         run: |
           echo "Running Deno tests against local Supabase instance"
           echo "SUPABASE_URL=$SUPABASE_URL"
           echo "SUPABASE_PUBLISHABLE_KEY=$SUPABASE_PUBLISHABLE_KEY"
-          # Explicitly pass the test files so Deno picks up files named like "search-test.ts".
-          # Deno's default test discovery looks for files with the suffix "_test.ts".
-          deno test --allow-all --coverage=coverage ./tests/*.ts
+          deno task test:cov
 
       - name: Generate coverage report
         if: always()
@@ -72,7 +71,12 @@ jobs:
           echo "==================================="
           echo "📊 Code Coverage Report"
           echo "==================================="
-          deno coverage coverage --detailed
+          # The task test:cov already generates the console output
+          # But we can run it again explicitly if needed or rely on the previous step's output.
+          # However, the previous step runs 'deno task test:cov' which includes 'deno coverage cov_profile'.
+          # So we don't strictly need this step if we trust the previous one, but 'always()' handles failure cases.
+          # We'll run coverage again just to be safe and ensure it's printed even if tests failed.
+          deno coverage cov_profile --detailed
           echo ""
           echo "==================================="
           echo "✅ Coverage report complete!"
@@ -82,14 +86,14 @@ jobs:
         if: always()
         working-directory: supabase/functions
         run: |
-          deno coverage coverage --html
+          deno coverage cov_profile --html
 
       - name: Upload coverage HTML report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: coverage-report
-          path: supabase/functions/coverage/html/
+          path: supabase/functions/cov_profile/html/
 
       - name: Stop Supabase
         if: always()

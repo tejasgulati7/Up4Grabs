@@ -23,6 +23,8 @@ expo-env.d.ts
 
 *.env
 
+supabase/functions/cov_profile/
+
 # Metro
 .metro-health-check*
 

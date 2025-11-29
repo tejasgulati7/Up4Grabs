@@ -93,6 +93,18 @@ At a high level you will need:
 - Node.js 18+ and npm for the frontend
 - A Supabase project (local via CLI or hosted) for the backend
 
+## Backend Testing and Code Coverage
+
+The backend uses integration tests that call actual Edge Function handlers against a local Supabase instance. Coverage hovers around **81%** due to limitations inherent to integration testing: difficult-to-simulate error paths (database failures, client initialization), external service dependencies (Cloudinary, Gemini API), and edge cases that are hard to trigger reliably.
+
+For testing documentation and how to run tests, see `supabase/functions/tests-integration/README.md`.
+
+**Note:** GitHub Actions CI tests are failing due to CSC301's GitHub organization rate limits. Tests pass locally and the CI used to pass before the CSC301 organization reached its rate limits.
+
+<p align="center">
+  <img src="frontend/assets/screenshots/coverage_page.png" alt="Coverage report" width="100%"/>
+</p>
+
 
 ## Deployment and Github Workflow
 
