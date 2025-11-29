@@ -6,6 +6,7 @@ import {
   StyleSheet,
   RefreshControl,
   ActivityIndicator,
+  useColorScheme,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { ThemedView } from "./components/themed-view";
@@ -36,6 +37,8 @@ type Claim = {
 export default function MyClaims() {
   const router = useRouter();
   const { auth } = useAuth();
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === "dark";
   const [claims, setClaims] = useState<Claim[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -196,7 +199,7 @@ export default function MyClaims() {
         ) : (
           <View style={{ gap: 12 }}>
             {claims.map((claim) => (
-              <View key={claim.id} style={styles.claimCard}>
+              <View key={claim.id} style={[styles.claimCard, isDark && styles.claimCardDark]}>
                 <TouchableOpacity
                   onPress={() =>
                     claim.listing
@@ -296,6 +299,9 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 2,
     elevation: 2,
+  },
+  claimCardDark: {
+    backgroundColor: "#1f2937",
   },
   claimContent: {
     flexDirection: "row",
