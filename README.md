@@ -6,6 +6,8 @@
 
 [Video demo](https://youtu.be/kmaTAA_UTeY)
 
+[Deployed Up4Grabs app](https://project-6-up4-grabs.vercel.app/)
+
 [High-fidelity mockup](https://taper-double-24789762.figma.site/)
 
 ## Description about the project
@@ -16,7 +18,7 @@ Many functional household items are prematurely discarded into landfills because
 
 ## Instructions
 
-You can access the deployed version of Up4Grabs [here](https://project-6-up4-grabs.vercel.app/). Follow the steps below to explore the app:
+The Up4Grabs mobile app is [deployed to web](https://project-6-up4-grabs.vercel.app/) for easy access. Please view in mobile screen size. Follow the steps below to explore the app:
 
 1. Create an Account or Log In
 
