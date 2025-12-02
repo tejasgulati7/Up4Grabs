@@ -2,18 +2,23 @@
 
 ![Up4Grabs](https://github.com/user-attachments/assets/81e642ff-78b7-4adc-b1de-e45bb5c14281)
 
+## Quick links
+
+[Video demo](https://youtu.be/kmaTAA_UTeY)
+
+[Deployed Up4Grabs app](https://project-6-up4-grabs.vercel.app/)
+
+[High-fidelity mockup](https://taper-double-24789762.figma.site/)
+
 ## Description about the project
 
 Up4Grabs is a free mobile application that facilitates the local exchange of unwanted items, enabling neighbors to give away and claim goods easily, thereby reducing waste and supporting community reuse.
 
 Many functional household items are prematurely discarded into landfills because individuals find it inconvenient to sell or properly dispose of them. This contributes significantly to local waste accumulation and misses opportunities for community support, as valuable items could instead benefit those in need or on limited budgets.
 
-To see more, view our mockup [here](https://taper-double-24789762.figma.site/).
-
-
 ## Instructions
 
-You can access the deployed version of Up4Grabs [here](https://project-6-up4-grabs.vercel.app/). Follow the steps below to explore the app:
+The Up4Grabs mobile app is [deployed to web](https://project-6-up4-grabs.vercel.app/) for easy access. Please view in mobile screen size. Follow the steps below to explore the app:
 
 1. Create an Account or Log In
 
@@ -21,7 +26,7 @@ You can access the deployed version of Up4Grabs [here](https://project-6-up4-gra
 
    Once logged in, you’ll be able to browse, post, and manage items.
 
-2. Explore key use cases below
+2. Explore key features below
 
 ## Features
 
@@ -39,11 +44,6 @@ Easily create new listings for items you wish to give away.
 Explore items in your neighborhood through "Free items near you" and "Recently posted" feeds.
 - Real-time updates for new local listings.
 - View item details including photos and distance.
-
-<p align="center">
-  <img src="frontend/assets/screenshots/home1.png" alt="Home screen (nearby listings)" width="25%"/>
-  <img src="frontend/assets/screenshots/home2.png" alt="Home screen (recent listings)" width="25%"/>
-</p>
 
 ### 3. Search & Filter
 
